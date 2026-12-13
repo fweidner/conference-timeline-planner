@@ -4,7 +4,7 @@
  * `undoLast` reverts the user's last action exactly, if nobody changed those values since.
  */
 import { db, now } from './db.ts';
-import { COLUMNS, currentPlan, getTask, rowToTask, type TaskRow } from './plan.ts';
+import { COLUMNS, currentPlan, getTask, rowToTask, useTaskId, type TaskRow } from './plan.ts';
 import { wouldCreateCycle } from '../core/engine.ts';
 import { publish } from './events.ts';
 import { isISODate } from '../core/dates.ts';
@@ -139,6 +139,18 @@ export function phaseRow(id: number): Phase | null {
 		| undefined;
 	return r ? { id: r.id, name: r.name, color: r.color, sort: r.sort, isHandoff: !!r.is_handoff } : null;
 }
+/** The phase that already has this name (case and spaces at either end ignored), other than `except`. */
+export function phaseNamed(name: string, except?: number): Phase | null {
+	const key = name.trim().toLocaleLowerCase();
+	const r = (db().prepare('SELECT id, name FROM phases').all() as { id: number; name: string }[]).find(
+		(p) => p.id !== except && p.name.trim().toLocaleLowerCase() === key
+	);
+	return r ? phaseRow(r.id) : null;
+}
+const nameFree = (name: string, except?: number) => {
+	const other = phaseNamed(name, except);
+	ok(!other, `There is already a phase called “${other?.name}”.`);
+};
 const tasksInPhase = (id: number) => (db().prepare('SELECT COUNT(*) n FROM tasks WHERE phase_id = ?').get(id) as { n: number }).n;
 const needPhase = (id: unknown) => {
 	if (typeof id !== 'number' || !phaseRow(id)) throw new ChangeError('That phase no longer exists.', 'not-found');
@@ -244,6 +256,7 @@ function commitTx(userId: number | null, kind: ActionKind, summary: string, ops:
 					if (getRow(o.task.id)) throw new ChangeError(`Task ${o.task.id} exists.`, 'invalid');
 					needPhase(o.task.phaseId);
 					insertTask(plan.id, o.task, userId, at);
+					useTaskId(plan.id, o.task.id);
 					log(o.task.id, '__task', null, o.task);
 					touched.add(o.task.id);
 					break;
@@ -254,6 +267,7 @@ function commitTx(userId: number | null, kind: ActionKind, summary: string, ops:
 					for (const d of depsOf(o.id)) log(null, '__dep', d, null);
 					log(o.id, '__task', strip(rowToTask(r)), null);
 					db().prepare('DELETE FROM tasks WHERE id = ?').run(o.id);
+					useTaskId(plan.id, o.id);
 					removed.push(o.id);
 					touched.delete(o.id);
 					break;
@@ -291,6 +305,7 @@ function commitTx(userId: number | null, kind: ActionKind, summary: string, ops:
 					ok(Number.isInteger(p.id) && p.id > 0, 'Invalid phase id.');
 					ok(typeof p.name === 'string' && p.name.trim().length > 0, 'A phase needs a name.');
 					if (phaseRow(p.id)) throw new ChangeError(`Phase ${p.id} exists.`, 'invalid');
+					nameFree(p.name);
 					db()
 						.prepare('INSERT INTO phases (id, plan_id, name, color, sort, is_handoff) VALUES (?, ?, ?, ?, ?, ?)')
 						.run(p.id, plan.id, p.name, p.color, p.sort, p.isHandoff ? 1 : 0);
@@ -300,7 +315,10 @@ function commitTx(userId: number | null, kind: ActionKind, summary: string, ops:
 				case 'updatePhase': {
 					const cur = phaseRow(o.id);
 					if (!cur) throw new ChangeError('That phase no longer exists.', 'not-found');
-					if ('name' in o.patch) ok(typeof o.patch.name === 'string' && o.patch.name.trim().length > 0, 'A phase needs a name.');
+					if ('name' in o.patch) {
+						ok(typeof o.patch.name === 'string' && o.patch.name.trim().length > 0, 'A phase needs a name.');
+						nameFree(o.patch.name!, o.id);
+					}
 					const next = { ...cur, ...o.patch };
 					if (sameJSON(cur, next)) break;
 					db().prepare('UPDATE phases SET name = ?, color = ?, sort = ? WHERE id = ?').run(next.name, next.color, next.sort, o.id);
@@ -381,9 +399,11 @@ export function undoLast(userId: number): CommitResult & { undoneId: number; sum
 					else if (tasksInPhase(cur.id)) conflicts.push(`The phase “${cur.name}” has items now.`);
 				} else if (ov && !nv) {
 					if (cur) conflicts.push(`Another phase now has the id of “${ov.name}”.`);
+					else if (phaseNamed(ov.name)) conflicts.push(`Another phase is called “${phaseNamed(ov.name)!.name}” now.`);
 				} else if (ov && nv) {
 					if (!cur) conflicts.push(`The phase “${nv.name}” was deleted since.`);
 					else if (phaseFields.some((k) => ov[k] !== nv[k] && cur[k] !== nv[k])) conflicts.push(`The phase “${cur.name}” was changed since.`);
+					else if (ov.name !== nv.name && phaseNamed(ov.name, cur.id)) conflicts.push(`Another phase is called “${phaseNamed(ov.name, cur.id)!.name}” now.`);
 				}
 			} else if (e.field === '__dep') {
 				// dependency changes are re-applied leniently below
@@ -466,6 +486,16 @@ export type LogAction = {
 	entries: { taskId: string | null; title: string | null; field: string; old: unknown; new: unknown }[];
 };
 
+/** An item's title for its history: the current one, or the last one the log recorded if it was deleted. */
+export function itemTitle(taskId: string): string | null {
+	const t = getRow(taskId);
+	if (t) return t.title;
+	const r = db()
+		.prepare(`SELECT COALESCE(old_value, new_value) v FROM change_entries WHERE task_id = ? AND field = '__task' ORDER BY id DESC LIMIT 1`)
+		.get(taskId) as { v: string } | undefined;
+	return r ? ((JSON.parse(r.v) as { title?: string }).title ?? null) : null;
+}
+
 export function listLog(opts: { limit?: number; before?: number; taskId?: string } = {}): LogAction[] {
 	const limit = Math.min(opts.limit ?? 50, 200);
 	const where: string[] = [];
@@ -475,8 +505,12 @@ export function listLog(opts: { limit?: number; before?: number; taskId?: string
 		args.push(opts.before);
 	}
 	if (opts.taskId) {
-		where.push('a.id IN (SELECT action_id FROM change_entries WHERE task_id = ?)');
-		args.push(opts.taskId);
+		// the item's own fields, its creation and deletion, and the dependencies to or from it (logged without a task id)
+		where.push(
+			`a.id IN (SELECT action_id FROM change_entries WHERE task_id = ?
+         OR (field = '__dep' AND ? IN (json_extract(old_value, '$.from'), json_extract(old_value, '$.to'), json_extract(new_value, '$.from'), json_extract(new_value, '$.to'))))`
+		);
+		args.push(opts.taskId, opts.taskId);
 	}
 	const actions = db()
 		.prepare(

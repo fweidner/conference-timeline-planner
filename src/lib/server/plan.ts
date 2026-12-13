@@ -176,13 +176,25 @@ export function loadPlanData(): PlanData | null {
 	};
 }
 
-/** A new task id: t + the next free number (t001 … t999, then t1000 …). */
+/** The number in a t-id (t087 → 87); 0 for other ids (h001, b001 …). */
+const taskSeq = (id: string): number => (/^t\d+$/.test(id) ? Number(id.slice(1)) : 0);
+
+/**
+ * A new task id: t + a number this plan has never used (t001 … t999, then t1000 …). Never the id of a deleted item,
+ * so a new item never shares a deleted one's history, and undoing the delete never collides with it.
+ */
 export function nextTaskId(): string {
-	const ids = (db().prepare(`SELECT id FROM tasks WHERE id GLOB 't[0-9]*'`).all() as { id: string }[]).map((r) =>
-		Number(r.id.slice(1))
-	);
-	const n = Math.max(0, ...ids.filter(Number.isFinite)) + 1;
+	const plan = currentPlan();
+	const used = plan ? (db().prepare('SELECT task_seq n FROM plans WHERE id = ?').get(plan.id) as { n: number }).n : 0;
+	const ids = (db().prepare(`SELECT id FROM tasks WHERE id GLOB 't[0-9]*'`).all() as { id: string }[]).map((r) => taskSeq(r.id));
+	const n = Math.max(used, ...ids.filter(Number.isFinite)) + 1;
 	return `t${String(n).padStart(3, '0')}`;
+}
+
+/** Records that a plan has used a task id (called when an item is created or deleted), so nextTaskId never hands it out again. */
+export function useTaskId(planId: number, id: string): void {
+	const n = taskSeq(id);
+	if (n) db().prepare('UPDATE plans SET task_seq = MAX(task_seq, ?) WHERE id = ?').run(n, planId);
 }
 
 export function updatePlan(p: Partial<Omit<Plan, 'id'>>): void {

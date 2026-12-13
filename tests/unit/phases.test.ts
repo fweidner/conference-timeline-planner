@@ -172,3 +172,35 @@ describe('undoing phase changes', () => {
 		expect(row(real).undone_at).not.toBeNull();
 	});
 });
+
+describe('phase names', () => {
+	it('refuses a name another phase has, whatever the case or surrounding spaces', () => {
+		expect(() => updatePhase(u, idOf('B'), { name: 'a' })).toThrow('There is already a phase called “A”.');
+		expect(() => updatePhase(u, idOf('B'), { name: '  Prepare ' })).toThrow(/already a phase called “Prepare”/);
+		expect(() => addPhase(u, 'c')).toThrow(/already a phase called “C”/);
+		expect(order()).toEqual(['A', 'B', 'C', 'D', 'E']);
+	});
+	it('lets a phase change the case of its own name', () => {
+		updatePhase(u, idOf('B'), { name: 'b' });
+		expect(phases().some((p) => p.name === 'b')).toBe(true);
+	});
+	it('refuses through commit too (import, undo)', () => {
+		expect(() => commit(u, 'phase', 'x', [{ op: 'addPhase', phase: { id: 999, name: 'D', color: 0, sort: 99, isHandoff: false } }])).toThrow(ChangeError);
+		expect(() => commit(u, 'phase', 'x', [{ op: 'updatePhase', id: idOf('E'), patch: { name: 'd' } }])).toThrow(ChangeError);
+	});
+	it('an undo that would bring back a name taken since says so and changes nothing', async () => {
+		const bob = await createUser({ username: 'bob', password: 'longenough1', isAdmin: true });
+		updatePhase(u, idOf('A'), { name: 'Alpha' });
+		updatePhase(bob, idOf('B'), { name: 'A' });
+		expect(() => undoLast(u)).toThrow(/^Can't undo: Another phase is called “A” now\.$/);
+		expect(order()).toEqual(['Alpha', 'A', 'C', 'D', 'E'].filter((n) => /^[A-E]$/.test(n)));
+		expect(phases().some((p) => p.name === 'Alpha')).toBe(true);
+	});
+	it('so does undoing a phase delete when its name was taken since', async () => {
+		const bob = await createUser({ username: 'bob', password: 'longenough1', isAdmin: true });
+		deletePhase(u, idOf('D'));
+		addPhase(bob, 'd');
+		expect(() => undoLast(u)).toThrow(/Another phase is called “d” now/);
+		expect(order()).toEqual(['A', 'B', 'C', 'E']);
+	});
+});

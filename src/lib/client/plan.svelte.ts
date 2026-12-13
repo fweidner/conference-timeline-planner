@@ -3,7 +3,7 @@
  * Date changes are previewed with the (pure) engine here and applied by the server,
  * which re-runs the engine against the current state.
  */
-import { analyse, type Analysis, type Edit, type Resolution } from '#lib/core/engine.ts';
+import { analyse, type Analysis, type Edit, type Resolution, type Violation } from '#lib/core/engine.ts';
 import type { PlanData, Task, TaskPatch } from '#lib/core/types.ts';
 import { api, ApiError } from './api.ts';
 import { toasts } from './toast.svelte.ts';
@@ -42,6 +42,19 @@ class PlanStore {
 
 	phase(id: number) {
 		return this.data?.phases.find((p) => p.id === id);
+	}
+
+	/** The phase that already has this name (case and spaces at either end ignored), other than `except`. The server refuses such a name too. */
+	phaseNamed(name: string, except?: number) {
+		const key = name.trim().toLocaleLowerCase();
+		return key ? this.data?.phases.find((p) => p.id !== except && p.name.trim().toLocaleLowerCase() === key) : undefined;
+	}
+
+	/** A name no phase has yet: "New phase", then "New phase 2", … */
+	freePhaseName(base: string): string {
+		let n = 1;
+		while (this.phaseNamed(n === 1 ? base : `${base} ${n}`)) n++;
+		return n === 1 ? base : `${base} ${n}`;
 	}
 
 	/** Takes in the result of this user's own change. */
@@ -176,11 +189,22 @@ class PlanStore {
 		});
 	}
 
+	/** Adds or removes a dependency, or sets its lag. Dates stay; a dependency this leaves broken is named in a toast, as after a drag. */
 	dep(action: 'add' | 'remove' | 'lag', from: string, to: string, lag = 0): Promise<boolean> {
 		return this.inOrder(async () => {
 			try {
-				await api('POST', '/api/deps', { action, from, to, lag });
+				const r = await api<CommitResult & { conflicts: Violation[] }>('POST', '/api/deps', { action, from, to, lag });
 				await this.reload();
+				if (r.actionId) this.undoLabel = 'deps';
+				const v = r.conflicts[0];
+				if (v) {
+					const title = (id: string) => this.task(id)?.title ?? id;
+					toasts.show(
+						`${action === 'add' ? 'Linked' : 'Lag saved'} · 1 dependency left broken (see Checks): “${title(v.to)}” starts ${v.days} d before “${title(v.from)}” ends${v.lag ? ` + ${v.lag} d lag` : ''}`,
+						'err',
+						{ label: 'Undo', run: () => this.undo() }
+					);
+				}
 				return true;
 			} catch (e) {
 				this.fail(e);

@@ -39,23 +39,23 @@ This follows Anthropic's published model guidance; it has not been measured on t
 
 ## P2: bugs
 
-- [ ] **4. A Task → Milestone → Task round trip drops the roles without saying so**
+- [x] **4. A Task → Milestone → Task round trip drops the roles without saying so** (F_18: the drawer and the Tasks view ask first and name what goes, e.g. "removes its roles PC and APC"; the log says the same, and Undo brings them back)
   - Repro: drawer → Kind: Milestone (the roles are removed; only the change log says so) → Tasks view → Kind: Task. The task has no role and vanishes from its role's filtered timeline.
   - Fix: say "Roles PC will be removed" before the change, or keep the roles in the database and hide them for milestones so they come back.
 
-- [ ] **5. Task ids are reused after a delete**
+- [x] **5. Task ids are reused after a delete** (F_18: `plans.task_seq` only grows; migration 008 starts it from every id the log or a snapshot mentions)
   - Repro: delete t087, then add a new item: it gets t087 again, and both items share one history.
   - Fix: allocate ids from a monotonic counter (for example in `app_settings`), never from the current maximum. This keeps the audit trail trustworthy.
 
-- [ ] **6. "History of this item" shows the whole log**
+- [x] **6. "History of this item" shows the whole log** (F_18: `/log?task=…` lists the item's own changes and its dependencies, under "History of …", with "Show all changes")
   - `/log?task=t087` is not filtered; [routes/log](../src/routes/log) never reads `task`.
   - Fix: filter the entries by `task` in `+page.server.ts`, show a "History of …" heading, and add a "Show all" link.
 
-- [ ] **7. Duplicate phase names are accepted**
+- [x] **7. Duplicate phase names are accepted** (F_18: refused case-insensitively by the server, by undo, and inline while typing in the timeline, the Tasks view and the drawer; new phases get a free default name)
   - Repro: rename a phase to "Prepare" → two phases called "Prepare" (the filter and menus become ambiguous).
   - Fix: refuse the name (case-insensitive) with an inline message, on both client and server.
 
-- [ ] **8. Broken dependencies get no message in the dependency editor**
+- [x] **8. Broken dependencies get no message in the dependency editor** (F_18: adding a link or changing a lag that leaves it broken shows "Linked · 1 dependency left broken (see Checks): …" with Undo)
   - Repro: drawer → add "comes after" a later item, or set a lag of 400 days. Only the Checks badge changes (18 → 20); there's no toast.
   - Fix: show the same toast as the drag flow ("1 dependency left broken (see Checks)"), or route the change through the Resolve dialog.
 

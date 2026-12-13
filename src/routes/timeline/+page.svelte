@@ -72,7 +72,7 @@
 
 	/** Admins: add a phase (before Hand-offs) and start naming it in place. */
 	async function newPhase() {
-		const id = await plan.addPhase('New phase');
+		const id = await plan.addPhase(plan.freePhaseName('New phase'));
 		if (id === null) return;
 		view.addedPhases = [...view.addedPhases, id];
 		gantt?.renamePhase(id);

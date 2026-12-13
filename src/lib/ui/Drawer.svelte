@@ -4,7 +4,7 @@
 	import { spanDays, addDays } from '#lib/core/dates.ts';
 	import { countdown } from '#lib/core/format.ts';
 	import { renderMarkdown } from '#lib/core/markdown.ts';
-	import { WORKLOAD_DEFAULT, WORKLOAD_LABEL, WORKLOADS, type Task, type TaskPatch } from '#lib/core/types.ts';
+	import { WORKLOAD_LABEL, WORKLOADS, type Task, type TaskPatch } from '#lib/core/types.ts';
 	import { todayLocal } from '#lib/core/dates.ts';
 	import { tick, type Snippet } from 'svelte';
 	import { page } from '$app/state';
@@ -15,6 +15,7 @@
 	import TaskPicker from './TaskPicker.svelte';
 	import TemplateEditor from './TemplateEditor.svelte';
 	import { dateField } from './dateField.ts';
+	import { droppedByMilestone, milestonePatch, milestoneSummary } from '#lib/core/milestone.ts';
 	import { announcePresence, live } from '#lib/client/live.svelte.ts';
 
 	let { id, extra }: { id: string; extra?: Snippet<[Task]> } = $props();
@@ -46,9 +47,11 @@
 	const isAdmin = $derived(!!page.data.user?.isAdmin);
 	/** Name of a phase being added from the phase list (admins); null when not adding. */
 	let newPhase = $state<string | null>(null);
+	/** Phase names are unique (case ignored): the phase that already has the typed name, if any. */
+	const newPhaseClash = $derived(newPhase ? (plan.phaseNamed(newPhase)?.name ?? null) : null);
 	async function addPhase() {
 		const name = newPhase?.trim();
-		if (!name) return;
+		if (!name || newPhaseClash) return;
 		try {
 			const r = await api<{ id: number }>('POST', '/api/phases', { name });
 			await plan.reload();
@@ -107,7 +110,33 @@
 		if (!t?.start || n < 1) return;
 		plan.reschedule({ type: 'end', taskId: id, end: addDays(t.start, n - 1) });
 	}
+	// Task → Milestone drops the roles, workload and message (a milestone is a date, not work): it asks first and says what goes.
+	/** The item whose change to a milestone waits for a yes; null when none. */
+	let confirmMilestone = $state<string | null>(null);
+	let kindSelect = $state<HTMLSelectElement>();
+	let keepKindBtn = $state<HTMLButtonElement>();
 	async function setKind(kind: Task['kind'], select: HTMLSelectElement) {
+		if (!t) return;
+		if (kind === 'milestone' && droppedByMilestone(t)) {
+			select.value = t.kind;
+			confirmMilestone = id;
+			await tick();
+			keepKindBtn?.focus();
+			return;
+		}
+		await changeKind(kind, select);
+	}
+	async function makeMilestone() {
+		confirmMilestone = null;
+		if (kindSelect) await changeKind('milestone', kindSelect);
+		kindSelect?.focus();
+	}
+	async function keepKind() {
+		confirmMilestone = null;
+		await tick();
+		kindSelect?.focus();
+	}
+	async function changeKind(kind: Task['kind'], select: HTMLSelectElement) {
 		if (!t) return;
 		if (kind === 'milestone' && t.start && t.start !== t.end) {
 			// a milestone has one date: shrink to the start through the engine first, then change the kind
@@ -122,12 +151,8 @@
 		const cur = plan.task(id);
 		if (!cur) return;
 		if (kind === 'milestone') {
-			// a milestone is a date, not work: it drops its roles, workload and message (undo brings them back)
-			const dropped = [cur.roles.length ? 'roles' : '', cur.workload !== WORKLOAD_DEFAULT ? 'workload' : '', cur.messageTemplate ? 'message' : ''].filter(Boolean);
-			save(
-				{ kind, visibility: cur.visibility ?? 'internal', durationLocked: false, roles: [], workload: WORKLOAD_DEFAULT, messageTemplate: null },
-				`Made “${cur.title}” a milestone${dropped.length ? ` (removed ${dropped.join(', ')})` : ''}`
-			);
+			// undo brings the roles, workload and message back
+			await save(milestonePatch(cur), milestoneSummary(cur));
 			return;
 		}
 		save({ kind, visibility: null, durationLocked: cur.durationLocked });
@@ -172,7 +197,7 @@
 			<div class="grid2">
 				<div class="field">
 					<label for="d-kind">Kind</label>
-					<select class="input" id="d-kind" value={t.kind} onchange={(e) => setKind(e.currentTarget.value as Task['kind'], e.currentTarget)}>
+					<select class="input" id="d-kind" value={t.kind} bind:this={kindSelect} onchange={(e) => setKind(e.currentTarget.value as Task['kind'], e.currentTarget)}>
 						<option value="task">Task</option><option value="milestone">Milestone</option><option value="buffer">Buffer</option>
 					</select>
 				</div>
@@ -181,9 +206,10 @@
 					{#if newPhase !== null}
 						<form class="newphase" onsubmit={(e) => { e.preventDefault(); addPhase(); }}>
 							<!-- svelte-ignore a11y_autofocus -->
-							<input class="input" id="d-phase" bind:value={newPhase} placeholder="New phase name" aria-label="New phase name" autofocus onkeydown={(e) => e.key === 'Escape' && (e.stopPropagation(), (newPhase = null))} />
-							<button class="btn sm" disabled={!newPhase.trim()}>Add</button>
+							<input class="input" id="d-phase" bind:value={newPhase} placeholder="New phase name" aria-label="New phase name" aria-invalid={!!newPhaseClash} aria-describedby={newPhaseClash ? 'd-phase-clash' : undefined} autofocus onkeydown={(e) => e.key === 'Escape' && (e.stopPropagation(), (newPhase = null))} />
+							<button class="btn sm" disabled={!newPhase.trim() || !!newPhaseClash}>Add</button>
 						</form>
+						{#if newPhaseClash}<span class="err-text" id="d-phase-clash" role="alert">There is already a phase called “{newPhaseClash}” (Escape, then pick it from the list).</span>{/if}
 					{:else}
 						<select class="input" id="d-phase" value={t.phaseId} onchange={(e) => {
 							if (e.currentTarget.value === 'new') { e.currentTarget.value = String(t.phaseId); newPhase = ''; return; }
@@ -195,6 +221,16 @@
 					{/if}
 				</div>
 			</div>
+
+			{#if confirmMilestone === t.id && t.kind !== 'milestone'}
+				<div class="confirm" role="group" aria-label="Make {t.title} a milestone?">
+					<p>A milestone is a date, not work: making “{t.title}” a milestone removes {droppedByMilestone(t) ?? 'nothing'}. Undo reverses it.</p>
+					<div class="row">
+						<button class="btn sm danger" onclick={makeMilestone}>Make it a milestone</button>
+						<button class="btn sm ghost" bind:this={keepKindBtn} onclick={keepKind}>Keep it a {t.kind}</button>
+					</div>
+				</div>
+			{/if}
 
 			{#if t.kind !== 'milestone'}
 				<div class="field">
@@ -407,6 +443,9 @@
 	.newphase input {
 		flex: 1;
 		min-width: 0;
+	}
+	.newphase input[aria-invalid='true'] {
+		border-color: var(--err);
 	}
 	.field.done {
 		justify-content: flex-end;

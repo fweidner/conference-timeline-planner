@@ -52,8 +52,9 @@ test('timeline: create, edit every field, delete and undo an item under a role f
 	await d.getByRole('spinbutton', { name: 'Length in days' }).press('Tab');
 	await expect.soft(row(page, 'CRUD one renamed').locator('xpath=ancestor::div[contains(@class,"g-row")]').locator('.dur'), 'length 5').toHaveText('5d');
 
-	// kind: milestone (needs one date), then back to task
+	// kind: milestone (needs one date; it asks first, as it drops the roles), then back to task
 	await d.getByLabel('Kind').selectOption('milestone');
+	await d.getByRole('button', { name: 'Make it a milestone' }).click();
 	await page.waitForTimeout(500);
 	await expect.soft(d.getByLabel('Kind'), 'kind is milestone after one change').toHaveValue('milestone');
 	await expect.soft(d.getByText('Public, author-facing deadline'), 'milestone fields show').toBeVisible();

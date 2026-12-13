@@ -3,8 +3,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { freshDb } from './helpers.ts';
 import { seedPlan, type HolidayFile, type SeedFile } from '../../src/lib/server/seed.ts';
 import { createUser } from '../../src/lib/server/users.ts';
-import { ChangeError, commit, listLog, undoLast, VersionConflict } from '../../src/lib/server/changes.ts';
-import { getTask, loadPlanData } from '../../src/lib/server/plan.ts';
+import { ChangeError, commit, itemTitle, listLog, undoLast, VersionConflict, type NewTask } from '../../src/lib/server/changes.ts';
+import { getTask, loadPlanData, nextTaskId } from '../../src/lib/server/plan.ts';
+import { db } from '../../src/lib/server/db.ts';
 import { applyReschedule } from '../../src/lib/server/reschedule.ts';
 import { deleteUser } from '../../src/lib/server/users.ts';
 import type { Task } from '../../src/lib/core/types.ts';
@@ -132,5 +133,63 @@ describe('rescheduling and undo', () => {
 		commit(alice, 'edit', 'alice edits', [{ op: 'update', id: 'h001', patch: { title: 'A' } }]);
 		deleteUser(alice);
 		expect(listLog({ limit: 1 })[0].user).toBe('deleted user');
+	});
+});
+
+describe('history of one item', () => {
+	it('lists only the actions that touch the item, its creation, deletion and dependencies', () => {
+		commit(alice, 'edit', 'edit h001', [{ op: 'update', id: 'h001', patch: { title: 'A' } }]);
+		commit(alice, 'edit', 'edit t005', [{ op: 'update', id: 't005', patch: { title: 'B' } }]);
+		commit(alice, 'deps', 'link', [{ op: 'addDep', from: 't005', to: 't086' }]);
+		commit(alice, 'delete', 'delete t086', [{ op: 'delete', id: 't086' }]);
+		expect(listLog({ taskId: 't005' }).map((a) => a.summary)).toEqual(['delete t086', 'link', 'edit t005']);
+		expect(listLog({ taskId: 't086' }).map((a) => a.summary)).toEqual(['delete t086', 'link']);
+		expect(listLog({ taskId: 'h001' }).map((a) => a.summary)).toEqual(['edit h001']);
+		expect(listLog({ taskId: 'nope' })).toEqual([]);
+	});
+	it('names a deleted item by the title the log recorded', () => {
+		const title = getTask('t086')!.title;
+		commit(alice, 'delete', 'del', [{ op: 'delete', id: 't086' }]);
+		expect(itemTitle('t086')).toBe(title);
+		expect(itemTitle('h001')).toBe(getTask('h001')!.title);
+		expect(itemTitle('nope')).toBeNull();
+	});
+});
+
+describe('task ids', () => {
+	const task = (id: string): NewTask => ({ ...strip(getTask('t005')!), id, title: `Item ${id}` });
+	const strip = ({ version: _v, updatedAt: _a, updatedBy: _b, ...t }: Task): NewTask => t;
+
+	it('are never reused after a delete', () => {
+		const a = nextTaskId();
+		commit(alice, 'create', 'add', [{ op: 'create', task: task(a) }]);
+		commit(alice, 'delete', 'del', [{ op: 'delete', id: a }]);
+		const b = nextTaskId();
+		expect(b).not.toBe(a);
+		expect(Number(b.slice(1))).toBe(Number(a.slice(1)) + 1);
+	});
+	it('are not reused after deleting the highest seeded id', () => {
+		commit(alice, 'delete', 'del', [{ op: 'delete', id: 't086' }]);
+		expect(nextTaskId()).toBe('t087');
+	});
+	it('undoing a delete after a new item was added brings the old item back under its own id', () => {
+		const a = nextTaskId();
+		commit(alice, 'create', 'add a', [{ op: 'create', task: task(a) }]);
+		commit(alice, 'delete', 'del a', [{ op: 'delete', id: a }]);
+		const b = nextTaskId();
+		commit(bob, 'create', 'add b', [{ op: 'create', task: task(b) }]);
+		undoLast(alice);
+		expect(getTask(a)!.title).toBe(`Item ${a}`);
+		expect(getTask(b)!.title).toBe(`Item ${b}`);
+		expect(listLog({ taskId: b }).map((x) => x.summary)).toEqual(['add b']);
+	});
+	it('the migration starts the counter from the ids the log still mentions', () => {
+		const a = nextTaskId();
+		commit(alice, 'create', 'add', [{ op: 'create', task: task(a) }]);
+		commit(alice, 'delete', 'del', [{ op: 'delete', id: a }]);
+		// as on a database from before the counter: re-run the migration's update with the counter at 0
+		db().prepare('UPDATE plans SET task_seq = 0').run();
+		db().exec(readFileSync('migrations/008_task_seq.sql', 'utf8').split('\n').filter((l) => !l.startsWith('ALTER')).join('\n'));
+		expect(nextTaskId()).not.toBe(a);
 	});
 });

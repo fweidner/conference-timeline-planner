@@ -30,14 +30,8 @@
 		{/each}
 		<button class="btn sm ghost" onclick={() => set({ phases: [] })}>Show all phases</button>
 	</Popover>
-	<Popover label="More filters" active={!!(f.visibility || f.hideDone || f.when)} width={240}>
-		{#snippet button()}<Icon name="filter" size={12} /> {f.visibility || f.hideDone || f.when ? 'Filtered' : 'More'}{/snippet}
-		<h3>Visibility</h3>
-		<div class="seg">
-			{#each [[null, 'All'], ['public', 'Public'], ['internal', 'Internal']] as [v, l] (l)}
-				<button class:on={f.visibility === v} onclick={() => set({ visibility: v as typeof f.visibility })}>{l}</button>
-			{/each}
-		</div>
+	<Popover label="More filters" active={!!(f.hideDone || f.when)} width={240}>
+		{#snippet button()}<Icon name="filter" size={12} /> {f.hideDone || f.when ? 'Filtered' : 'More'}{/snippet}
 		<h3>Status</h3>
 		<label class="opt-l"><input type="checkbox" checked={f.hideDone} onchange={(e) => set({ hideDone: e.currentTarget.checked })} /> Hide done</label>
 		<label class="opt-l"><input type="radio" name="when" checked={!f.when} onchange={() => set({ when: null })} /> Any time</label>

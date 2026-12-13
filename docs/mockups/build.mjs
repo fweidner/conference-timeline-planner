@@ -31,3 +31,8 @@ const tpl = readFileSync(join(here, 'screens.template.html'), 'utf8');
 const out = tpl.replace('/*__DATA__*/null', JSON.stringify(data));
 writeFileSync(join(here, 'screens.html'), out);
 console.log(`screens.html written: ${data.tasks.length} tasks, ${data.holidays.length} holidays`);
+
+// Visual directions for milestone 3 (A: editorial, B: ledger, C: soft), same data.
+const dirTpl = readFileSync(join(here, 'directions.template.html'), 'utf8');
+writeFileSync(join(here, 'directions.html'), dirTpl.replace('/*__DATA__*/null', JSON.stringify(data)));
+console.log('directions.html written');

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timeline planner · three visual directions</title>
+<style>
+:root{--font:"Inter var","Inter","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--ink:#1d1d1f;--ink-2:#56575c;--ink-3:#74757a;--line:#ececea;--line-2:#dddddb;--bg:#fff;--surface:#f7f7f5;--today:#c2410c;--hol:rgba(214,170,60,.14);--wknd:rgba(0,0,0,.028);--crunch:#d97a2b;
+ --p0:hsl(265 45% 86%);--p0s:hsl(265 30% 52%);--p1:hsl(205 45% 83%);--p1s:hsl(205 40% 42%);--p2:hsl(150 30% 81%);--p2s:hsl(150 30% 36%);--p3:hsl(38 70% 83%);--p3s:hsl(32 55% 42%);--p4:hsl(345 45% 86%);--p4s:hsl(345 35% 48%);--p5:hsl(185 32% 79%);--p5s:hsl(185 40% 33%);--p6:hsl(75 26% 78%);--p6s:hsl(75 30% 32%);--p7:hsl(18 70% 84%);--p7s:hsl(18 55% 45%);--p8:hsl(225 18% 85%);--p8s:hsl(225 20% 45%);
+ --rTPC:#0072B2;--rAPC:#E69F00;--rPC:#009E73;--rTVCG:#CC79A7;--rSC:#56B4E9}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 var(--font);color:var(--ink);background:#e9e9e5}
+.page{max-width:1400px;margin:0 auto;padding:40px 32px 100px}
+h1{font-size:28px;letter-spacing:-.02em;margin:0 0 6px}
+.lead{color:var(--ink-2);max-width:75ch;margin:0 0 32px}
+section{margin:0 0 56px}
+.sh{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}.sh h2{margin:0;font-size:19px}.sh .tag{font-size:12px;color:var(--ink-3)}
+.notes{color:var(--ink-2);font-size:13px;margin:0 0 14px;max-width:90ch}
+.frame{background:var(--bg);border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+.g{display:grid;font-size:12px;position:relative}
+.head{display:flex;position:relative;border-bottom:1px solid var(--line-2)}
+.corner{flex:none;border-right:1px solid var(--line)}
+.scale{position:relative;flex:none}
+.m{position:absolute;top:0;padding-left:6px;border-left:1px solid var(--line-2);white-space:nowrap}
+.w{position:absolute;border-left:1px solid var(--line);padding-left:4px;color:var(--ink-3);white-space:nowrap}
+.row{display:flex;position:relative}
+.cell{flex:none;display:flex;align-items:center;gap:6px;border-right:1px solid var(--line);white-space:nowrap;overflow:hidden}
+.cell .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.track{position:relative;flex:none}
+.layer{position:absolute;top:0;bottom:0;pointer-events:none}
+.bar{position:absolute}
+.ms{position:absolute;transform:rotate(45deg)}
+.lbl{position:absolute;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.role{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:600}
+.role i{width:6px;height:6px;border-radius:50%;background:var(--r)}
+.today{position:absolute;top:0;bottom:0;border-left:1.5px solid var(--today);z-index:3}
+.crunch{position:absolute;height:3px;background:repeating-linear-gradient(135deg,var(--crunch) 0 2px,transparent 2px 4px)}
+
+/* A · Editorial (the merged mockups) */
+.A .corner,.A .cell{width:330px}.A .head{height:44px}.A .m{height:22px;line-height:22px;font-weight:600;color:var(--ink-2);font-size:11.5px}.A .w{top:22px;height:22px;line-height:22px;font-size:10.5px}
+.A .row{height:28px}.A .cell{padding:0 10px 0 26px}.A .phase{height:34px;background:var(--surface);border-top:1px solid var(--line)}.A .phase .cell{padding-left:10px;font-weight:600;background:var(--surface)}
+.A .bar{top:7px;height:14px;border-radius:4px;background:var(--pc);box-shadow:inset 0 0 0 1px rgba(0,0,0,.07)}.A .bar.pill{border-radius:7px}
+.A .ms{top:8px;width:11px;height:11px;border-radius:2px;background:var(--bg);box-shadow:inset 0 0 0 1.6px var(--ink)}.A .ms.pub{background:var(--ink)}
+.A .lbl{top:6px;color:var(--ink-2);font-size:11.5px}.A .role{border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--ink-2)}
+.A .rollup{position:absolute;top:15px;height:4px;border-radius:2px;background:var(--pc)}.A .crunch{top:23px}
+.A .sw{width:10px;height:10px;border-radius:3px;background:var(--ps)}
+
+/* B · Ledger: dense, monochrome bars with phase colour only as a left rule, spreadsheet-like */
+.B{--ink-3:#6b6c70}.B .g{font-size:11.5px;font-feature-settings:"tnum"}
+.B .corner,.B .cell{width:360px}.B .head{height:40px;background:#fafaf8}.B .m{height:20px;line-height:20px;text-transform:uppercase;letter-spacing:.06em;font-size:10px;font-weight:700;color:var(--ink)}.B .w{top:20px;height:20px;line-height:20px;font-size:10px}
+.B .row{height:22px;border-bottom:1px solid #f2f2ef}.B .cell{padding:0 8px 0 14px;box-shadow:inset 3px 0 0 var(--pc)}.B .phase{height:26px;border-top:1px solid var(--ink)}.B .phase .cell{font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:10.5px;box-shadow:inset 3px 0 0 var(--ps)}
+.B .bar{top:7px;height:8px;border-radius:1px;background:#3a3b3f}.B .bar.done{background:#b9b9bd}
+.B .ms{top:7px;width:8px;height:8px;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--ink)}.B .ms.pub{background:var(--ink)}
+.B .lbl{top:3px;color:var(--ink-3);font-size:10.5px}.B .role{color:var(--ink-2)}.B .role i{border-radius:1px}.B .crunch{top:17px;height:2px}
+.B .rollup{position:absolute;top:11px;height:3px;background:var(--ink)}.B .sw{display:none}
+
+/* C · Soft: taller rounded bars, labels inside the bars, roomy rows, phase tint across the row */
+.C .corner,.C .cell{width:300px}.C .head{height:52px}.C .m{height:28px;line-height:28px;font-weight:650;font-size:13px}.C .w{top:30px;height:20px;line-height:20px;font-size:10.5px}
+.C .row{height:38px}.C .cell{padding:0 12px 0 30px;font-size:12.5px}.C .phase{height:44px;background:linear-gradient(90deg,color-mix(in srgb,var(--pc) 45%,white),white 60%)}.C .phase .cell{padding-left:14px;font-weight:650;font-size:13.5px;border-right:0}
+.C .bar{top:7px;height:24px;border-radius:12px;background:var(--pc);color:color-mix(in srgb,var(--ps) 80%,black);font-size:11px;line-height:24px;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:550}
+.C .ms{top:12px;width:14px;height:14px;border-radius:3px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--ps)}.C .ms.pub{background:var(--ps)}
+.C .lbl{top:10px;color:var(--ink-2);font-size:12px}.C .role{background:color-mix(in srgb,var(--r) 14%,white);border-radius:9px;padding:1px 7px;color:var(--ink)}.C .role i{display:none}
+.C .crunch{top:33px}.C .rollup{display:none}.C .sw{width:12px;height:12px;border-radius:50%;background:var(--ps)}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Three visual directions for the timeline</h1>
+  <p class="lead">Same data (the 2027 draft, 16 Feb – 30 Apr 2027), same features, three looks. A is the direction of the merged screen mockups and is what the app implements now; the styling is token-based, so switching to B or C is cheap.</p>
+  <div id="out"></div>
+</div>
+<script>
+const DATA = /*__DATA__*/null;
+const TODAY='2027-03-10'; // a mid-plan "today" so the today line is visible
+const D=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const FROM='2027-02-16',TO='2027-04-30';
+function render(v,px){
+  const from=D(FROM),to=D(TO),W=(to-from+1)*px,X=s=>(D(s)-from)*px;
+  const inView=t=>t.start&&D(t.end)>=from&&D(t.start)<=to;
+  let head='',layers='',rows='';
+  for(let n=from;n<=to;n++){const d=new Date(n*864e5);
+    if(d.getUTCDate()===1||n===from)head+=`<div class="m" style="left:${(n-from)*px}px">${MON[d.getUTCMonth()]} ${d.getUTCDate()===1&&d.getUTCMonth()?'':d.getUTCFullYear()}</div>`;
+    if(d.getUTCDay()===1)head+=`<div class="w" style="left:${(n-from)*px}px">${d.getUTCDate()}</div>`;
+    if(d.getUTCDay()===6)layers+=`<div class="layer" style="left:${(n-from)*px}px;width:${2*px}px;background:var(--wknd)"></div>`;}
+  for(const h of DATA.holidays){if(D(h.end)<from||D(h.start)>to)continue;const l=Math.max(D(h.start),from),r=Math.min(D(h.end),to);layers+=`<div class="layer" title="${esc(h.name)}" style="left:${(l-from)*px}px;width:${(r-l+1)*px}px;background:${h.approximate?'repeating-linear-gradient(135deg,rgba(190,140,30,.25) 0 1px,transparent 1px 6px)':'var(--hol)'}"></div>`;}
+  layers+=`<div class="today" style="left:${X(TODAY)+px/2}px"></div>`;
+  DATA.phases.forEach((p,i)=>{
+    const items=DATA.tasks.filter(t=>t.phase===p&&inView(t)).sort((a,b)=>a.start.localeCompare(b.start));
+    if(!items.length)return;
+    const pc=`--pc:var(--p${i});--ps:var(--p${i}s)`;
+    const mn=Math.min(...items.map(t=>D(t.start))),mx=Math.max(...items.map(t=>D(t.end)));
+    rows+=`<div class="row phase" style="${pc}"><div class="cell"><span class="sw"></span><span class="t">${esc(p)}</span><span style="color:var(--ink-3);font-weight:450">${items.filter(t=>t.done).length} / ${items.length}</span></div><div class="track" style="width:${W}px"><div class="rollup" style="left:${(Math.max(mn,from)-from)*px}px;width:${(Math.min(mx,to)-Math.max(mn,from)+1)*px}px"></div></div></div>`;
+    for(const t of items.slice(0,v==='C'?6:9)){
+      const x=X(t.start),L=D(t.end)-D(t.start)+1,w=L*px;let tr='';
+      if(t.kind==='milestone')tr+=`<div class="ms ${t.visibility==='public'?'pub':''}" style="left:${x+px/2-6}px"></div>`;
+      else tr+=`<div class="bar ${L===1?'pill':''} ${t.done?'done':''}" style="left:${x}px;width:${Math.max(w,v==='C'?28:9)}px">${v==='C'&&w>90?esc(t.title):''}</div>`;
+      if(t.workload==='high'||t.workload==='very_high')tr+=`<div class="crunch" style="left:${x}px;width:${w}px"></div>`;
+      if(!(v==='C'&&w>90))tr+=`<div class="lbl" style="left:${x+Math.max(w,12)+6}px">${esc(t.title)}</div>`;
+      rows+=`<div class="row" style="${pc}"><div class="cell"><span class="t" style="${t.kind==='milestone'?'font-weight:560':''}">${esc(t.title)}</span>${(t.roles||[]).map(r=>`<span class="role" style="--r:var(--r${r})"><i></i>${r}</span>`).join('')}</div><div class="track" style="width:${W}px">${tr}</div></div>`;
+    }
+  });
+  return `<div class="frame ${v}"><div class="g"><div class="head"><div class="corner"></div><div class="scale" style="width:${W}px">${head}</div></div><div style="position:relative"><div style="position:absolute;top:0;bottom:0;left:var(--lw,0)"></div>${rows}<div class="layer" style="left:${v==='A'?330:v==='B'?360:300}px;right:0;top:0;bottom:0;overflow:hidden">${layers}</div></div></div></div>`;
+}
+const V=[
+ ['A','Editorial','The merged mockups. Muted pastel bars, labels beside bars, hairline grid, rolled-up phase span in the header row. Calm and airy; closest to last year\'s sheet without looking like one.',13],
+ ['B','Ledger','Dense and almost monochrome: thin dark bars, phase colour only as a rule on the left, uppercase month headers, 22 px rows. Fits about 40% more rows on screen; reads like a well-set spreadsheet.',11],
+ ['C','Soft','Roomy 38 px rows, rounded 24 px bars with the title inside, a phase tint across each group header, tinted role pills. Friendliest and easiest to scan at a distance (e.g. on a projector), but shows fewer rows.',14]];
+document.getElementById('out').innerHTML=V.map(([k,n,d,px])=>`<section><div class="sh"><h2>${k} · ${n}</h2><span class="tag">${k==='A'?'implemented':'alternative'}</span></div><p class="notes">${d}</p>${render(k,px)}</section>`).join('');
+</script>
+</body>
+</html>

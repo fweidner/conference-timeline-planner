@@ -50,7 +50,8 @@ describe('iCal feeds', () => {
 	});
 	it('filters by role, visibility and scope', () => {
 		const ids = (f: Parameters<typeof generateICS>[1]['filter']) => events(generateICS(tasks, { ...opts, filter: f })).map((e) => prop(e, 'UID')!.split('.')[0]);
-		expect(ids({ roles: ['APC'], visibility: 'both', scope: 'all' })).toEqual(['t037']);
+		// milestones have no roles and stay in every role filter
+		expect(ids({ roles: ['APC'], visibility: 'both', scope: 'all' })).toEqual(['t034', 't040', 't037']);
 		expect(ids({ roles: [], visibility: 'internal', scope: 'milestones' })).toEqual(['t040']);
 		expect(ids({ roles: ['TPC'], visibility: 'both', scope: 'milestones' })).toEqual(['t034', 't040']);
 	});

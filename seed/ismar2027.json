@@ -56,9 +56,7 @@
    "source_row": null,
    "phase": "Hand-offs",
    "title": "Public deadline list to web chairs for the CfP page",
-   "roles": [
-    "TPC"
-   ],
+   "roles": [],
    "start": "2026-12-22",
    "end": "2026-12-22",
    "done": false,
@@ -380,9 +378,7 @@
    "source_row": null,
    "phase": "Form IPC",
    "title": "IPC invitation response deadline",
-   "roles": [
-    "PC"
-   ],
+   "roles": [],
    "start": "2027-02-08",
    "end": "2027-02-08",
    "done": false,
@@ -537,9 +533,7 @@
    "source_row": 27,
    "phase": "Review Process",
    "title": "Abstract Submission",
-   "roles": [
-    "PC"
-   ],
+   "roles": [],
    "start": "2027-03-08",
    "end": "2027-03-08",
    "done": false,
@@ -629,9 +623,7 @@
    "source_row": 34,
    "phase": "Review Process",
    "title": "Paper Submission",
-   "roles": [
-    "PC"
-   ],
+   "roles": [],
    "start": "2027-03-15",
    "end": "2027-03-15",
    "done": false,
@@ -783,9 +775,7 @@
    "source_row": 40,
    "phase": "Review Process",
    "title": "Decision Phase1 (Desk Rejects)",
-   "roles": [
-    "PC"
-   ],
+   "roles": [],
    "start": "2027-03-22",
    "end": "2027-03-22",
    "done": false,
@@ -876,9 +866,7 @@
    "source_row": 46,
    "phase": "Review Process",
    "title": "2AC Reviews Due",
-   "roles": [
-    "PC"
-   ],
+   "roles": [],
    "start": "2027-04-06",
    "end": "2027-04-06",
    "done": false,
@@ -970,9 +958,7 @@
    "source_row": 51,
    "phase": "Review Process",
    "title": "Decision Phase2 (Early Rejects)",
-   "roles": [
-    "PC"
-   ],
+   "roles": [],
    "start": "2027-04-15",
    "end": "2027-04-15",
    "done": false,
@@ -1093,9 +1079,7 @@
    "source_row": 58,
    "phase": "Review Process",
    "title": "Reviews Due",
-   "roles": [
-    "PC"
-   ],
+   "roles": [],
    "start": "2027-05-16",
    "end": "2027-05-16",
    "done": false,
@@ -1185,9 +1169,7 @@
    "source_row": 63,
    "phase": "Review Process",
    "title": "Rebuttal Due",
-   "roles": [
-    "PC"
-   ],
+   "roles": [],
    "start": "2027-05-30",
    "end": "2027-05-30",
    "done": false,
@@ -1247,9 +1229,7 @@
    "source_row": 66,
    "phase": "Review Process",
    "title": "Recommendations - Discussion Finished and Meta-Reviews Due",
-   "roles": [
-    "PC"
-   ],
+   "roles": [],
    "start": "2027-06-06",
    "end": "2027-06-06",
    "done": false,
@@ -1258,7 +1238,7 @@
    ],
    "notes": "high workload for APC, PCC in this phase | APC: Discussion finished, Meta reviews due, Meta review chasing, Emergency reviews, Meta review quality check; Involve in initial recommendation discussion?",
    "pcs_note": "Phase: Meeting  (M) to check initial recommendations, quality, etc.",
-   "workload": 4,
+   "workload": 3,
    "track": "both",
    "review_flags": [],
    "kind": "milestone",
@@ -1434,9 +1414,7 @@
    "source_row": 76,
    "phase": "Review Process",
    "title": "Final Decision (Overall Conference)",
-   "roles": [
-    "PC"
-   ],
+   "roles": [],
    "start": "2027-06-21",
    "end": "2027-06-21",
    "done": false,
@@ -1464,9 +1442,7 @@
    "source_row": 77,
    "phase": "Review Process",
    "title": "Final Notification (Including TVCG)",
-   "roles": [
-    "PC"
-   ],
+   "roles": [],
    "start": "2027-07-04",
    "end": "2027-07-04",
    "done": false,
@@ -1527,9 +1503,7 @@
    "source_row": null,
    "phase": "Hand-offs",
    "title": "Accepted papers list to program chairs",
-   "roles": [
-    "TPC"
-   ],
+   "roles": [],
    "start": "2027-07-05",
    "end": "2027-07-05",
    "done": false,
@@ -1623,9 +1597,7 @@
    "source_row": 83,
    "phase": "Review Process",
    "title": "Camera Ready Version",
-   "roles": [
-    "PC"
-   ],
+   "roles": [],
    "start": "2027-07-20",
    "end": "2027-07-20",
    "done": false,
@@ -1688,9 +1660,7 @@
    "source_row": null,
    "phase": "Hand-offs",
    "title": "Camera-ready files to publication chair / CPS",
-   "roles": [
-    "TPC"
-   ],
+   "roles": [],
    "start": "2027-07-26",
    "end": "2027-07-26",
    "done": false,
@@ -1788,9 +1758,7 @@
    "source_row": null,
    "phase": "Hand-offs",
    "title": "Author registration deadline (from registration chair)",
-   "roles": [
-    "TPC"
-   ],
+   "roles": [],
    "start": null,
    "end": null,
    "done": false,
@@ -1855,9 +1823,7 @@
    "source_row": 86,
    "phase": "Review Process",
    "title": "CPS upload deadline",
-   "roles": [
-    "PC"
-   ],
+   "roles": [],
    "start": null,
    "end": null,
    "done": false,

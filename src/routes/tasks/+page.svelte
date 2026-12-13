@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { plan } from '#lib/client/plan.svelte.ts';
 	import { spanDays } from '#lib/core/dates.ts';
-	import { WORKLOAD_LABEL, WORKLOADS, type Task, type Workload } from '#lib/core/types.ts';
+	import { WORKLOAD_DEFAULT, WORKLOAD_LABEL, WORKLOADS, type Task, type Workload } from '#lib/core/types.ts';
 	import Icon from '#lib/ui/Icon.svelte';
 	import RolePicker from '#lib/ui/RolePicker.svelte';
 	import EmptyPlan from '#lib/ui/EmptyPlan.svelte';
@@ -110,7 +110,7 @@
 								<span class="id mono">{t.id}</span>
 								<button class="btn sm ghost open" aria-label="Open details of {t.title}" onclick={() => (view.drawerId = t.id)}><Icon name="chevr" /></button>
 							</div></td>
-							<td><RolePicker value={t.roles} onchange={(roles) => plan.patch(t.id, { roles })} /></td>
+							<td>{#if t.kind !== 'milestone'}<RolePicker value={t.roles} onchange={(roles) => plan.patch(t.id, { roles })} />{:else}<span class="muted na" title="Milestones have no roles">—</span>{/if}</td>
 							<td>
 								<select class="cell" value={t.kind} aria-label="Kind" onchange={(e) => {
 									const kind = e.currentTarget.value as Task['kind'];
@@ -119,7 +119,13 @@
 										toasts.show('Make it a single day first: a milestone has one date.', 'err');
 										return;
 									}
-									plan.patch(t.id, { kind, visibility: kind === 'milestone' ? (t.visibility ?? 'internal') : null });
+									plan.patch(
+										t.id,
+										kind === 'milestone'
+											? { kind, visibility: t.visibility ?? 'internal', durationLocked: false, roles: [], workload: WORKLOAD_DEFAULT, messageTemplate: null }
+											: { kind, visibility: null },
+										kind === 'milestone' ? `Made “${t.title}” a milestone (no roles, workload or message)` : undefined
+									);
 								}}>
 									<option value="task">Task</option>
 									<option value="milestone">Milestone</option>
@@ -134,9 +140,10 @@
 							</td>
 							<td class="r num muted">{t.kind === 'milestone' ? '◆' : (len(t) ?? '—')}</td>
 							<td>
+								{#if t.kind === 'milestone'}<span class="muted na" title="Milestones carry no workload">—</span>{:else}
 								<select class="cell" value={t.workload} aria-label="Workload" onchange={(e) => plan.patch(t.id, { workload: Number(e.currentTarget.value) as Workload })}>
 									{#each WORKLOADS as w (w)}<option value={w}>{WORKLOAD_LABEL[w]}</option>{/each}
-								</select>
+								</select>{/if}
 							</td>
 							<td><div class="flags">
 								{#if t.kind === 'milestone'}
@@ -229,6 +236,9 @@
 	}
 	.r {
 		text-align: right;
+	}
+	.na {
+		padding: 0 8px;
 	}
 	.tasks :global(.rbtn) {
 		flex-wrap: nowrap;

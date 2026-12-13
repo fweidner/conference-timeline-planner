@@ -17,7 +17,8 @@ export const activeFilterCount = (f: Filters): number =>
 	(f.roles.length ? 1 : 0) + (f.phases.length ? 1 : 0) + (f.visibility ? 1 : 0) + (f.hideDone ? 1 : 0) + (f.when ? 1 : 0) + (f.week ? 1 : 0);
 
 export function matches(t: Task, f: Filters, today: ISODate): boolean {
-	if (f.roles.length && !t.roles.some((r) => f.roles.includes(r))) return false;
+	// milestones have no roles: deadlines concern everyone, so a role filter keeps them
+	if (f.roles.length && t.kind !== 'milestone' && !t.roles.some((r) => f.roles.includes(r))) return false;
 	if (f.phases.length && !f.phases.includes(t.phaseId)) return false;
 	if (f.visibility) {
 		const v = t.kind === 'milestone' ? (t.visibility ?? 'internal') : 'internal';

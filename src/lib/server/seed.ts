@@ -70,6 +70,7 @@ export function checkSeed(seed: SeedFile): string[] {
 		if (t.start && t.offset_start !== null && addDays(anchor, t.offset_start) !== t.start) w.push(`${t.id}: offset_start does not match its date`);
 		for (const d of t.depends_on) if (!ids.has(d)) w.push(`${t.id}: depends on unknown ${d}`);
 		for (const r of t.roles) if (!seed.roles.some((x) => x.code === r)) w.push(`${t.id}: unknown role ${r}`);
+		if (t.kind === 'milestone' && t.roles.length) w.push(`${t.id}: a milestone has no roles`);
 	}
 	const deps = seed.tasks.flatMap((t) => t.depends_on.map((p) => ({ from: p, to: t.id, lag: 0 })));
 	const cyc = findCycle(deps);

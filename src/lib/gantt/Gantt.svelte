@@ -416,7 +416,7 @@
 								{#if t.reviewFlags.length}<span class="badge-review" title={t.reviewFlags.join('\n')}>review</span>{/if}
 								{#if stale(t)}<span class="badge-review" title="Dates changed since the message was last copied">✉ dates changed</span>{/if}
 								<span class="roles">
-									{#if interactive}
+									{#if interactive && t.kind !== 'milestone'}
 										<RolePicker value={t.roles} label="Roles of {t.title}" onchange={(roles) => plan.patch(t.id, { roles })} />
 									{:else}
 										{#each t.roles as code (code)}<RoleChip {code} />{/each}

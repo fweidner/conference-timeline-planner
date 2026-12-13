@@ -64,3 +64,18 @@ describe('next N days', () => {
 		expect(agenda(ts, today, 7, null).due.map((t) => t.id)).toEqual(['tpc', 'due']);
 	});
 });
+
+describe('heatmap by day', () => {
+	it('scores each day with the levels of the tasks running that day', () => {
+		const h = heatmap(
+			[task({ id: 'a', start: '2027-03-01', end: '2027-03-03', workload: 4 }), task({ id: 'b', start: '2027-03-03', end: '2027-03-04', workload: 2 })],
+			['APC'],
+			'2027-03-01',
+			'2027-03-05',
+			'day'
+		);
+		expect(h.weeks.map((c) => c.start)).toEqual(['2027-03-01', '2027-03-02', '2027-03-03', '2027-03-04', '2027-03-05']);
+		expect(h.weeks.map((c) => h.cells.get(cellKey('APC', c.start))?.score ?? 0)).toEqual([4, 4, 6, 2, 0]);
+		expect(h.max).toBe(6);
+	});
+});

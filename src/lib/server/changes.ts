@@ -8,7 +8,7 @@ import { COLUMNS, currentPlan, getTask, rowToTask, type TaskRow } from './plan.t
 import { wouldCreateCycle } from '../core/engine.ts';
 import { publish } from './events.ts';
 import { isISODate } from '../core/dates.ts';
-import { EDITABLE_FIELDS, KINDS, TRACKS, WORKLOADS, type Task, type TaskPatch } from '../core/types.ts';
+import { EDITABLE_FIELDS, KINDS, TRACKS, WORKLOAD_DEFAULT, WORKLOADS, type Task, type TaskPatch } from '../core/types.ts';
 
 export type NewTask = Omit<Task, 'version' | 'updatedAt' | 'updatedBy'>;
 
@@ -49,7 +49,7 @@ const ok = (b: boolean, msg: string) => {
 };
 
 /** Checks a patch's types and enums. Dates must be valid and ordered. */
-export function checkPatch(patch: TaskPatch, base?: Pick<Task, 'kind' | 'start' | 'end'>): void {
+export function checkPatch(patch: TaskPatch, base?: Pick<Task, 'kind' | 'start' | 'end'> & Partial<Pick<Task, 'roles' | 'workload' | 'messageTemplate'>>): void {
 	const allowed = new Set<string>([...EDITABLE_FIELDS, 'start', 'end']);
 	for (const k of Object.keys(patch)) ok(allowed.has(k), `Unknown field: ${k}`);
 	if ('title' in patch) ok(typeof patch.title === 'string' && patch.title.trim().length > 0 && patch.title.length <= 300, 'A title is required (at most 300 characters).');
@@ -71,6 +71,15 @@ export function checkPatch(patch: TaskPatch, base?: Pick<Task, 'kind' | 'start' 
 	if (start && end) ok(start <= end, 'The start must not be after the end.');
 	const kind = patch.kind ?? base?.kind;
 	if (kind === 'milestone' && start && end) ok(start === end, 'A milestone has a single date.');
+	// a milestone is a date, not work: no roles, no workload, no message
+	if (kind === 'milestone') {
+		const roles = 'roles' in patch ? patch.roles : base?.roles;
+		const workload = 'workload' in patch ? patch.workload : base?.workload;
+		const template = 'messageTemplate' in patch ? patch.messageTemplate : base?.messageTemplate;
+		ok(!roles?.length, 'A milestone has no roles.');
+		ok(workload === undefined || workload === WORKLOAD_DEFAULT, 'A milestone has no workload.');
+		ok(!template, 'A milestone has no message template.');
+	}
 }
 
 // ---------------------------------------------------------------------------

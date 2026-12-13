@@ -3,7 +3,8 @@
 	import { view } from '#lib/gantt/view.svelte.ts';
 	import { spanDays, addDays } from '#lib/core/dates.ts';
 	import { countdown } from '#lib/core/format.ts';
-	import { WORKLOAD_LABEL, WORKLOADS, type Task, type TaskPatch } from '#lib/core/types.ts';
+	import { renderMarkdown } from '#lib/core/markdown.ts';
+	import { WORKLOAD_DEFAULT, WORKLOAD_LABEL, WORKLOADS, type Task, type TaskPatch } from '#lib/core/types.ts';
 	import { todayLocal } from '#lib/core/dates.ts';
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
@@ -34,6 +35,7 @@
 	const close = () => (view.drawerId = null);
 
 	let confirmDelete = $state(false);
+	let notesPreview = $state(false);
 	const isAdmin = $derived(!!page.data.user?.isAdmin);
 	/** Name of a phase being added from the phase list (admins); null when not adding. */
 	let newPhase = $state<string | null>(null);
@@ -71,7 +73,16 @@
 			plan.reschedule({ type: 'end', taskId: id, end: t.start });
 			return;
 		}
-		save({ kind, visibility: kind === 'milestone' ? (t.visibility ?? 'internal') : null, durationLocked: kind === 'milestone' ? false : t.durationLocked });
+		if (kind === 'milestone') {
+			// a milestone is a date, not work: it drops its roles, workload and message (undo brings them back)
+			const dropped = [t.roles.length ? 'roles' : '', t.workload !== WORKLOAD_DEFAULT ? 'workload' : '', t.messageTemplate ? 'message' : ''].filter(Boolean);
+			save(
+				{ kind, visibility: t.visibility ?? 'internal', durationLocked: false, roles: [], workload: WORKLOAD_DEFAULT, messageTemplate: null },
+				`Made “${t.title}” a milestone${dropped.length ? ` (removed ${dropped.join(', ')})` : ''}`
+			);
+			return;
+		}
+		save({ kind, visibility: null, durationLocked: t.durationLocked });
 	}
 	const updated = $derived(t ? new Date(t.updatedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '');
 </script>
@@ -132,10 +143,12 @@
 				</div>
 			</div>
 
-			<div class="field">
-				<span class="flabel">Roles</span>
-				<RolePicker value={t.roles} onchange={(roles) => save({ roles })} />
-			</div>
+			{#if t.kind !== 'milestone'}
+				<div class="field">
+					<span class="flabel">Roles</span>
+					<RolePicker value={t.roles} onchange={(roles) => save({ roles })} />
+				</div>
+			{/if}
 
 			<div class="grid2">
 				<div class="field">
@@ -173,19 +186,36 @@
 				</div>
 			{/if}
 
-			<div class="grid2">
-				<div class="field">
-					<label for="d-work">Workload</label>
-					<select class="input" id="d-work" value={t.workload} onchange={(e) => save({ workload: Number(e.currentTarget.value) as Task['workload'] })}>
-						{#each WORKLOADS as w (w)}<option value={w}>{WORKLOAD_LABEL[w]}</option>{/each}
-					</select>
+			{#if t.kind !== 'milestone'}
+				<div class="grid2">
+					<div class="field">
+						<label for="d-work">Workload</label>
+						<select class="input" id="d-work" value={t.workload} onchange={(e) => save({ workload: Number(e.currentTarget.value) as Task['workload'] })}>
+							{#each WORKLOADS as w (w)}<option value={w}>{WORKLOAD_LABEL[w]}</option>{/each}
+						</select>
+					</div>
+					<div class="field done">
+						<label class="check"><input type="checkbox" checked={t.done} onchange={(e) => save({ done: e.currentTarget.checked })} /> Done</label>
+					</div>
 				</div>
-				<div class="field done">
-					<label class="check"><input type="checkbox" checked={t.done} onchange={(e) => save({ done: e.currentTarget.checked })} /> Done</label>
+			{:else}
+				<label class="check"><input type="checkbox" checked={t.done} onchange={(e) => save({ done: e.currentTarget.checked })} /> Done</label>
+			{/if}
+
+			<div class="field">
+				<div class="lrow">
+					<label for="d-notes">Notes</label>
+					<button class="btn sm ghost" onclick={() => (notesPreview = !notesPreview)}>{notesPreview ? 'Edit' : 'Preview'}</button>
 				</div>
+				{#if notesPreview}
+					<div class="md">{@html renderMarkdown(t.notes ?? '') || '<p class="muted">No notes.</p>'}</div>
+				{:else}
+					<textarea class="input" id="d-notes" rows="4" value={t.notes ?? ''} onchange={(e) => save({ notes: e.currentTarget.value || null })}></textarea>
+				{/if}
+				<span class="hint"><Icon name="shield" size={12} /> Avoid personal data about people outside the committee. Markdown: **bold**, *italic*, - lists, [links](https://…).</span>
 			</div>
 
-			<TemplateEditor task={t} />
+			{#if t.kind !== 'milestone'}<TemplateEditor task={t} />{/if}
 
 			<section>
 				<h3>Dependencies</h3>

@@ -55,7 +55,7 @@ This follows Anthropic's published model guidance; it has not been measured on t
   - Repro: rename a phase to "Prepare" → two phases called "Prepare" (the filter and menus become ambiguous).
   - Fix: refuse the name (case-insensitive) with an inline message, on both client and server.
 
-- [ ] **8. Broken dependencies get no message in the dependency editor**
+- [x] **8. Broken dependencies get no message in the dependency editor** (F_18: adding a link or changing a lag that leaves it broken shows "Linked · 1 dependency left broken (see Checks): …" with Undo)
   - Repro: drawer → add "comes after" a later item, or set a lag of 400 days. Only the Checks badge changes (18 → 20); there's no toast.
   - Fix: show the same toast as the drag flow ("1 dependency left broken (see Checks)"), or route the change through the Resolve dialog.
 

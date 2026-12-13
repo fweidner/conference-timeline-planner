@@ -137,3 +137,29 @@ test('7. The drawer’s new phase box refuses a taken name', async ({ page }) =>
 	await box.press('Enter');
 	await expect(box).toBeVisible();
 });
+
+test('8. The dependency editor says when a new link or lag leaves a dependency broken', async ({ page }) => {
+	await openTimeline(page);
+	await newItem(page, 'P2 dep item');
+	const toasts = page.locator('.toasts');
+
+	// "comes after" a much later item: the dates stay, and the toast says the link is broken
+	await drawer(page).getByPlaceholder('Add: comes after…').fill('Paper Submission');
+	await page.getByRole('option', { name: /Paper Submission/ }).first().click();
+	await expect(toasts).toContainText(/Linked · 1 dependency left broken \(see Checks\): “P2 dep item” starts \d+ d before “Paper Submission” ends/);
+	await drawer(page).getByRole('button', { name: 'Remove dependency' }).click();
+
+	// a fine link says nothing; a lag of 400 days breaks it
+	await drawer(page).getByPlaceholder('Add: comes after…').fill('Check IEEE templates');
+	await page.getByRole('option', { name: /Check IEEE templates/ }).first().click();
+	await expect(drawer(page).getByRole('button', { name: /Check IEEE templates/ })).toBeVisible();
+	await expect(toasts.getByText(/left broken/)).toHaveCount(0);
+	const lag = drawer(page).getByRole('spinbutton', { name: 'Lag in days' });
+	await lag.fill('400');
+	await lag.press('Tab');
+	await expect(toasts).toContainText(/Lag saved · 1 dependency left broken \(see Checks\): “P2 dep item” starts \d+ d before “Check IEEE templates and release the CfP” ends \+ 400 d lag/);
+
+	// its Undo puts the lag back
+	await toasts.getByRole('button', { name: 'Undo' }).last().click();
+	await expect(lag).toHaveValue('0');
+});

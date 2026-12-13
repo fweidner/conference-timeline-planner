@@ -246,7 +246,7 @@
 					<div class="ch"><span>{plural(taskRows.length, 'item')}</span><span>Days</span></div>
 					<div class="ch lane">Conferences</div>
 				</div>
-				<div class="g-scale" style:width="{scale.width}px">
+				<div class="g-scale" style:width="{scale.width}px" role="columnheader" aria-label="Dates, {scale.from} to {scale.to}">
 					{#each scale.months as m (m.x)}
 						<div class="g-m" style:left="{m.x}px" style:width="{m.w}px">{m.label}{#if m.year && m.w > 56}<small class="yr">{m.year}</small>{/if}</div>
 					{/each}
@@ -286,7 +286,7 @@
 					{#each hols as h (h.id)}
 						<div
 							class="hol-hit"
-							role="note"
+							role="presentation"
 							style:left="{clampX(h.start)}px"
 							style:width="{clampX(h.end) - clampX(h.start) + scale.px}px"
 							title="{h.name} ({h.tradition}{h.approximate ? ', approximate' : ''}) · {fmtRange(h.start, h.end, { year: true })}{h.note ? '\n' + h.note : ''}"
@@ -450,10 +450,10 @@
 		</div>
 	</div>
 	{#if !taskRows.length}
-		<div class="empty-filter">
+		<div class="empty-filter" role="row"><div role="gridcell">
 			<Icon name="filter" size={20} />
 			<p>Nothing matches these filters.</p>
-		</div>
+		</div></div>
 	{/if}
 </div>
 
@@ -612,7 +612,7 @@
 	}
 	.head-flag.today {
 		background: var(--today);
-		color: #fff;
+		color: var(--bg);
 	}
 	.head-flag.anchor {
 		background: var(--ink);

@@ -126,11 +126,15 @@
 		padding: 2px;
 		border-radius: 6px;
 		cursor: pointer;
-		opacity: 0.45;
-		transition: opacity 0.15s ease;
+		filter: grayscale(1);
+		transition: filter 0.15s ease;
+	}
+	.rolebtn:not([aria-pressed='true']) :global(.role) {
+		color: var(--ink-3);
+		border-style: dashed;
 	}
 	.rolebtn[aria-pressed='true'] {
-		opacity: 1;
+		filter: none;
 		border-color: var(--line-2);
 		background: var(--surface);
 	}

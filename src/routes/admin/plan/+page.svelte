@@ -105,6 +105,15 @@
 			<div class="actions"><button class="btn">Add</button></div>
 		</form>
 
+		<h2>After the conference: archive and purge</h2>
+		<p class="hint">Removes the change log and snapshots from before a date you choose (privacy: keep personal data only as long as needed). Download a <a href="/export/plan.json">JSON backup</a> of the plan first. Tasks are kept.</p>
+		{#if form?.purged}<div class="notice ok" role="status">{form.purged}</div>{/if}
+		<form class="card addrow purge" method="POST" action="?/purge" use:enhance>
+			<div class="field"><label for="pb">Remove everything before</label><input class="input" id="pb" name="before" type="date" required /></div>
+			<div class="field"><label for="pc">Type “{d.plan.name}” to confirm</label><input class="input" id="pc" name="confirm" autocomplete="off" required /></div>
+			<div class="actions"><button class="btn danger">Archive and purge</button></div>
+		</form>
+
 		<h2>Holidays</h2>
 		<p class="hint">Shown as soft bands on the timeline; each tradition can be switched off in the layer panel.</p>
 		<table class="t">
@@ -211,6 +220,10 @@
 	}
 	.small {
 		font-size: 11.5px;
+	}
+	.purge {
+		grid-template-columns: 1fr 1.6fr auto;
+		margin-bottom: 8px;
 	}
 	.r {
 		text-align: right;

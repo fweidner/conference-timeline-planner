@@ -7,7 +7,7 @@
 	import MergeDialog from '#lib/ui/MergeDialog.svelte';
 	import OccurrenceDialog from '#lib/ui/OccurrenceDialog.svelte';
 	import { plan } from '#lib/client/plan.svelte.ts';
-	import { page } from '$app/state';
+	import { navigating, page } from '$app/state';
 	import { live } from '#lib/client/live.svelte.ts';
 
 	let { data, children } = $props();
@@ -33,6 +33,7 @@
 {#if data.user && !page.url.pathname.startsWith('/invite')}
 	<TopBar user={data.user} />
 {/if}
+{#if navigating.to}<div class="loadbar no-print" aria-hidden="true"></div>{/if}
 <main id="main">
 	{@render children()}
 </main>
@@ -40,3 +41,31 @@
 {#if plan.resolving}<ResolveDialog />{/if}
 {#if plan.merging}<MergeDialog />{/if}
 {#if plan.occurrenceEdit}<OccurrenceDialog />{/if}
+
+<style>
+	.loadbar {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		height: 2px;
+		z-index: 100;
+		background: linear-gradient(90deg, transparent, var(--focus), transparent);
+		background-size: 50% 100%;
+		background-repeat: no-repeat;
+		animation: load 1s ease-in-out infinite;
+		animation-delay: 0.2s;
+		opacity: 0;
+		animation-fill-mode: both;
+	}
+	@keyframes load {
+		from {
+			background-position: -50% 0;
+			opacity: 1;
+		}
+		to {
+			background-position: 150% 0;
+			opacity: 1;
+		}
+	}
+</style>

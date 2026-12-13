@@ -7,7 +7,7 @@
 	--sunk: #f1f1ee;
 	--ink: #1d1d1f;
 	--ink-2: #56575c;
-	--ink-3: #74757a; /* AA on white for small text */
+	--ink-3: #6b6c71; /* AA (≥4.5:1) on white and on --surface for small text */
 	--line: #ececea;
 	--line-2: #dddddb;
 	--sel: #eef3ff;
@@ -15,7 +15,7 @@
 	--today: #c2410c;
 	--warn: #9a5800;
 	--err: #b42318;
-	--ok: #2f7d4f;
+	--ok: #276b43;
 	--hol: rgba(214, 170, 60, 0.13);
 	--hol-h: rgba(190, 140, 30, 0.22);
 	--wknd: rgba(0, 0, 0, 0.028);
@@ -56,7 +56,7 @@
 	--sunk: #232327;
 	--ink: #ececef;
 	--ink-2: #a9aab0;
-	--ink-3: #8a8b91;
+	--ink-3: #97989e;
 	--line: #2a2a2e;
 	--line-2: #37373c;
 	--sel: #1f2a44;
@@ -96,7 +96,7 @@
 		--sunk: #232327;
 		--ink: #ececef;
 		--ink-2: #a9aab0;
-		--ink-3: #8a8b91;
+		--ink-3: #97989e;
 		--line: #2a2a2e;
 		--line-2: #37373c;
 		--sel: #1f2a44;
@@ -268,11 +268,11 @@ svg.ic {
 }
 .btn .count.warn {
 	background: var(--warn);
-	color: #fff;
+	color: var(--bg);
 }
 .btn .count.ok {
 	background: var(--ok);
-	color: #fff;
+	color: var(--bg);
 }
 .seg {
 	display: inline-flex;

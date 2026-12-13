@@ -37,7 +37,7 @@
 	{#each h.roles as r (r)}
 		<div class="hrow" role="row" style:height={band ? '14px' : undefined}>
 			<span class="rl" role="rowheader"><RoleChip code={r} /></span>
-			<span class="cells" style:width={band && scale ? `${scale.width}px` : undefined}>
+			<span class="cells" role="cell" style:width={band && scale ? `${scale.width}px` : undefined}>
 				{#each h.weeks as w (w.start)}
 					{@const c = h.cells.get(cellKey(r, w.start))}
 					{@const lv = level(c?.score ?? 0, h.max)}
@@ -54,7 +54,8 @@
 			</span>
 		</div>
 	{/each}
-	{#if !band}
+</div>
+{#if !band}
 		<div class="legend" aria-label="Legend">
 			<span class="muted">Less</span>
 			{#each [0, 1, 2, 3, 4, 5] as l (l)}<i class="cell l{l}"></i>{/each}
@@ -62,7 +63,6 @@
 			<span class="muted note">Score = task-days in the week × workload (normal 1, high 2, very high 3). Highest this plan: {h.max}. Click a cell to see those tasks on the timeline.</span>
 		</div>
 	{/if}
-</div>
 
 {#if hover}
 	<div class="tip" style:left="{hover.x + 12}px" style:top="{hover.y + 14}px" role="tooltip">

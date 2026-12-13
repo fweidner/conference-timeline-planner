@@ -44,6 +44,19 @@ class PlanStore {
 		return this.data?.phases.find((p) => p.id === id);
 	}
 
+	/** The phase that already has this name (case and spaces at either end ignored), other than `except`. The server refuses such a name too. */
+	phaseNamed(name: string, except?: number) {
+		const key = name.trim().toLocaleLowerCase();
+		return key ? this.data?.phases.find((p) => p.id !== except && p.name.trim().toLocaleLowerCase() === key) : undefined;
+	}
+
+	/** A name no phase has yet: "New phase", then "New phase 2", … */
+	freePhaseName(base: string): string {
+		let n = 1;
+		while (this.phaseNamed(n === 1 ? base : `${base} ${n}`)) n++;
+		return n === 1 ? base : `${base} ${n}`;
+	}
+
 	/** Takes in the result of this user's own change. */
 	private merge(res: CommitResult): void {
 		if (!this.data) return;

@@ -51,7 +51,7 @@ This follows Anthropic's published model guidance; it has not been measured on t
   - `/log?task=t087` is not filtered; [routes/log](../src/routes/log) never reads `task`.
   - Fix: filter the entries by `task` in `+page.server.ts`, show a "History of …" heading, and add a "Show all" link.
 
-- [ ] **7. Duplicate phase names are accepted**
+- [x] **7. Duplicate phase names are accepted** (F_18: refused case-insensitively by the server, by undo, and inline while typing in the timeline, the Tasks view and the drawer; new phases get a free default name)
   - Repro: rename a phase to "Prepare" → two phases called "Prepare" (the filter and menus become ambiguous).
   - Fix: refuse the name (case-insensitive) with an inline message, on both client and server.
 

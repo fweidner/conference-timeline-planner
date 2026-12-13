@@ -12,6 +12,7 @@
 	import { countdown, fmtDate, fmtRange, plural } from '#lib/core/format.ts';
 	import { WORKLOAD_HIGH, type Phase, type Task } from '#lib/core/types.ts';
 	import Icon from '#lib/ui/Icon.svelte';
+	import { toasts } from '#lib/client/toast.svelte.ts';
 	import RoleChip from '#lib/ui/RoleChip.svelte';
 	import RolePicker from '#lib/ui/RolePicker.svelte';
 	import { LABEL_MAX, LABEL_MIN } from './scale.ts';
@@ -248,9 +249,19 @@
 		box?.focus();
 		box?.select();
 	}
-	async function savePhaseName(p: Phase, v: string) {
+	/** The name of the phase that already has the name being typed (names are unique); null when it is free. */
+	let phaseClash = $state<string | null>(null);
+	/** Enter with a taken name keeps the box open (its message says why); leaving the box then keeps the old name. */
+	async function savePhaseName(p: Phase, v: string, enter = false) {
 		if (renamingPhase !== p.id) return; // Enter already saved; the blur that follows must not save again
+		const clash = plan.phaseNamed(v, p.id);
+		if (clash && enter) {
+			phaseClash = clash.name;
+			return;
+		}
 		renamingPhase = null;
+		phaseClash = null;
+		if (clash) return toasts.show(`The name stays “${p.name}”: there is already a phase called “${clash.name}”.`, 'err');
 		const name = v.trim();
 		if (name && name !== p.name) await plan.updatePhase(p.id, { name });
 	}
@@ -394,14 +405,21 @@
 					{#if r.kind === 'phase'}
 						{@const coll = view.collapsed.includes(r.phase.id)}
 						<div class="g-phase" id="phase-{r.phase.id}" role="row" aria-expanded={!coll} aria-level="1" style:top="{r.y}px" style="--pc:var(--p{r.phase.color});--ps:var(--p{r.phase.color}s)">
-							<div class="g-cell" role="rowheader">
+							<div class="g-cell" class:editing={renamingPhase === r.phase.id} role="rowheader">
 								<button class="chev" aria-label="{coll ? 'Expand' : 'Collapse'} {r.phase.name}" onclick={() => view.toggleCollapsed(r.phase.id)}>
 									<Icon name={coll ? 'chevr' : 'chev'} size={12} />
 								</button>
 								<span class="sw"></span>
 								{#if renamingPhase === r.phase.id}
 									<!-- svelte-ignore a11y_autofocus -->
-									<input class="rename" value={r.phase.name} maxlength="80" autofocus aria-label="Phase name" onfocus={(e) => e.currentTarget.select()} onkeydown={(e) => { if (e.key === 'Enter') savePhaseName(r.phase, e.currentTarget.value); if (e.key === 'Escape') renamingPhase = null; }} onblur={(e) => savePhaseName(r.phase, e.currentTarget.value)} />
+									<span class="namebox">
+										<input class="rename" value={r.phase.name} maxlength="80" autofocus aria-label="Phase name" aria-invalid={!!phaseClash} aria-describedby={phaseClash ? 'phase-clash' : undefined}
+											onfocus={(e) => e.currentTarget.select()}
+											oninput={(e) => (phaseClash = plan.phaseNamed(e.currentTarget.value, r.phase.id)?.name ?? null)}
+											onkeydown={(e) => { if (e.key === 'Enter') savePhaseName(r.phase, e.currentTarget.value, true); if (e.key === 'Escape') { renamingPhase = null; phaseClash = null; } }}
+											onblur={(e) => savePhaseName(r.phase, e.currentTarget.value)} />
+										{#if phaseClash}<span class="inline-err" id="phase-clash" role="alert">There is already a phase called “{phaseClash}”.</span>{/if}
+									</span>
 								{:else if managePhases && !r.phase.isHandoff}
 									<!-- svelte-ignore a11y_no_static_element_interactions (keyboard: Rename in the phase menu) -->
 									<span class="t" ondblclick={() => renamePhase(r.phase.id)} title="{r.phase.name} · double-click to rename">{r.phase.name}</span>
@@ -948,6 +966,10 @@
 		flex: 1;
 		overflow: hidden;
 		text-overflow: ellipsis;
+	}
+	/* above the rows below it, so the message under the name box shows */
+	.g-phase .g-cell.editing {
+		z-index: 7;
 	}
 	.g-phase .rename {
 		flex: 1;

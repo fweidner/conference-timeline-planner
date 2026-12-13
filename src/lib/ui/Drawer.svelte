@@ -46,9 +46,11 @@
 	const isAdmin = $derived(!!page.data.user?.isAdmin);
 	/** Name of a phase being added from the phase list (admins); null when not adding. */
 	let newPhase = $state<string | null>(null);
+	/** Phase names are unique (case ignored): the phase that already has the typed name, if any. */
+	const newPhaseClash = $derived(newPhase ? (plan.phaseNamed(newPhase)?.name ?? null) : null);
 	async function addPhase() {
 		const name = newPhase?.trim();
-		if (!name) return;
+		if (!name || newPhaseClash) return;
 		try {
 			const r = await api<{ id: number }>('POST', '/api/phases', { name });
 			await plan.reload();
@@ -181,9 +183,10 @@
 					{#if newPhase !== null}
 						<form class="newphase" onsubmit={(e) => { e.preventDefault(); addPhase(); }}>
 							<!-- svelte-ignore a11y_autofocus -->
-							<input class="input" id="d-phase" bind:value={newPhase} placeholder="New phase name" aria-label="New phase name" autofocus onkeydown={(e) => e.key === 'Escape' && (e.stopPropagation(), (newPhase = null))} />
-							<button class="btn sm" disabled={!newPhase.trim()}>Add</button>
+							<input class="input" id="d-phase" bind:value={newPhase} placeholder="New phase name" aria-label="New phase name" aria-invalid={!!newPhaseClash} aria-describedby={newPhaseClash ? 'd-phase-clash' : undefined} autofocus onkeydown={(e) => e.key === 'Escape' && (e.stopPropagation(), (newPhase = null))} />
+							<button class="btn sm" disabled={!newPhase.trim() || !!newPhaseClash}>Add</button>
 						</form>
+						{#if newPhaseClash}<span class="err-text" id="d-phase-clash" role="alert">There is already a phase called “{newPhaseClash}” (Escape, then pick it from the list).</span>{/if}
 					{:else}
 						<select class="input" id="d-phase" value={t.phaseId} onchange={(e) => {
 							if (e.currentTarget.value === 'new') { e.currentTarget.value = String(t.phaseId); newPhase = ''; return; }
@@ -407,6 +410,9 @@
 	.newphase input {
 		flex: 1;
 		min-width: 0;
+	}
+	.newphase input[aria-invalid='true'] {
+		border-color: var(--err);
 	}
 	.field.done {
 		justify-content: flex-end;

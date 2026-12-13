@@ -72,3 +72,68 @@ test('5. A new item never gets the id of a deleted one', async ({ page }) => {
 	expect(second).not.toBe(first);
 	expect(Number(second.slice(1))).toBeGreaterThan(Number(first.slice(1)));
 });
+
+test('7. A phase can’t be renamed to a name another phase has', async ({ page }) => {
+	await login(page, 'e2e-pc');
+	await page.goto('/tasks');
+	await page.getByRole('button', { name: 'Phase', exact: true }).click();
+	const box = page.getByRole('textbox', { name: 'Phase name' });
+	await expect(box).toBeFocused();
+
+	// typing a taken name (any case) says so at once; Enter keeps the box open
+	await box.fill('prepare');
+	await expect(box).toHaveAttribute('aria-invalid', 'true');
+	await expect(page.getByRole('alert')).toHaveText('There is already a phase called “Prepare”.');
+	await box.press('Enter');
+	await expect(box).toBeFocused();
+	await box.fill('P2 unique phase');
+	await expect(page.getByRole('alert')).toHaveCount(0);
+	await box.press('Enter');
+	const header = page.locator('tr.ph', { hasText: 'P2 unique phase' });
+	await expect(header).toBeVisible();
+
+	// leaving the box with a taken name keeps the old name and says why
+	await header.getByRole('button', { name: 'Phase options for P2 unique phase' }).click();
+	await page.getByRole('menuitem', { name: 'Rename' }).click();
+	await expect(box).toBeFocused();
+	await box.fill('Submission');
+	await page.getByRole('heading', { name: 'Tasks' }).click();
+	await expect(page.locator('.toasts')).toContainText('The name stays “P2 unique phase”: there is already a phase called “Submission”.');
+	await expect(header).toBeVisible();
+	await expect(page.locator('tr.ph').getByText('Submission', { exact: true })).toHaveCount(1);
+
+	// the server refuses it too
+	const status = await page.evaluate(async () => {
+		const plan = (await (await fetch('/api/plan')).json()) as { data: { phases: { id: number; name: string }[] } };
+		const id = plan.data.phases.find((p) => p.name === 'P2 unique phase')!.id;
+		const r = await fetch(`/api/phases/${id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'SUBMISSION' }) });
+		return { status: r.status, body: await r.json() };
+	});
+	expect(status.status).toBe(400);
+	expect(status.body.error).toBe('There is already a phase called “Submission”.');
+
+	// a second new phase gets a free default name
+	await page.getByRole('button', { name: 'Phase', exact: true }).click();
+	await expect(box).toHaveValue('New phase');
+	await box.press('Enter');
+	await page.getByRole('button', { name: 'Phase', exact: true }).click();
+	await expect(box).toHaveValue('New phase 2');
+	await box.press('Escape');
+	// tidy up: the two empty phases go
+	await page.evaluate(async () => {
+		const plan = (await (await fetch('/api/plan')).json()) as { data: { phases: { id: number; name: string }[] } };
+		for (const p of plan.data.phases.filter((x) => /^New phase( 2)?$/.test(x.name))) await fetch(`/api/phases/${p.id}`, { method: 'DELETE' });
+	});
+});
+
+test('7. The drawer’s new phase box refuses a taken name', async ({ page }) => {
+	await openTimeline(page);
+	await newItem(page, 'P2 phase name item');
+	await drawer(page).getByLabel('Phase').selectOption('new');
+	const box = drawer(page).getByRole('textbox', { name: 'New phase name' });
+	await box.fill('call for papers');
+	await expect(drawer(page).getByRole('alert')).toContainText('There is already a phase called “Call for Papers”');
+	await expect(drawer(page).getByRole('button', { name: 'Add', exact: true })).toBeDisabled();
+	await box.press('Enter');
+	await expect(box).toBeVisible();
+});

@@ -50,14 +50,24 @@
 		box?.focus();
 		box?.select();
 	}
-	async function savePhaseName(p: Phase, v: string) {
+	/** The name of the phase that already has the name being typed (names are unique); null when it is free. */
+	let phaseClash = $state<string | null>(null);
+	/** Enter with a taken name keeps the box open (its message says why); leaving the box then keeps the old name. */
+	async function savePhaseName(p: Phase, v: string, enter = false) {
 		if (renamingPhase !== p.id) return; // Enter already saved; the blur that follows must not save again
+		const clash = plan.phaseNamed(v, p.id);
+		if (clash && enter) {
+			phaseClash = clash.name;
+			return;
+		}
 		renamingPhase = null;
+		phaseClash = null;
+		if (clash) return toasts.show(`The name stays “${p.name}”: there is already a phase called “${clash.name}”.`, 'err');
 		const name = v.trim();
 		if (name && name !== p.name) await plan.updatePhase(p.id, { name });
 	}
 	async function newPhase() {
-		const id = await plan.addPhase('New phase');
+		const id = await plan.addPhase(plan.freePhaseName('New phase'));
 		if (id !== null) renamePhase(id);
 	}
 
@@ -119,7 +129,13 @@
 						<th colspan="10" scope="rowgroup" id="tphase-{g.phase.id}"><div class="phh">
 							<span class="sw"></span>
 							{#if renamingPhase === g.phase.id}
-								<input class="cell rename" value={g.phase.name} maxlength="80" aria-label="Phase name" onkeydown={(e) => { if (e.key === 'Enter') savePhaseName(g.phase, e.currentTarget.value); if (e.key === 'Escape') renamingPhase = null; }} onblur={(e) => savePhaseName(g.phase, e.currentTarget.value)} />
+								<span class="namebox">
+									<input class="cell rename" value={g.phase.name} maxlength="80" aria-label="Phase name" aria-invalid={!!phaseClash} aria-describedby={phaseClash ? 'tphase-clash' : undefined}
+										oninput={(e) => (phaseClash = plan.phaseNamed(e.currentTarget.value, g.phase.id)?.name ?? null)}
+										onkeydown={(e) => { if (e.key === 'Enter') savePhaseName(g.phase, e.currentTarget.value, true); if (e.key === 'Escape') { renamingPhase = null; phaseClash = null; } }}
+										onblur={(e) => savePhaseName(g.phase, e.currentTarget.value)} />
+									{#if phaseClash}<span class="inline-err" id="tphase-clash" role="alert">There is already a phase called “{phaseClash}”.</span>{/if}
+								</span>
 							{:else if managePhases && !g.phase.isHandoff}
 								<!-- svelte-ignore a11y_no_static_element_interactions (keyboard: Rename in the phase menu) -->
 								<span ondblclick={() => renamePhase(g.phase.id)} title="{g.phase.name} · double-click to rename">{g.phase.name}</span>
@@ -284,9 +300,15 @@
 		align-items: center;
 		min-height: 22px;
 	}
+	.phh .namebox {
+		flex: none;
+	}
 	.phh .rename {
 		font-weight: 600;
 		width: 320px;
+	}
+	.phh .rename[aria-invalid='true'] {
+		border-color: var(--err);
 	}
 	.pm {
 		margin-left: 6px;

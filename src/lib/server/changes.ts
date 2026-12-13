@@ -139,6 +139,18 @@ export function phaseRow(id: number): Phase | null {
 		| undefined;
 	return r ? { id: r.id, name: r.name, color: r.color, sort: r.sort, isHandoff: !!r.is_handoff } : null;
 }
+/** The phase that already has this name (case and spaces at either end ignored), other than `except`. */
+export function phaseNamed(name: string, except?: number): Phase | null {
+	const key = name.trim().toLocaleLowerCase();
+	const r = (db().prepare('SELECT id, name FROM phases').all() as { id: number; name: string }[]).find(
+		(p) => p.id !== except && p.name.trim().toLocaleLowerCase() === key
+	);
+	return r ? phaseRow(r.id) : null;
+}
+const nameFree = (name: string, except?: number) => {
+	const other = phaseNamed(name, except);
+	ok(!other, `There is already a phase called “${other?.name}”.`);
+};
 const tasksInPhase = (id: number) => (db().prepare('SELECT COUNT(*) n FROM tasks WHERE phase_id = ?').get(id) as { n: number }).n;
 const needPhase = (id: unknown) => {
 	if (typeof id !== 'number' || !phaseRow(id)) throw new ChangeError('That phase no longer exists.', 'not-found');
@@ -293,6 +305,7 @@ function commitTx(userId: number | null, kind: ActionKind, summary: string, ops:
 					ok(Number.isInteger(p.id) && p.id > 0, 'Invalid phase id.');
 					ok(typeof p.name === 'string' && p.name.trim().length > 0, 'A phase needs a name.');
 					if (phaseRow(p.id)) throw new ChangeError(`Phase ${p.id} exists.`, 'invalid');
+					nameFree(p.name);
 					db()
 						.prepare('INSERT INTO phases (id, plan_id, name, color, sort, is_handoff) VALUES (?, ?, ?, ?, ?, ?)')
 						.run(p.id, plan.id, p.name, p.color, p.sort, p.isHandoff ? 1 : 0);
@@ -302,7 +315,10 @@ function commitTx(userId: number | null, kind: ActionKind, summary: string, ops:
 				case 'updatePhase': {
 					const cur = phaseRow(o.id);
 					if (!cur) throw new ChangeError('That phase no longer exists.', 'not-found');
-					if ('name' in o.patch) ok(typeof o.patch.name === 'string' && o.patch.name.trim().length > 0, 'A phase needs a name.');
+					if ('name' in o.patch) {
+						ok(typeof o.patch.name === 'string' && o.patch.name.trim().length > 0, 'A phase needs a name.');
+						nameFree(o.patch.name!, o.id);
+					}
 					const next = { ...cur, ...o.patch };
 					if (sameJSON(cur, next)) break;
 					db().prepare('UPDATE phases SET name = ?, color = ?, sort = ? WHERE id = ?').run(next.name, next.color, next.sort, o.id);
@@ -383,9 +399,11 @@ export function undoLast(userId: number): CommitResult & { undoneId: number; sum
 					else if (tasksInPhase(cur.id)) conflicts.push(`The phase “${cur.name}” has items now.`);
 				} else if (ov && !nv) {
 					if (cur) conflicts.push(`Another phase now has the id of “${ov.name}”.`);
+					else if (phaseNamed(ov.name)) conflicts.push(`Another phase is called “${phaseNamed(ov.name)!.name}” now.`);
 				} else if (ov && nv) {
 					if (!cur) conflicts.push(`The phase “${nv.name}” was deleted since.`);
 					else if (phaseFields.some((k) => ov[k] !== nv[k] && cur[k] !== nv[k])) conflicts.push(`The phase “${cur.name}” was changed since.`);
+					else if (ov.name !== nv.name && phaseNamed(ov.name, cur.id)) conflicts.push(`Another phase is called “${phaseNamed(ov.name, cur.id)!.name}” now.`);
 				}
 			} else if (e.field === '__dep') {
 				// dependency changes are re-applied leniently below

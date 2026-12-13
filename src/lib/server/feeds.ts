@@ -1,6 +1,7 @@
 import { db, now } from './db.ts';
 import { newToken, sha256 } from './crypto.ts';
-import type { FeedFilter } from '../core/ics.ts';
+import { generateICS, type FeedFilter } from '../core/ics.ts';
+import { loadPlanData } from './plan.ts';
 
 export type FeedRow = { id: number; user_id: number; name: string; filter: string; is_public: number; created_at: string; revoked_at: string | null };
 export type Feed = { id: number; name: string; filter: FeedFilter; isPublic: boolean; createdAt: string; revoked: boolean };
@@ -60,4 +61,38 @@ export function feedByToken(token: string): (Feed & { userId: number }) | null {
 		.prepare(`SELECT f.* FROM feeds f JOIN users u ON u.id = f.user_id WHERE f.token_hash = ? AND f.revoked_at IS NULL AND u.status = 'active'`)
 		.get(sha256(token)) as FeedRow | undefined;
 	return r ? { ...toFeed(r), userId: r.user_id } : null;
+}
+
+/**
+ * The calendar text for a feed, built from the live plan on every request, so subscribed
+ * calendars see changes at their next refresh. The ETag lets them ask "anything new?" cheaply.
+ */
+export function renderFeed(token: string): { ics: string; etag: string; lastModified: string; name: string; isPublic: boolean } | null {
+	const feed = feedByToken(token);
+	if (!feed) return null;
+	const d = loadPlanData();
+	if (!d) return null;
+	const phases = new Map(d.phases.map((p) => [p.id, p.name]));
+	const ics = generateICS(d.tasks, {
+		planId: d.plan.id,
+		planName: d.plan.name,
+		calName: feed.isPublic ? `${d.plan.name}: important dates` : `${d.plan.name}: ${feed.name}`,
+		isPublic: feed.isPublic,
+		filter: feed.filter,
+		phaseName: (id) => phases.get(id)
+	});
+	// the stamp of the newest change, so a deletion (which leaves no task behind) still counts
+	const newest = [d.tasks.map((t) => t.updatedAt).sort().at(-1) ?? '', lastChangeAt()].sort().at(-1) || new Date(0).toISOString();
+	return {
+		ics,
+		etag: `"${sha256(ics).slice(0, 32)}"`,
+		lastModified: new Date(newest).toUTCString(),
+		name: d.plan.name,
+		isPublic: feed.isPublic
+	};
+}
+
+function lastChangeAt(): string {
+	const r = db().prepare('SELECT MAX(at) at FROM change_actions').get() as { at: string | null } | undefined;
+	return r?.at ?? '';
 }

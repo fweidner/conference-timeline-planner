@@ -8,7 +8,7 @@
 	import { addDays, spanDays, toDay, type ISODate } from '#lib/core/dates.ts';
 	import { applyEdit, type Edit } from '#lib/core/engine.ts';
 	import { countdown, fmtDate, fmtRange, plural } from '#lib/core/format.ts';
-	import type { Phase, Task } from '#lib/core/types.ts';
+	import { WORKLOAD_HIGH, type Phase, type Task } from '#lib/core/types.ts';
 	import Icon from '#lib/ui/Icon.svelte';
 	import RoleChip from '#lib/ui/RoleChip.svelte';
 	import RolePicker from '#lib/ui/RolePicker.svelte';
@@ -387,7 +387,7 @@
 						{@const x = scale.x(t.start!)}
 						{@const occ = occurrences(t.start, t.end, t.recurrence)}
 						{@const sel = view.selected === t.id}
-						{@const crunch = t.workload !== 'normal'}
+						{@const crunch = t.workload >= WORKLOAD_HIGH}
 						{@const isHandoff = !!t.handoff && r.phase.isHandoff}
 						{@const pill = L === 1 || t.recurrence}
 						{@const labelRight = scale.x(lastEnd(t)) + scale.px + 260 < scale.width}
@@ -431,7 +431,7 @@
 									<div class="ghostbar" style:left="{scale.x(g.start!)}px" style:width="{scale.w(g.start!, g.end!)}px" title="Before: {fmtRange(g.start, g.end)}"></div>
 								{/if}
 								{#if crunch}
-									{#each occ as o (o.index)}<div class="crunch" class:very={t.workload === 'very_high'} style:left="{scale.x(o.start)}px" style:width="{Math.max(scale.w(o.start, o.end), 6)}px"></div>{/each}
+									{#each occ as o (o.index)}<div class="crunch" class:very={t.workload === 5} style:left="{scale.x(o.start)}px" style:width="{Math.max(scale.w(o.start, o.end), 6)}px"></div>{/each}
 								{/if}
 								{#if t.kind === 'milestone'}
 									{@const mx = x + scale.px / 2}
@@ -498,7 +498,7 @@
 									{/each}
 								{/if}
 								<div class="lbl" class:strong={t.kind === 'milestone' && t.visibility === 'public'} class:left={!labelRight} style:left="{lx}px">
-									{#if crunch}<svg class="flame" viewBox="0 0 10 12" aria-label="{t.workload === 'very_high' ? 'very high' : 'high'} workload"><path d="M5 0c.4 2-1.8 3-2.6 4.8C1.6 6.6 2 9 3.4 10.2 2.9 8.8 3.6 7.7 4.4 7c-.1 1.4.7 2.2 1.4 2.6.2-.9.9-1.3 1.2-2.2.8 1.1.8 2.1.3 2.9C9.6 9.4 10 6.8 8.7 4.9 8.3 6 7.7 6.4 7.2 6.6 7.8 4.2 6.6 1.4 5 0z" /></svg>{/if}
+									{#if crunch}<svg class="flame" viewBox="0 0 10 12" aria-label="workload {t.workload} of 5"><path d="M5 0c.4 2-1.8 3-2.6 4.8C1.6 6.6 2 9 3.4 10.2 2.9 8.8 3.6 7.7 4.4 7c-.1 1.4.7 2.2 1.4 2.6.2-.9.9-1.3 1.2-2.2.8 1.1.8 2.1.3 2.9C9.6 9.4 10 6.8 8.7 4.9 8.3 6 7.7 6.4 7.2 6.6 7.8 4.2 6.6 1.4 5 0z" /></svg>{/if}
 									{#if isHandoff}<b>{t.handoff!.counterpart}</b> · {/if}{t.title}
 									{#if t.checklist.length}<span class="cl num">{t.checklist.filter((c) => c.done).length}/{t.checklist.length}</span>{/if}
 								</div>

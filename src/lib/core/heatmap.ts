@@ -1,12 +1,12 @@
 /**
  * Workload heatmap (brief §3a): one row per role, one column per ISO week.
  * A cell's score is the sum of the task-days falling in that week, weighted by
- * workload (normal ×1, high ×2, very high ×3). Milestones are instants, not work,
+ * the workload level (1 very light … 3 normal … 5 very high). Milestones are instants, not work,
  * and count 0. Recurring tasks count each occurrence.
  */
 import { addDays, isoWeek, maxDate, minDate, spanDays, weekStart, type ISODate } from './dates.ts';
 import { occurrences } from './recurrence.ts';
-import { WORKLOAD_WEIGHT, type Task } from './types.ts';
+import type { Task } from './types.ts';
 
 export type Week = { start: ISODate; label: string; iso: number };
 export type HeatCell = { role: string; week: ISODate; score: number; tasks: { id: string; days: number; weight: number }[] };
@@ -26,7 +26,7 @@ export function heatmap(tasks: Task[], roles: string[], from: ISODate, to: ISODa
 	let max = 0;
 	for (const t of tasks) {
 		if (t.kind === 'milestone' || !t.start || !t.end) continue;
-		const weight = WORKLOAD_WEIGHT[t.workload];
+		const weight = t.workload;
 		for (const o of occurrences(t.start, t.end, t.recurrence)) {
 			for (let w = weekStart(o.start); w <= o.end; w = addDays(w, 7)) {
 				const days = spanDays(maxDate(o.start, w), minDate(o.end, addDays(w, 6)));

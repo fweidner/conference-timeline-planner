@@ -2,7 +2,7 @@ import type { RequestHandler } from './$types';
 import { body, handle, userId } from '#lib/server/api.ts';
 import { commit, type NewTask } from '#lib/server/changes.ts';
 import { nextTaskId } from '#lib/server/plan.ts';
-import type { TaskPatch } from '#lib/core/types.ts';
+import { toWorkload, type TaskPatch } from '#lib/core/types.ts';
 
 /** Creates a task. Dates are optional (no dates: it goes to the unscheduled tray). */
 export const POST: RequestHandler = async (event) => {
@@ -18,7 +18,7 @@ export const POST: RequestHandler = async (event) => {
 			end: b.task.end ?? null,
 			notes: b.task.notes ?? null,
 			pcsNote: b.task.pcsNote ?? null,
-			workload: b.task.workload ?? 'normal',
+			workload: toWorkload(b.task.workload),
 			track: b.task.track ?? 'both',
 			done: false,
 			sort: b.task.sort ?? 9999,

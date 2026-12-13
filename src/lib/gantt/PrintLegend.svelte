@@ -29,7 +29,7 @@
 		<span><i class="ms pub"></i> public deadline</span>
 		<span><i class="ms"></i> internal milestone</span>
 		<span>📌 pinned · AoE = 23:59 UTC−12</span>
-		<span><i class="crunch"></i> high workload</span>
+		<span><i class="crunch"></i> workload 4–5</span>
 		<span><i class="hol"></i> holiday</span>
 		<span><i class="today"></i> today</span>
 		<span>→ / ← hand-off out / in</span>

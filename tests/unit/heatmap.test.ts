@@ -1,27 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import { cellKey, heatmap, level } from '../../src/lib/core/heatmap.ts';
-import type { Task } from '../../src/lib/core/types.ts';
+import { toWorkload, type Task } from '../../src/lib/core/types.ts';
 
 const task = (o: Partial<Task>): Task => ({
 	id: 'x', kind: 'task', title: 'X', phaseId: 1, start: '2027-03-01', end: '2027-03-05', notes: null, pcsNote: null,
-	workload: 'normal', track: 'both', done: false, sort: 0, durationLocked: false, pinned: false, visibility: null, aoe: false,
+	workload: 3, track: 'both', done: false, sort: 0, durationLocked: false, pinned: false, visibility: null, aoe: false,
 	roles: ['APC'], checklist: [], links: [], recurrence: null, messageTemplate: null, handoff: null, reviewFlags: [], sourceRow: null,
 	version: 1, updatedAt: '', updatedBy: null, ...o
 });
 
 describe('heatmap scores', () => {
 	it('sums task-days per ISO week, weighted by workload', () => {
-		// Mon 1 Mar – Wed 10 Mar 2027: 7 days in W9, 3 days in W10; high ×2
-		const h = heatmap([task({ start: '2027-03-01', end: '2027-03-10', workload: 'high' })], ['APC', 'TPC'], '2027-03-01', '2027-03-21');
-		expect(h.cells.get(cellKey('APC', '2027-03-01'))!.score).toBe(14);
-		expect(h.cells.get(cellKey('APC', '2027-03-08'))!.score).toBe(6);
+		// Mon 1 Mar – Wed 10 Mar 2027: 7 days in W9, 3 days in W10; level 4
+		const h = heatmap([task({ start: '2027-03-01', end: '2027-03-10', workload: 4 })], ['APC', 'TPC'], '2027-03-01', '2027-03-21');
+		expect(h.cells.get(cellKey('APC', '2027-03-01'))!.score).toBe(28);
+		expect(h.cells.get(cellKey('APC', '2027-03-08'))!.score).toBe(12);
 		expect(h.cells.get(cellKey('TPC', '2027-03-01'))).toBeUndefined();
-		expect(h.max).toBe(14);
+		expect(h.max).toBe(28);
 	});
-	it('adds up several tasks and roles; very high counts ×3; milestones count 0', () => {
+	it('adds up several tasks and roles; level 5 counts ×5; milestones count 0', () => {
 		const h = heatmap(
 			[
-				task({ id: 'a', start: '2027-03-01', end: '2027-03-02', workload: 'very_high', roles: ['APC', 'TPC'] }),
+				task({ id: 'a', start: '2027-03-01', end: '2027-03-02', workload: 5, roles: ['APC', 'TPC'] }),
 				task({ id: 'b', start: '2027-03-03', end: '2027-03-03' }),
 				task({ id: 'm', kind: 'milestone', start: '2027-03-04', end: '2027-03-04' })
 			],
@@ -29,12 +29,15 @@ describe('heatmap scores', () => {
 			'2027-03-01',
 			'2027-03-07'
 		);
-		expect(h.cells.get(cellKey('APC', '2027-03-01'))!.score).toBe(2 * 3 + 1);
-		expect(h.cells.get(cellKey('TPC', '2027-03-01'))!.score).toBe(6);
+		expect(h.cells.get(cellKey('APC', '2027-03-01'))!.score).toBe(2 * 5 + 1 * 3);
+		expect(h.cells.get(cellKey('TPC', '2027-03-01'))!.score).toBe(10);
 	});
 	it('counts each occurrence of a recurring task', () => {
 		const h = heatmap([task({ start: '2027-03-01', end: '2027-03-01', recurrence: { everyWeeks: 1, until: '2027-03-15' } })], ['APC'], '2027-03-01', '2027-03-21');
-		expect([...h.cells.values()].map((c) => c.score)).toEqual([1, 1, 1]);
+		expect([...h.cells.values()].map((c) => c.score)).toEqual([3, 3, 3]);
+	});
+	it('reads workload levels and the old words', () => {
+		expect([1, 5, '2', 'high', 'very_high', 'normal', 0, 7, null].map(toWorkload)).toEqual([1, 5, 2, 4, 5, 3, 3, 3, 3]);
 	});
 	it('maps scores onto 5 levels', () => {
 		expect([0, 1, 10, 14].map((s) => level(s, 14))).toEqual([0, 1, 4, 5]);

@@ -51,9 +51,12 @@
 			<div>
 				<b>{form.public ? 'Public feed address' : 'Your feed address'}</b> (shown once; copy it now)
 				<div class="mono link">{form.link}</div>
-				<span class="small">In your calendar app, choose “subscribe to calendar” or “add from URL”.</span>
+				<span class="small">Subscribe to it; don't download and import it. An imported file is a one-time copy that never updates.</span>
 			</div>
-			<button class="btn sm" onclick={() => copy(form.link)}><Icon name="copy" /> {copied ? 'Copied' : 'Copy'}</button>
+			<div class="lbtns">
+				<a class="btn sm primary" href={form.link.replace(/^https?:/, 'webcal:')}><Icon name="feed" /> Subscribe</a>
+				<button class="btn sm" onclick={() => copy(form.link)}><Icon name="copy" /> {copied ? 'Copied' : 'Copy'}</button>
+			</div>
 		</div>
 	{/if}
 
@@ -91,6 +94,14 @@
 		{/if}
 		<form method="POST" action="?/createPublic" use:enhance><button class="btn" style="margin-top:10px"><Icon name="plus" /> Create a public feed</button></form>
 	{/if}
+	<h2>Keeping your calendar up to date</h2>
+	<p class="sub">Feeds are built from the live plan each time your calendar app checks them, so moved, renamed, added and deleted items all come through. When they show up depends on your app:</p>
+	<ul class="apps">
+		<li><b>Apple Calendar</b> (Mac, iPhone): <em>Subscribe</em> above opens it. On a Mac, set Auto-refresh to every 15 minutes or every hour in the calendar's info.</li>
+		<li><b>Outlook</b>: <em>Add calendar → Subscribe from web</em> and paste the address. Outlook refreshes every few hours.</li>
+		<li><b>Google Calendar</b>: <em>Other calendars → + → From URL</em>. Google refreshes on its own schedule, often only every 8 to 24 hours, and it cannot be made faster.</li>
+		<li><b>Thunderbird</b>: <em>New calendar → On the network</em>, then paste the address.</li>
+	</ul>
 	<p class="hint" style="margin-top:28px"><Icon name="shield" size={12} /> Single-day items are all-day events; longer tasks are all-day spans. AoE deadlines say “AoE” in the title. Feed addresses never appear in logs.</p>
 </div>
 
@@ -110,6 +121,20 @@
 		gap: 14px;
 		margin-top: 6px;
 		flex-wrap: wrap;
+	}
+	.lbtns {
+		display: flex;
+		gap: 6px;
+		flex: none;
+	}
+	.apps {
+		margin: 0 0 8px;
+		padding-left: 18px;
+		font-size: 13px;
+		color: var(--ink-2);
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
 	}
 	.linkbox {
 		margin-bottom: 16px;

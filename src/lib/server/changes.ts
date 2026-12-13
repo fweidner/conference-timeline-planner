@@ -54,7 +54,7 @@ export function checkPatch(patch: TaskPatch, base?: Pick<Task, 'kind' | 'start' 
 	for (const k of Object.keys(patch)) ok(allowed.has(k), `Unknown field: ${k}`);
 	if ('title' in patch) ok(typeof patch.title === 'string' && patch.title.trim().length > 0 && patch.title.length <= 300, 'A title is required (at most 300 characters).');
 	if ('kind' in patch) ok(KINDS.includes(patch.kind!), 'Invalid kind.');
-	if ('workload' in patch) ok(WORKLOADS.includes(patch.workload!), 'Invalid workload.');
+	if ('workload' in patch) ok(WORKLOADS.includes(patch.workload!), 'Workload must be a level from 1 to 5.');
 	if ('track' in patch) ok(TRACKS.includes(patch.track!), 'Invalid track.');
 	if ('visibility' in patch) ok(patch.visibility === null || patch.visibility === 'public' || patch.visibility === 'internal', 'Invalid visibility.');
 	if ('roles' in patch) ok(Array.isArray(patch.roles) && patch.roles.every((r) => typeof r === 'string'), 'Invalid roles.');

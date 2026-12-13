@@ -6,7 +6,7 @@ import type { Task } from '../../src/lib/core/types.ts';
 
 const task = (o: Partial<Task>): Task => ({
 	id: 'x', kind: 'task', title: 'X', phaseId: 1, start: '2027-03-01', end: '2027-03-05', notes: null, pcsNote: null,
-	workload: 'normal', track: 'both', done: false, sort: 0, durationLocked: false, pinned: false, visibility: null, aoe: false,
+	workload: 3, track: 'both', done: false, sort: 0, durationLocked: false, pinned: false, visibility: null, aoe: false,
 	roles: ['TPC'], checklist: [], links: [], recurrence: null, messageTemplate: null, handoff: null, reviewFlags: [], sourceRow: null,
 	version: 1, updatedAt: '', updatedBy: null, ...o
 });

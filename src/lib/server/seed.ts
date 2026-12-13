@@ -1,6 +1,7 @@
 /** Loads seed/ismar2027.json and seed/holidays.json into an empty database. */
 import { db, now } from './db.ts';
 import { addDays, isISODate } from '../core/dates.ts';
+import { toWorkload } from '../core/types.ts';
 import { dependencyViolations, findCycle } from '../core/engine.ts';
 
 export const ROLE_COLORS: Record<string, string> = {
@@ -24,7 +25,8 @@ type SeedTask = {
 	depends_on: string[];
 	notes: string | null;
 	pcs_note: string | null;
-	workload: 'normal' | 'high' | 'very_high';
+	/** 1-5 (older seeds: 'normal' | 'high' | 'very_high') */
+	workload: number | string;
 	track: 'conference' | 'journal' | 'both';
 	review_flags: string[];
 	kind: 'task' | 'milestone' | 'buffer';
@@ -111,7 +113,7 @@ export function seedPlan(seed: SeedFile, holidays: HolidayFile): SeedReport {
 			phaseIds.set(name, id);
 		});
 		const ins = db().prepare(
-			`INSERT INTO tasks (id, plan_id, kind, title, phase_id, start, end, notes, pcs_note, workload, track, done, sort,
+			`INSERT INTO tasks (id, plan_id, kind, title, phase_id, start, end, notes, pcs_note, workload_level, track, done, sort,
          duration_locked, pinned, visibility, aoe, roles, checklist, links, recurrence, message_template, handoff,
          review_flags, source_row, version, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`
@@ -130,7 +132,7 @@ export function seedPlan(seed: SeedFile, holidays: HolidayFile): SeedReport {
 				t.end,
 				t.notes,
 				t.pcs_note,
-				t.workload,
+				toWorkload(t.workload),
 				t.track,
 				t.done ? 1 : 0,
 				sort,

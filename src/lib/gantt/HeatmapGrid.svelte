@@ -60,7 +60,7 @@
 			<span class="muted">Less</span>
 			{#each [0, 1, 2, 3, 4, 5] as l (l)}<i class="cell l{l}"></i>{/each}
 			<span class="muted">More</span>
-			<span class="muted note">Score = task-days in the week × workload (normal 1, high 2, very high 3). Highest this plan: {h.max}. Click a cell to see those tasks on the timeline.</span>
+			<span class="muted note">Score = task-days in the week × workload level (1 very light … 3 normal … 5 very high). Highest this plan: {h.max}. Click a cell to see those tasks on the timeline.</span>
 		</div>
 	{/if}
 

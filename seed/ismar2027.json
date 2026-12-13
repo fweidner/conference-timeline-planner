@@ -42,9 +42,41 @@
   "Prepare PCS",
   "Open PCS",
   "Review Process",
-  "Conference"
+  "Conference",
+  "Hand-offs"
  ],
  "tasks": [
+  {
+   "id": "n001",
+   "source_row": null,
+   "phase": "Call for Proposals",
+   "title": "Confirm journal (TVCG) vs conference track timing with TVCG",
+   "roles": [
+    "TPC",
+    "TVCG"
+   ],
+   "start": "2026-12-14",
+   "end": "2026-12-18",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [
+    "Needed before the CfP goes out on 23 Dec 2026. If the journal track has its own deadlines, add them as separate milestones (track = journal)."
+   ],
+   "kind": "task",
+   "pinned": false,
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null,
+   "offset_start": -91,
+   "offset_end": -87
+  },
   {
    "id": "t004",
    "source_row": 4,
@@ -66,7 +98,48 @@
    "offset_start": -84,
    "offset_end": -84,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
+  },
+  {
+   "id": "h001",
+   "source_row": null,
+   "phase": "Hand-offs",
+   "title": "Public deadline list to web chairs for the CfP page",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2026-12-22",
+   "end": "2026-12-22",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [
+    "New."
+   ],
+   "kind": "milestone",
+   "pinned": false,
+   "duration_locked": false,
+   "handoff": {
+    "direction": "out",
+    "counterpart": "Web chairs",
+    "what": "Dates and AoE note for the CfP"
+   },
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null,
+   "visibility": "internal",
+   "aoe": false,
+   "offset_start": -83,
+   "offset_end": -83
   },
   {
    "id": "t002",
@@ -80,7 +153,9 @@
    "end": "2026-12-23",
    "done": false,
    "depends_on": [
-    "t004"
+    "t004",
+    "n001",
+    "h001"
    ],
    "notes": null,
    "pcs_note": null,
@@ -91,7 +166,12 @@
    "offset_start": -82,
    "offset_end": -82,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t005",
@@ -114,7 +194,12 @@
    "offset_start": -71,
    "offset_end": -71,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t003",
@@ -139,7 +224,12 @@
    "offset_start": -70,
    "offset_end": -70,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t006",
@@ -162,7 +252,12 @@
    "offset_start": -70,
    "offset_end": -70,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t007",
@@ -185,7 +280,12 @@
    "offset_start": -68,
    "offset_end": -68,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t008",
@@ -209,7 +309,12 @@
    "offset_start": -65,
    "offset_end": -65,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t009",
@@ -234,7 +339,12 @@
    "offset_start": -63,
    "offset_end": -63,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t010",
@@ -257,7 +367,12 @@
    "offset_start": -62,
    "offset_end": -62,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t011",
@@ -282,7 +397,12 @@
    "offset_start": -61,
    "offset_end": -61,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t012",
@@ -305,7 +425,12 @@
    "offset_start": -58,
    "offset_end": -58,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t013",
@@ -328,7 +453,12 @@
    "offset_start": -48,
    "offset_end": -44,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t014",
@@ -351,7 +481,12 @@
    "offset_start": -48,
    "offset_end": -48,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t015",
@@ -374,7 +509,12 @@
    "offset_start": -47,
    "offset_end": -47,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t016",
@@ -397,7 +537,12 @@
    "offset_start": -46,
    "offset_end": -46,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t017",
@@ -420,7 +565,12 @@
    "offset_start": -45,
    "offset_end": -45,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t018",
@@ -447,7 +597,12 @@
    "offset_start": -43,
    "offset_end": -43,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t020",
@@ -470,7 +625,12 @@
    "offset_start": -42,
    "offset_end": -8,
    "pinned": false,
-   "duration_locked": true
+   "duration_locked": true,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t021",
@@ -493,7 +653,12 @@
    "offset_start": -42,
    "offset_end": -42,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t022",
@@ -516,7 +681,12 @@
    "offset_start": -41,
    "offset_end": -35,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "m900",
@@ -545,7 +715,12 @@
    "offset_start": -35,
    "offset_end": -35,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t023",
@@ -570,7 +745,16 @@
    "offset_start": -34,
    "offset_end": -34,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": {
+    "direction": "out",
+    "counterpart": "Web chairs",
+    "what": "Final IPC list"
+   },
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t024",
@@ -595,7 +779,12 @@
    "offset_start": -33,
    "offset_end": -29,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t025",
@@ -620,7 +809,12 @@
    "offset_start": -28,
    "offset_end": -25,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t026",
@@ -643,7 +837,43 @@
    "offset_start": -24,
    "offset_end": -8,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
+  },
+  {
+   "id": "n002",
+   "source_row": null,
+   "phase": "Review Process",
+   "title": "Agree conflict-of-interest handling for chairs' and APCs' own submissions",
+   "roles": [
+    "TPC",
+    "SC"
+   ],
+   "start": "2027-03-01",
+   "end": "2027-03-05",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [
+    "New. Must be settled before assignment to APCs on 16 Mar. SC added as the usual escalation point; adjust if wrong."
+   ],
+   "kind": "task",
+   "pinned": false,
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null,
+   "offset_start": -14,
+   "offset_end": -10
   },
   {
    "id": "t027",
@@ -670,7 +900,12 @@
    "offset_start": -7,
    "offset_end": -7,
    "pinned": true,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t028",
@@ -693,7 +928,12 @@
    "offset_start": -7,
    "offset_end": -7,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t029",
@@ -716,7 +956,12 @@
    "offset_start": -6,
    "offset_end": -1,
    "pinned": false,
-   "duration_locked": true
+   "duration_locked": true,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t030",
@@ -741,7 +986,12 @@
    "offset_start": -6,
    "offset_end": -6,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t031",
@@ -766,7 +1016,12 @@
    "offset_start": -5,
    "offset_end": -3,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t032",
@@ -789,7 +1044,12 @@
    "offset_start": -2,
    "offset_end": -2,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t033",
@@ -814,7 +1074,12 @@
    "offset_start": -1,
    "offset_end": -1,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t034",
@@ -841,7 +1106,12 @@
    "offset_start": 0,
    "offset_end": 0,
    "pinned": true,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t035",
@@ -866,7 +1136,45 @@
    "offset_start": 0,
    "offset_end": 0,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
+  },
+  {
+   "id": "n003",
+   "source_row": null,
+   "phase": "Review Process",
+   "title": "Similarity / plagiarism and dual-submission screening",
+   "roles": [
+    "TPC",
+    "APC"
+   ],
+   "start": "2027-03-16",
+   "end": "2027-03-19",
+   "done": false,
+   "depends_on": [
+    "t034"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "high",
+   "track": "both",
+   "review_flags": [
+    "New. Runs alongside the APC desk-reject recommendations; findings feed desk rejects."
+   ],
+   "kind": "task",
+   "pinned": false,
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null,
+   "offset_start": 1,
+   "offset_end": 4
   },
   {
    "id": "t036",
@@ -880,7 +1188,8 @@
    "end": "2027-03-16",
    "done": false,
    "depends_on": [
-    "t035"
+    "t035",
+    "n002"
    ],
    "notes": null,
    "pcs_note": null,
@@ -891,7 +1200,12 @@
    "offset_start": 1,
    "offset_end": 1,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t037",
@@ -916,7 +1230,12 @@
    "offset_start": 1,
    "offset_end": 4,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t038",
@@ -931,7 +1250,8 @@
    "end": "2027-03-22",
    "done": false,
    "depends_on": [
-    "t037"
+    "t037",
+    "n003"
    ],
    "notes": null,
    "pcs_note": "Phase: Review Assignment (RA) to assign 1AC,2AC",
@@ -942,7 +1262,12 @@
    "offset_start": 4,
    "offset_end": 7,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t039",
@@ -965,7 +1290,12 @@
    "offset_start": 7,
    "offset_end": 7,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t040",
@@ -992,7 +1322,12 @@
    "offset_start": 7,
    "offset_end": 7,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t041",
@@ -1018,7 +1353,12 @@
    "offset_start": 8,
    "offset_end": 8,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t042",
@@ -1041,7 +1381,12 @@
    "offset_start": 8,
    "offset_end": 8,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t043",
@@ -1064,7 +1409,12 @@
    "offset_start": 8,
    "offset_end": 8,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t044",
@@ -1089,7 +1439,12 @@
    "offset_start": 8,
    "offset_end": 22,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t045",
@@ -1112,7 +1467,12 @@
    "offset_start": 14,
    "offset_end": 14,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t046",
@@ -1139,7 +1499,12 @@
    "offset_start": 22,
    "offset_end": 22,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t047",
@@ -1162,7 +1527,12 @@
    "offset_start": 23,
    "offset_end": 23,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t048",
@@ -1187,7 +1557,12 @@
    "offset_start": 23,
    "offset_end": 29,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t049",
@@ -1212,7 +1587,12 @@
    "offset_start": 30,
    "offset_end": 31,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t051",
@@ -1239,7 +1619,12 @@
    "offset_start": 31,
    "offset_end": 31,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t054",
@@ -1265,7 +1650,12 @@
    "offset_start": 31,
    "offset_end": 38,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t055",
@@ -1288,7 +1678,12 @@
    "offset_start": 31,
    "offset_end": 62,
    "pinned": false,
-   "duration_locked": true
+   "duration_locked": true,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t050",
@@ -1313,7 +1708,12 @@
    "offset_start": 32,
    "offset_end": 33,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t052",
@@ -1338,7 +1738,12 @@
    "offset_start": 33,
    "offset_end": 33,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t053",
@@ -1363,7 +1768,12 @@
    "offset_start": 33,
    "offset_end": 33,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t056",
@@ -1386,7 +1796,12 @@
    "offset_start": 36,
    "offset_end": 36,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t057",
@@ -1409,7 +1824,12 @@
    "offset_start": 59,
    "offset_end": 59,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t058",
@@ -1436,7 +1856,12 @@
    "offset_start": 62,
    "offset_end": 62,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t059",
@@ -1459,7 +1884,12 @@
    "offset_start": 63,
    "offset_end": 63,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t060",
@@ -1485,7 +1915,12 @@
    "offset_start": 63,
    "offset_end": 69,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t061",
@@ -1510,7 +1945,12 @@
    "offset_start": 69,
    "offset_end": 69,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t062",
@@ -1535,7 +1975,12 @@
    "offset_start": 70,
    "offset_end": 76,
    "pinned": false,
-   "duration_locked": true
+   "duration_locked": true,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t063",
@@ -1562,7 +2007,12 @@
    "offset_start": 76,
    "offset_end": 76,
    "pinned": true,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t064",
@@ -1587,7 +2037,12 @@
    "offset_start": 77,
    "offset_end": 77,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t065",
@@ -1612,7 +2067,12 @@
    "offset_start": 77,
    "offset_end": 83,
    "pinned": false,
-   "duration_locked": true
+   "duration_locked": true,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t066",
@@ -1639,7 +2099,12 @@
    "offset_start": 83,
    "offset_end": 83,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t067",
@@ -1662,7 +2127,12 @@
    "offset_start": 84,
    "offset_end": 84,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t068",
@@ -1688,7 +2158,12 @@
    "offset_start": 84,
    "offset_end": 90,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t070",
@@ -1712,7 +2187,12 @@
    "offset_start": 84,
    "offset_end": 88,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t069",
@@ -1735,7 +2215,12 @@
    "offset_start": 91,
    "offset_end": 91,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t073",
@@ -1762,7 +2247,43 @@
    "offset_start": 91,
    "offset_end": 94,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
+  },
+  {
+   "id": "n004",
+   "source_row": null,
+   "phase": "Review Process",
+   "title": "Collect best-paper nominations",
+   "roles": [
+    "TPC",
+    "APC"
+   ],
+   "start": "2027-06-17",
+   "end": "2027-06-20",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [
+    "New, placeholder: last PC-meeting day to the end of finalisation. Remove if another committee runs awards."
+   ],
+   "kind": "task",
+   "pinned": false,
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null,
+   "offset_start": 94,
+   "offset_end": 97
   },
   {
    "id": "t074",
@@ -1787,7 +2308,12 @@
    "offset_start": 95,
    "offset_end": 97,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t075",
@@ -1812,7 +2338,12 @@
    "offset_start": 98,
    "offset_end": 111,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t076",
@@ -1837,7 +2368,12 @@
    "offset_start": 98,
    "offset_end": 98,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t077",
@@ -1865,7 +2401,12 @@
    "offset_start": 111,
    "offset_end": 111,
    "pinned": true,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t078",
@@ -1890,7 +2431,50 @@
    "offset_start": 111,
    "offset_end": 111,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
+  },
+  {
+   "id": "h002",
+   "source_row": null,
+   "phase": "Hand-offs",
+   "title": "Accepted papers list to program chairs",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-07-05",
+   "end": "2027-07-05",
+   "done": false,
+   "depends_on": [
+    "t077"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [
+    "New. Day after final notification."
+   ],
+   "kind": "milestone",
+   "pinned": false,
+   "duration_locked": false,
+   "handoff": {
+    "direction": "out",
+    "counterpart": "Program chairs",
+    "what": "Accepted papers, track, contact author"
+   },
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null,
+   "visibility": "internal",
+   "aoe": false,
+   "offset_start": 112,
+   "offset_end": 112
   },
   {
    "id": "t079",
@@ -1915,7 +2499,12 @@
    "offset_start": 112,
    "offset_end": 112,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t080",
@@ -1938,7 +2527,12 @@
    "offset_start": 112,
    "offset_end": 112,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t081",
@@ -1961,7 +2555,12 @@
    "offset_start": 113,
    "offset_end": 113,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t082",
@@ -1984,7 +2583,12 @@
    "offset_start": 113,
    "offset_end": 126,
    "pinned": false,
-   "duration_locked": true
+   "duration_locked": true,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t083",
@@ -2011,7 +2615,12 @@
    "offset_start": 127,
    "offset_end": 127,
    "pinned": true,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t084",
@@ -2036,7 +2645,12 @@
    "offset_start": 128,
    "offset_end": 128,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   },
   {
    "id": "t085",
@@ -2063,7 +2677,51 @@
    "offset_start": 128,
    "offset_end": 132,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
+  },
+  {
+   "id": "h003",
+   "source_row": null,
+   "phase": "Hand-offs",
+   "title": "Camera-ready files to publication chair / CPS",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-07-26",
+   "end": "2027-07-26",
+   "done": false,
+   "depends_on": [
+    "t084",
+    "t085"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [
+    "New. Placeholder: day after the 1AC check ends. Align with the CPS upload deadline once known."
+   ],
+   "kind": "milestone",
+   "pinned": false,
+   "duration_locked": false,
+   "handoff": {
+    "direction": "out",
+    "counterpart": "Publication chair / CPS",
+    "what": "Checked camera-ready versions"
+   },
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null,
+   "visibility": "internal",
+   "aoe": false,
+   "offset_start": 133,
+   "offset_end": 133
   },
   {
    "id": "m901",
@@ -2086,7 +2744,111 @@
    "offset_start": 210,
    "offset_end": 214,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
+  },
+  {
+   "id": "h005",
+   "source_row": null,
+   "phase": "Hand-offs",
+   "title": "Hand over plan and lessons learned to 2028 papers chairs",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-11-01",
+   "end": "2027-11-05",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [
+    "New, placeholder: two weeks after the conference."
+   ],
+   "kind": "task",
+   "pinned": false,
+   "duration_locked": false,
+   "handoff": {
+    "direction": "out",
+    "counterpart": "ISMAR 2028 papers chairs",
+    "what": "Plan export (offsets from paper deadline) and lessons learned"
+   },
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null,
+   "offset_start": 231,
+   "offset_end": 235
+  },
+  {
+   "id": "h004",
+   "source_row": null,
+   "phase": "Hand-offs",
+   "title": "Author registration deadline (from registration chair)",
+   "roles": [],
+   "start": null,
+   "end": null,
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [
+    "Date not known. Usually tied to camera-ready; ask the registration chair."
+   ],
+   "kind": "milestone",
+   "pinned": false,
+   "duration_locked": false,
+   "handoff": {
+    "direction": "in",
+    "counterpart": "Registration chair",
+    "what": "Deadline for one registered author per paper"
+   },
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null,
+   "visibility": "internal",
+   "aoe": false,
+   "offset_start": null,
+   "offset_end": null
+  },
+  {
+   "id": "b001",
+   "source_row": null,
+   "phase": "Review Process",
+   "title": "Buffer: late and emergency reviews",
+   "roles": [
+    "TPC",
+    "APC"
+   ],
+   "start": null,
+   "end": null,
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [
+    "Not placed: there is no free week before the PC meeting without moving pinned deadlines. Drag it onto the chart; the resolve dialog will ask where the days come from."
+   ],
+   "kind": "buffer",
+   "pinned": false,
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null,
+   "offset_start": null,
+   "offset_end": null
   },
   {
    "id": "t086",
@@ -2111,7 +2873,12 @@
    "offset_start": null,
    "offset_end": null,
    "pinned": false,
-   "duration_locked": false
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null
   }
  ]
 }

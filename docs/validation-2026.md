@@ -4,7 +4,7 @@ Source: `2027 Timeline - to be updated.xlsx`, sheet *ISMAR 2026 - Timeline* (the
 
 **How the 2027 draft was made:** every 2026 date was shifted by 364 days (52 weeks). The paper deadline moves from Mon 16 Mar 2026 to **Mon 15 Mar 2027** and every task keeps its weekday. The fixes below were then applied, and the draft was re-checked: 0 dependency violations remain.
 
-Result: `seed/ismar2027.json` (84 items after merges). Holidays: `seed/holidays.json`.
+Result: `seed/ismar2027.json` (94 items: 84 from the sheet after merges, plus 10 papers-chair additions). Holidays: `seed/holidays.json`.
 
 ## Fixed in the 2027 draft
 
@@ -35,6 +35,23 @@ Result: `seed/ismar2027.json` (84 items after merges). Holidays: `seed/holidays.
 - "PCS Advance Phase PC Meeting ??" kept, renamed "PCS: advance phase to PC Meeting".
 - External review assignment keeps starting 15 Apr, overlapping early-reject labelling.
 - ISMAR 2027 conference: **Mon 11 - Fri 15 Oct 2027**. Note: the first day is the day Yom Kippur ends (sundown 10 Oct to nightfall 11 Oct).
+
+## Papers-chair additions (13 Dec 2026)
+
+All new items carry a review flag in the seed.
+
+- **Confirm journal (TVCG) vs conference track timing:** 14-18 Dec 2026, TPC and TVCG. It has to be settled before the CfP goes out on 23 Dec.
+- **Conflict-of-interest handling for chairs' and APCs' own submissions:** 1-5 Mar 2027, TPC and SC. Must be done before assignment to APCs on 16 Mar.
+- **Similarity / plagiarism and dual-submission screening:** 16-19 Mar 2027, TPC and APC. Runs alongside the desk-reject recommendations and feeds into processing them.
+- **Best-paper nominations:** 17-20 Jun 2027 (placeholder).
+- **Hand-offs:**
+  - Out: public deadline list to web chairs, 22 Dec 2026
+  - Out: final IPC list to web chairs (existing task, 9 Feb)
+  - Out: accepted papers to program chairs, 5 Jul 2027
+  - Out: camera-ready files to publication chair / CPS, 26 Jul 2027 (placeholder)
+  - In: author registration deadline from the registration chair (date unknown)
+  - Out: hand over to the 2028 papers chairs, 1-5 Nov 2027 (placeholder)
+- **Buffer for late and emergency reviews:** not placed. The weeks before the PC meeting have no free days unless pinned deadlines move, so drag it in and use the resolve dialog to choose where the days come from.
 
 ## Deadlines on a weekend
 

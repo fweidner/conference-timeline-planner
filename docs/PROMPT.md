@@ -23,10 +23,17 @@ One deployment holds **one plan** (a single conference); there's no need to supp
 
 - **Plan:** name, **anchor** (a reference to one milestone, by default "Paper submission deadline", 15 Mar 2027), conference dates (nullable; ISMAR 2027: 11-15 Oct 2027, drawn as a highlighted band).
 - **Roles:** `TPC` Technical Program Chairs, `APC` Associate Program Chairs, `PC` Program Committee (1AC/2AC), `TVCG` TVCG liaison, `SC` Steering Committee. Each role has a colour. Roles are labels on tasks, **not** user permissions. A user may optionally say which roles they belong to, which only sets their default filter.
-- **Phase:** name, colour, order. Seed phases come from the sheet: Call for Proposals, Configure PCS, Form IPC, Communication, Prepare PCS, Open PCS, Review Process, Conference. Phases can be added, renamed, recoloured and reordered.
-- **Task:** `kind` = `task` | `milestone`
+- **Phase:** name, colour, order. Seed phases come from the sheet: Call for Proposals, Configure PCS, Form IPC, Communication, Prepare PCS, Open PCS, Review Process, Conference, Hand-offs (always last). Phases can be added, renamed, recoloured and reordered.
+- **Task:** `kind` = `task` | `milestone` | `buffer`
   - title, phase, roles (0..n), start, end (inclusive dates; a single-day task has `start == end`), notes (markdown), `pcs_note`, `workload` (normal / high / very high), `track` (conference / journal / both), done (checkbox), order within phase
   - `duration_locked` (bool, see §4)
+  - `version` (integer, increases on every save; see §3a, concurrent editing)
+  - `checklist`: ordered items, each with text and done. The bar shows `3/7` when there is a checklist.
+  - `links`: label + URL (PCS, shared documents). Links only, no file uploads.
+  - `recurrence` (optional): every N weeks between two dates, for example the weekly reminder newsletter during reviewing. It is stored as one series and drawn as repeated pills. Editing one occurrence asks "this one / this and following / all".
+  - `message_template` (optional, mainly for Communication tasks): see §3a.
+  - `handoff` (optional): `direction` (out = I deliver, in = I receive), `counterpart` (free text, for example "Program chairs"), `what`. Hand-offs live in their own **Hand-offs** lane at the bottom of the chart, drawn as an arrow-milestone (→ out, ← in) labelled with the counterpart. This shows other chairs' deadlines that affect the papers process, without managing their work.
+  - **Buffer** tasks are drawn as a hatched, low-contrast bar labelled "buffer". In the resolve dialog (§4, option 3) buffers are listed first and suggested first as the place to take days from.
   - **Milestones** also have: `visibility` = public | internal (a checkbox in the UI: "Public, author-facing deadline"), `aoe` (bool: Anywhere on Earth, 23:59 UTC−12), `pinned` (bool: this date is fixed and is never moved by a cascade, only by direct editing)
   - **Unscheduled items** have no dates. They're listed under the chart in an "Unscheduled" tray and can be dragged onto it.
 - **Dependency:** `from_task` → `to_task`, finish-to-start, with lag in days (default 0, and a successor may start on the predecessor's end day). Drawn as subtle connectors, shown only on hover or when the task is selected.
@@ -55,11 +62,35 @@ It must look like it belongs to last year's sheet (phase-grouped rows, task name
   - an author-facing deadline within ±3 days of another conference's deadline
   - an item with no role
   - an unscheduled item
+  - a message-template placeholder that points to a missing item
+  - a hand-off with no date
   
   Clicking an item scrolls to the task.
 - **Task drawer** (side panel on click) edits every field. Inline editing on the chart: drag a bar to move it, drag either edge to resize, and double-click a title to rename.
 - **Keyboard:** arrows move the selection, Enter opens the drawer, Ctrl+Z undoes. The chart and the tables are accessible (ARIA rows, visible focus rings), and colour contrast meets WCAG AA.
 - **Responsive:** read-only on mobile (a list grouped by phase, with dates), editing from 1024 px up.
+
+## 3a. Working views and collaboration
+
+- **"Next 14 days" (the landing page after login).** It is filtered by the user's roles, which can be changed in one click, and has three sections: *Overdue* (not done, end before today), *Due* (ends in the window) and *Starting* (starts in the window). Each row shows the title, role chips, dates, a countdown and the done checkbox, and opens the task drawer. Hand-offs appear with their counterpart. The window can be 7, 14 or 30 days.
+- **Workload heatmap.** A band under the timeline (toggleable), and a full view with one row per role and one column per ISO week.
+  - Each cell's score is the sum of the task-days that fall in that week, weighted by workload: normal ×1, high ×2, very high ×3.
+  - A single sequential colour ramp is used, with a legend, and the value appears on hover.
+  - Clicking a cell filters the chart to that role and week.
+  - It replaces the free-text "APC workload" column in last year's sheet.
+- **Message templates.**
+  - Any task can hold a markdown draft (subject and body) for an email or newsletter. Placeholders refer to other items by id, for example `{{date:t063}}`, `{{date:t063|long}}` or `{{title:t063}}`, and `{{aoe:t063}}` renders "Sunday 30 May 2027, 23:59 AoE".
+  - In the editor, typing `{{` opens a picker that searches tasks and milestones.
+  - The drawer shows a rendered preview and a **Copy** button (as plain text and as rich text). The tool never sends email.
+  - When a referenced date changes after the text was last copied, the task shows "dates changed since last copy" and highlights the changed values in the preview.
+  - A placeholder pointing to a deleted item is a validation error.
+  - Templates can be exported as one markdown file.
+- **Concurrent editing.**
+  - Every save sends the task's `version`. If the server's version is newer, the save is rejected and a merge dialog shows, field by field, *yours* and *theirs* (with who made the change and when). The user chooses per field, or "keep all mine" or "take all theirs".
+  - A rescheduling resolution (§4) is checked as a whole: if any task it touches changed in the meantime, the preview is recomputed and shown again before it applies.
+  - **Live updates** use server-sent events from the app itself (no third party). Other users' changes appear within a few seconds, with a brief highlight on changed bars.
+  - A subtle indicator in the drawer warns "*name* is also viewing this task".
+  - These presence signals are held in memory only and never logged.
 
 ## 4. Changing dates: duration lock and the resolve dialog
 
@@ -91,7 +122,12 @@ The engine needs unit tests that cover:
 ## 5. Import, export, calendar feeds
 
 - **Import xlsx and CSV** using a column-mapping step. It recognises last year's columns: Task → phase, Tasks → title, Responsible → roles, Start/End Date, Completed, Comments, PCS, APC. A title starting with "Deadline:" becomes a milestone. Excel serial dates and broken cells (`####`) are handled, and anything it can't parse is listed rather than dropped.
-- **Seed defaults:** the five public (author-facing) deadlines are `pinned`. The author, reviewer, rebuttal and discussion windows are `duration_locked`. The role `SC` is not used by any seed task yet.
+- **Seed defaults:** the five public (author-facing) deadlines are `pinned`. The author, reviewer, rebuttal and discussion windows are `duration_locked`. The seed also contains:
+  - the papers-chair additions: confirming journal vs conference timing, conflict-of-interest handling for chairs' own submissions, similarity and dual-submission screening, and best-paper nominations
+  - five hand-offs
+  - one unplaced buffer
+  
+  Message templates are empty; the chairs write them.
 - **Seed:** `npm run seed` loads `seed/ismar2027.json` and `seed/holidays.json`. These hold the validated 2027 draft, with offsets relative to the anchor and a `review_flags` field per task. Flags are shown as a small "review" badge until a user dismisses them. See `docs/validation-2026.md` for what was changed and why.
 - **Export:**
   - xlsx, in the same column layout as last year's sheet, with roles, visibility and pinned added as extra columns
@@ -141,7 +177,7 @@ The engine needs unit tests that cover:
 
 ## 9. Tests and checks
 
-- Unit tests (Vitest): the rescheduling engine (§4), validation rules, xlsx import of the real 2026 column layout (with a **synthetic** fixture, not the real file), iCal output (stable UIDs, filters).
+- Unit tests (Vitest): the rescheduling engine (§4), validation rules, placeholder rendering and change detection, version conflicts (a stale save is rejected), recurrence expansion, heatmap scores, xlsx import of the real 2026 column layout (with a **synthetic** fixture, not the real file), iCal output (stable UIDs, filters).
 - One Playwright smoke test: log in, drag a bar, resolve with "shift", undo, export xlsx.
 - CI is not required, but provide `npm run check` (types + lint + tests).
 
@@ -151,7 +187,9 @@ The engine needs unit tests that cover:
 2. **Data and seed:** schema for plans, phases, roles, tasks, dependencies, layers, snapshots and the log; `npm run seed`; a plain table view of the tasks with editing.
 3. **Gantt (read):** show 2–3 visual directions first. Then the chosen design: zoom, today line, phases, milestones, layers with toggles, filters, the validation panel, and review badges.
 4. **Editing and rescheduling:** drag, resize, the drawer, duration lock, pinned milestones, the resolve dialog with all four options, anchor moves, the change log and undo. Engine tests.
-5. **Import and export:** xlsx and CSV import with mapping, xlsx, CSV and JSON export, print-to-PDF.
-6. **iCal feeds:** per-user filtered feeds, the public feed, revoke and regenerate.
-7. **Snapshots and polish:** snapshots with compare, dark mode, the mobile read view, accessibility pass, empty states.
-8. **Deploy:** an Uberspace deploy script and backup cron, `docs/DEPLOY.md`, and a first deploy.
+5. **Collaboration and working views:** version checks and the merge dialog, live updates over SSE, presence, the "Next 14 days" view, the workload heatmap, checklists, links, recurring tasks, buffers and the Hand-offs lane.
+6. **Message templates:** editor with the placeholder picker, preview, copy, change detection, export.
+7. **Import and export:** xlsx and CSV import with mapping, xlsx, CSV and JSON export, print-to-PDF.
+8. **iCal feeds:** per-user filtered feeds, the public feed, revoke and regenerate.
+9. **Snapshots and polish:** snapshots with compare, dark mode, the mobile read view, accessibility pass, empty states.
+10. **Deploy:** an Uberspace deploy script and backup cron, `docs/DEPLOY.md`, and a first deploy.

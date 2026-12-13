@@ -4,6 +4,23 @@ Found by hand in Chrome, 1440×900, as an admin with the PC role, on a freshly s
 
 Priority: **P1** loses data or breaks a hard rule · **P2** a real bug or blocks keyboard use · **P3** polish.
 
+## Suggested model and effort for the fixes
+
+This follows Anthropic's published model guidance; it has not been measured on this repo. Switch models in Claude Code with `/model`.
+
+| Items | Model | Effort | Why |
+| --- | --- | --- | --- |
+| P1, items 1–3 | Claude Opus 5.5 | `xhigh` | Data integrity and the undo log (`changes.ts`); each fix needs new tests, and a wrong fix silently corrupts the plan |
+| P2 bugs, items 4–9 | Claude Opus 5.5 | `high` | Small, well-defined bugs with repro steps and known code locations |
+| P2 keyboard and focus, items 10–16 | Claude Opus 5.5 | `high` | Cross-cutting; do them in one session so the menu, dialog, drawer and focus-return code share one pattern |
+| P3, items 17–33 | Claude Sonnet 5.5 | `medium` | Mostly CSS, wording and small UI changes, at about half the price of Opus; check the results in the browser |
+
+- Opus 5.5 defaults to `medium` effort, so set the level explicitly.
+- If Opus 5.5 at `xhigh` stalls on item 3 (redesigning how the undo log treats phase changes), try Claude Fable 5.2 at `high`. It costs twice as much ($8/$40 vs $4/$20 per million input/output tokens), and Anthropic advises starting it at `high`.
+- `max` effort and Haiku aren't worth it here.
+- Run one session per row, give it this file and the item numbers up front, and commit after each item.
+- Afterwards, rerun the matching steps in [test-protocol-F16.md](test-protocol-F16.md).
+
 ## P1: data loss and hard rules
 
 - [ ] **1. One key press unschedules a date, even a pinned public deadline**

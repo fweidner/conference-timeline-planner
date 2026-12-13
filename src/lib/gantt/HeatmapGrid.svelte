@@ -124,6 +124,8 @@
 	.days .wk {
 		overflow: visible;
 		text-align: left;
+		height: 14px;
+		white-space: nowrap;
 	}
 	.band .cells {
 		position: relative;

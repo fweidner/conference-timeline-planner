@@ -96,7 +96,7 @@ Merging t007 also dropped the external contact's name from the seed.
 - **APC**, Associate Program Chairs: support the heavy-workload steps, such as review checks, desk and early rejects, and chasing.
 - **TVCG** and **SC** are unchanged.
 
-Roles were reassigned to match. TPC keeps the items that face the SC, TVCG or other chairs: the conflict-of-interest policy, the TVCG items, the IPC list for the web chairs and the hand-offs. APC takes the screening, the desk-reject recommendations, the chasing and the quality checks, together with PC where a decision follows. The IPC's own review periods are PC and APC, as they are monitored and chased. The authors' periods and the conference itself have no role. Everything else is PC.
+Milestones (deadlines and hand-off dates) carry no roles, workload or message: they concern everyone and stay visible under every role filter (owner's decision, 13 Dec 2026). Roles were reassigned to match. TPC keeps the items that face the SC, TVCG or other chairs: the conflict-of-interest policy, the TVCG items, the IPC list for the web chairs and the hand-offs. APC takes the screening, the desk-reject recommendations, the chasing and the quality checks, together with PC where a decision follows. The IPC's own review periods are PC and APC, as they are monitored and chased. The authors' periods and the conference itself have no role. Everything else is PC.
 
 ## Deadlines on a weekend
 

@@ -1,0 +1,960 @@
+<script lang="ts">
+	import { tick } from 'svelte';
+	import { plan } from '#lib/client/plan.svelte.ts';
+	import { view } from './view.svelte.ts';
+	import type { Scale } from './scale.ts';
+	import { matches } from '#lib/core/filters.ts';
+	import { occurrences } from '#lib/core/recurrence.ts';
+	import { spanDays, toDay, type ISODate } from '#lib/core/dates.ts';
+	import { countdown, fmtDate, fmtRange, plural } from '#lib/core/format.ts';
+	import type { Phase, Task } from '#lib/core/types.ts';
+	import Icon from '#lib/ui/Icon.svelte';
+	import RoleChip from '#lib/ui/RoleChip.svelte';
+
+	let {
+		scale,
+		today,
+		onopen,
+		height = '100%',
+		interactive = true,
+		ghosts = {},
+		children
+	}: {
+		scale: Scale;
+		today: ISODate;
+		onopen?: (id: string) => void;
+		height?: string;
+		interactive?: boolean;
+		/** Old positions to draw as ghost bars (snapshot compare). */
+		ghosts?: Record<string, { start: string | null; end: string | null }>;
+		children?: import('svelte').Snippet<[{ rowsY: Record<string, number> }]>;
+	} = $props();
+
+	const LW = 360;
+	const PH = 34;
+	const RH = 28;
+
+	const data = $derived(plan.data!);
+	type Row = { kind: 'phase'; phase: Phase; items: Task[]; done: number; y: number; from: ISODate | null; to: ISODate | null } | { kind: 'task'; task: Task; phase: Phase; y: number };
+
+	const rows = $derived.by((): Row[] => {
+		const out: Row[] = [];
+		let y = 0;
+		for (const p of data.phases) {
+			const items = data.tasks
+				.filter((t) => t.phaseId === p.id && t.start && matches(t, view.filters, today))
+				.sort((a, b) => a.start!.localeCompare(b.start!) || Number(a.kind === 'milestone') - Number(b.kind === 'milestone') || a.sort - b.sort);
+			if (!items.length) continue;
+			const starts = items.map((t) => t.start!).sort();
+			const ends = items.map((t) => lastEnd(t)).sort();
+			out.push({ kind: 'phase', phase: p, items, done: items.filter((t) => t.done).length, y, from: starts[0], to: ends[ends.length - 1] });
+			y += PH;
+			if (view.collapsed.includes(p.id)) continue;
+			for (const t of items) {
+				out.push({ kind: 'task', task: t, phase: p, y });
+				y += RH;
+			}
+		}
+		return out;
+	});
+	const bodyHeight = $derived(rows.length ? rows[rows.length - 1].y + (rows[rows.length - 1].kind === 'phase' ? PH : RH) : 0);
+	const rowsY = $derived(Object.fromEntries(rows.filter((r) => r.kind === 'task').map((r) => [(r as { task: Task }).task.id, r.y])));
+	const taskRows = $derived(rows.filter((r): r is Extract<Row, { kind: 'task' }> => r.kind === 'task'));
+
+	function lastEnd(t: Task): ISODate {
+		const occ = occurrences(t.start, t.end, t.recurrence);
+		return occ.length ? occ[occ.length - 1].end : t.end!;
+	}
+	const len = (t: Task) => spanDays(t.start!, t.end!);
+	const anchor = $derived(data.plan.anchorTaskId ? plan.task(data.plan.anchorTaskId) : null);
+	const inRange = (d: ISODate | null | undefined) => !!d && d >= scale.from && d <= scale.to;
+
+	// ----- dependencies of the selected / hovered task -----
+	const focusId = $derived(view.hovered ?? view.selected);
+	const depPaths = $derived.by(() => {
+		if (!focusId || rowsY[focusId] === undefined) return [];
+		const out: { d: string; x: number; y: number; bad: boolean }[] = [];
+		for (const dep of data.deps) {
+			if (dep.from !== focusId && dep.to !== focusId) continue;
+			const a = plan.task(dep.from);
+			const b = plan.task(dep.to);
+			if (!a?.end || !b?.start || rowsY[a.id] === undefined || rowsY[b.id] === undefined) continue;
+			const x1 = scale.x(a.end) + scale.px;
+			const y1 = rowsY[a.id] + RH / 2;
+			const x2 = scale.x(b.start);
+			const y2 = rowsY[b.id] + RH / 2;
+			const mid = x2 - 8 > x1 + 6 ? x2 - 8 : x1 + 8;
+			out.push({ d: `M${x1} ${y1} H${mid} V${y2} H${x2}`, x: x2, y: y2, bad: toDay(b.start) < toDay(a.end) + dep.lag });
+		}
+		return out;
+	});
+
+	// ----- tooltip -----
+	let tip = $state<{ x: number; y: number; t: Task; occ?: { start: string; end: string } } | null>(null);
+	function showTip(e: MouseEvent, t: Task, occ?: { start: string; end: string }) {
+		tip = { x: e.clientX, y: e.clientY, t, occ };
+		view.hovered = t.id;
+	}
+	function hideTip() {
+		tip = null;
+		view.hovered = null;
+	}
+	const due = (t: Task) => (t.done ? 'done' : countdown(t.kind === 'milestone' ? t.start! : t.end!, today));
+
+	// ----- selection & keyboard -----
+	let scroller: HTMLDivElement;
+	function select(id: string) {
+		view.selected = id;
+	}
+	async function scrollToTask(id: string, smooth = true) {
+		await tick();
+		const y = rowsY[id];
+		const t = plan.task(id);
+		if (y === undefined || !t?.start || !scroller) return;
+		const top = y - scroller.clientHeight / 2 + 60;
+		const left = scale.x(t.start) - (scroller.clientWidth - LW) / 3;
+		scroller.scrollTo({ top: Math.max(0, top), left: Math.max(0, left), behavior: smooth && !reduced() ? 'smooth' : 'auto' });
+	}
+	const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+	$effect(() => {
+		const id = view.scrollTo;
+		if (id) {
+			view.scrollTo = null;
+			const t = plan.task(id);
+			if (t && view.collapsed.includes(t.phaseId)) view.toggleCollapsed(t.phaseId);
+			scrollToTask(id);
+		}
+	});
+	export function scrollToDate(d: ISODate, smooth = true) {
+		scroller?.scrollTo({ left: Math.max(0, scale.x(d) - (scroller.clientWidth - LW) / 3), behavior: smooth && !reduced() ? 'smooth' : 'auto' });
+	}
+
+	function onkeydown(e: KeyboardEvent) {
+		if ((e.target as HTMLElement).closest('input, textarea, select')) return;
+		const ids = taskRows.map((r) => r.task.id);
+		const i = view.selected ? ids.indexOf(view.selected) : -1;
+		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+			e.preventDefault();
+			const j = e.key === 'ArrowDown' ? Math.min(ids.length - 1, i + 1) : Math.max(0, i < 0 ? 0 : i - 1);
+			if (ids[j]) {
+				select(ids[j]);
+				document.getElementById(`row-${ids[j]}`)?.scrollIntoView({ block: 'nearest' });
+			}
+		} else if (e.key === 'Enter' && view.selected) {
+			e.preventDefault();
+			onopen?.(view.selected);
+		} else if (e.key === 'Escape') {
+			view.selected = null;
+		} else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+			scroller.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * 7 * scale.px });
+		}
+	}
+
+	const confs = $derived(data.conferences.filter((c) => !view.layers.conferencesOff.includes(c.id) && c.end >= scale.from && c.start <= scale.to));
+	const hols = $derived(
+		view.layers.holidays ? data.holidays.filter((h) => !view.layers.traditionsOff.includes(h.tradition) && h.end >= scale.from && h.start <= scale.to) : []
+	);
+	const clampX = (d: ISODate) => scale.x(d < scale.from ? scale.from : d > scale.to ? scale.to : d);
+	let hoverHoliday = $state<string | null>(null);
+	const pinPath = 'M9.8 1.5l4.7 4.7-1.6.4-2.4 2.4.3 3-1.4 1.4-2.6-2.6-3.3 3.3-.7-.7 3.3-3.3L3.5 7.5l1.4-1.4 3 .3 2.4-2.4z';
+</script>
+
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+<div class="gantt" style="--lw:{LW}px" role="treegrid" aria-label="Timeline" aria-rowcount={rows.length} tabindex="0" {onkeydown}>
+	<div class="g-scroll" bind:this={scroller} style:height>
+		<div class="g-inner" style:width="{LW + scale.width}px">
+			<div class="g-head" role="row">
+				<div class="g-corner" role="columnheader">
+					<div class="ch"><span>{plural(taskRows.length, 'item')}</span><span>Days</span></div>
+					<div class="ch lane">Conferences</div>
+				</div>
+				<div class="g-scale" style:width="{scale.width}px">
+					{#each scale.months as m (m.x)}
+						<div class="g-m" style:left="{m.x}px" style:width="{m.w}px">{m.label}{#if m.year && m.w > 56}<small class="yr">{m.year}</small>{/if}</div>
+					{/each}
+					{#each scale.weeks as w (w.x)}
+						<div class="g-w" style:left="{w.x}px" style:width="{w.w}px" title="ISO week {w.week}">{w.label}</div>
+					{/each}
+					{#if inRange(today)}<div class="head-flag today" style:left="{scale.x(today) + scale.px / 2}px">Today</div>{/if}
+					{#if anchor?.start && inRange(anchor.start)}<div class="head-flag anchor" style:left="{scale.x(anchor.start) + scale.px / 2}px" title="Anchor: {anchor.title}">Anchor · {fmtDate(anchor.start)}</div>{/if}
+					<div class="g-lane">
+						{#if data.plan.confStart && data.plan.confEnd && data.plan.confEnd >= scale.from && data.plan.confStart <= scale.to}
+							<div class="lane-item conf" style:left="{scale.x(data.plan.confStart)}px" style:min-width="{scale.w(data.plan.confStart, data.plan.confEnd)}px" title="{data.plan.name}: {fmtRange(data.plan.confStart, data.plan.confEnd, { year: true })}">{data.plan.name}</div>
+						{/if}
+						{#each confs as c (c.id)}
+							<div class="lane-item other" class:range={c.start !== c.end} style:left="{scale.x(c.start)}px" style:min-width={c.start !== c.end ? `${scale.w(c.start, c.end)}px` : undefined} title="{c.name} · {fmtRange(c.start, c.end, { year: true })}{c.note ? ' · ' + c.note : ''}">{c.name}</div>
+						{/each}
+					</div>
+				</div>
+			</div>
+
+			<div class="g-body" style:height="{bodyHeight}px">
+				<div class="g-layers" style:left="{LW}px" style:width="{scale.width}px" aria-hidden="true">
+					{#if view.layers.weekends && scale.px >= 2.5}
+						<div class="l-wknd" style="background-image:repeating-linear-gradient(90deg, var(--wknd) 0 {2 * scale.px}px, transparent {2 * scale.px}px {7 * scale.px}px);background-position-x:{scale.satOffset}px"></div>
+					{/if}
+					{#each scale.months.slice(1) as m (m.x)}<div class="l-mline" style:left="{m.x}px"></div>{/each}
+					{#each hols as h (h.id)}
+						<div class="l-hol" class:approx={h.approximate} class:hover={hoverHoliday === h.name + h.start} style:left="{clampX(h.start)}px" style:width="{clampX(h.end) - clampX(h.start) + scale.px}px"></div>
+					{/each}
+					{#if data.plan.confStart && data.plan.confEnd}
+						<div class="l-conf" style:left="{scale.x(data.plan.confStart)}px" style:width="{scale.w(data.plan.confStart, data.plan.confEnd)}px"></div>
+					{/if}
+					{#if anchor?.start && inRange(anchor.start)}<div class="l-anchor" style:left="{scale.x(anchor.start) + scale.px / 2}px"></div>{/if}
+					{#if inRange(today)}<div class="l-today" style:left="{scale.x(today) + scale.px / 2}px" title="Today, {fmtDate(today, { weekday: true })}"></div>{/if}
+				</div>
+				<!-- holiday hover targets live in the header-free layer above rows but below bars -->
+				<div class="hol-hits" style:left="{LW}px" style:width="{scale.width}px">
+					{#each hols as h (h.id)}
+						<div
+							class="hol-hit"
+							role="note"
+							style:left="{clampX(h.start)}px"
+							style:width="{clampX(h.end) - clampX(h.start) + scale.px}px"
+							title="{h.name} ({h.tradition}{h.approximate ? ', approximate' : ''}) · {fmtRange(h.start, h.end, { year: true })}{h.note ? '\n' + h.note : ''}"
+							onmouseenter={() => (hoverHoliday = h.name + h.start)}
+							onmouseleave={() => (hoverHoliday = null)}
+						></div>
+					{/each}
+				</div>
+
+				{#each rows as r (r.kind === 'phase' ? 'p' + r.phase.id : r.task.id)}
+					{#if r.kind === 'phase'}
+						{@const coll = view.collapsed.includes(r.phase.id)}
+						<div class="g-phase" role="row" aria-expanded={!coll} aria-level="1" style:top="{r.y}px" style="--pc:var(--p{r.phase.color});--ps:var(--p{r.phase.color}s)">
+							<div class="g-cell" role="rowheader">
+								<button class="chev" aria-label="{coll ? 'Expand' : 'Collapse'} {r.phase.name}" onclick={() => view.toggleCollapsed(r.phase.id)}>
+									<Icon name={coll ? 'chevr' : 'chev'} size={12} />
+								</button>
+								<span class="sw"></span><span class="t">{r.phase.name}</span>
+								<span class="pbar" aria-hidden="true"><i style:width="{(r.done / r.items.length) * 100}%"></i></span>
+								<span class="prog num" aria-label="{r.done} of {r.items.length} done">{r.done} / {r.items.length}</span>
+							</div>
+							<div class="g-track" style:width="{scale.width}px" role="gridcell">
+								{#if r.from && r.to}<div class="rollup" style:left="{scale.x(r.from)}px" style:width="{scale.w(r.from, r.to)}px"></div>{/if}
+							</div>
+						</div>
+					{:else}
+						{@const t = r.task}
+						{@const L = len(t)}
+						{@const x = scale.x(t.start!)}
+						{@const w = L * scale.px}
+						{@const occ = occurrences(t.start, t.end, t.recurrence)}
+						{@const sel = view.selected === t.id}
+						{@const crunch = t.workload !== 'normal'}
+						{@const isHandoff = !!t.handoff && r.phase.isHandoff}
+						{@const pill = L === 1 || t.recurrence}
+						{@const labelRight = scale.x(lastEnd(t)) + scale.px + 260 < scale.width}
+						{@const lx = labelRight ? scale.x(lastEnd(t)) + Math.max(scale.px, pill ? 9 : 0) + (t.pinned ? 16 : 7) : x - 268}
+						<div
+							id="row-{t.id}"
+							class="g-row"
+							class:sel
+							class:flash={plan.flash[t.id]}
+							role="row"
+							aria-level="2"
+							aria-selected={sel}
+							style:top="{r.y}px"
+							style="--pc:var(--p{r.phase.color});--ps:var(--p{r.phase.color}s)"
+						>
+							<div class="g-cell" role="rowheader">
+								{#if interactive}
+									<input type="checkbox" checked={t.done} aria-label="Done: {t.title}" onchange={(e) => plan.patch(t.id, { done: e.currentTarget.checked })} />
+								{/if}
+								<button class="t" class:tms={t.kind === 'milestone'} class:done={t.done} onclick={() => select(t.id)} ondblclick={() => onopen?.(t.id)} title={t.title}>{t.title}</button>
+								{#if t.reviewFlags.length}<span class="badge-review" title={t.reviewFlags.join('\n')}>review</span>{/if}
+								<span class="roles">{#each t.roles as code (code)}<RoleChip {code} />{/each}</span>
+								<span class="dur num">{t.kind === 'milestone' ? '◆' : `${L}d`}</span>
+							</div>
+							<!-- svelte-ignore a11y_click_events_have_key_events -->
+							<div class="g-track" role="gridcell" tabindex="-1" style:width="{scale.width}px" onclick={(e) => e.target === e.currentTarget && (view.selected = null)}>
+								{#if ghosts[t.id]?.start}
+									{@const g = ghosts[t.id]}
+									<div class="ghostbar" style:left="{scale.x(g.start!)}px" style:width="{scale.w(g.start!, g.end!)}px" title="Before: {fmtRange(g.start, g.end)}"></div>
+								{/if}
+								{#if crunch}
+									{#each occ as o (o.index)}<div class="crunch" class:very={t.workload === 'very_high'} style:left="{scale.x(o.start)}px" style:width="{Math.max(scale.w(o.start, o.end), 6)}px"></div>{/each}
+								{/if}
+								{#if t.kind === 'milestone'}
+									{@const mx = x + scale.px / 2}
+									{#if isHandoff}
+										<!-- svelte-ignore a11y_no_static_element_interactions -->
+										<div class="handoff {t.handoff!.direction}" class:sel style:left="{mx - 9}px" onmouseenter={(e) => showTip(e, t)} onmousemove={(e) => showTip(e, t)} onmouseleave={hideTip} onclick={() => select(t.id)} ondblclick={() => onopen?.(t.id)} role="button" tabindex="-1" aria-label="Hand-off {t.handoff!.direction === 'out' ? 'to' : 'from'} {t.handoff!.counterpart}: {t.title}, {fmtDate(t.start)}">
+											<svg viewBox="0 0 18 14"><path d={t.handoff!.direction === 'out' ? 'M1 7h12M9 2.5L14 7 9 11.5' : 'M17 7H5M9 2.5L4 7 9 11.5'} /></svg>
+										</div>
+									{:else}
+										<!-- svelte-ignore a11y_no_static_element_interactions -->
+										<div
+											class="ms {t.visibility === 'public' ? 'pub' : 'int'}"
+											class:sel
+											class:done={t.done}
+											style:left="{mx - 5.5}px"
+											onmouseenter={(e) => showTip(e, t)}
+											onmousemove={(e) => showTip(e, t)}
+											onmouseleave={hideTip}
+											onclick={() => select(t.id)}
+											ondblclick={() => onopen?.(t.id)}
+											role="button"
+											tabindex="-1"
+											aria-label="{t.visibility === 'public' ? 'Public' : 'Internal'} milestone {t.title}, {fmtDate(t.start, { weekday: true })}"
+										></div>
+										{#if t.pinned}<svg class="pin" style:left="{mx + 5}px" viewBox="0 0 16 16" aria-label="pinned"><path d={pinPath} /></svg>{/if}
+										{#if t.aoe}<span class="aoe" style:left="{mx - 26}px">AoE</span>{/if}
+									{/if}
+								{:else}
+									{#each occ as o (o.index)}
+										{@const ow = scale.w(o.start, o.end)}
+										{@const isPill = L === 1 || !!t.recurrence}
+										{@const bw = isPill ? Math.max(ow, 9) : ow}
+										{@const bx = isPill ? scale.x(o.start) + ow / 2 - bw / 2 : scale.x(o.start)}
+										<!-- svelte-ignore a11y_no_static_element_interactions -->
+										<div
+											class="bar"
+											class:pill={isPill}
+											class:done={t.done}
+											class:sel
+											class:buffer={t.kind === 'buffer'}
+											style:left="{bx}px"
+											style:width="{bw}px"
+											onmouseenter={(e) => showTip(e, t, o)}
+											onmousemove={(e) => showTip(e, t, o)}
+											onmouseleave={hideTip}
+											onclick={() => select(t.id)}
+											ondblclick={() => onopen?.(t.id)}
+											role="button"
+											tabindex="-1"
+											aria-label="{t.title}, {fmtRange(o.start, o.end)}{t.done ? ', done' : ''}"
+										>
+											{#if t.kind === 'buffer' && bw > 44}<span class="buflbl">buffer</span>{/if}
+											{#if t.done && bw > 12}<svg class="check" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" /></svg>{/if}
+											{#if t.durationLocked && bw > 18}<svg class="lock" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.2" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>{/if}
+										</div>
+									{/each}
+								{/if}
+								<div class="lbl" class:strong={t.kind === 'milestone' && t.visibility === 'public'} class:left={!labelRight} style:left="{lx}px">
+									{#if crunch}<svg class="flame" viewBox="0 0 10 12" aria-label="{t.workload === 'very_high' ? 'very high' : 'high'} workload"><path d="M5 0c.4 2-1.8 3-2.6 4.8C1.6 6.6 2 9 3.4 10.2 2.9 8.8 3.6 7.7 4.4 7c-.1 1.4.7 2.2 1.4 2.6.2-.9.9-1.3 1.2-2.2.8 1.1.8 2.1.3 2.9C9.6 9.4 10 6.8 8.7 4.9 8.3 6 7.7 6.4 7.2 6.6 7.8 4.2 6.6 1.4 5 0z" /></svg>{/if}
+									{#if isHandoff}<b>{t.handoff!.counterpart}</b> · {/if}{t.title}
+									{#if t.checklist.length}<span class="cl num">{t.checklist.filter((c) => c.done).length}/{t.checklist.length}</span>{/if}
+								</div>
+							</div>
+						</div>
+					{/if}
+				{/each}
+
+				{#if depPaths.length}
+					<svg class="deps" style:left="{LW}px" width={scale.width} height={bodyHeight} aria-hidden="true">
+						{#each depPaths as p (p.d)}
+							<path d={p.d} class:bad={p.bad} />
+							<circle cx={p.x} cy={p.y} r="2.2" class:bad={p.bad} />
+						{/each}
+					</svg>
+				{/if}
+				{@render children?.({ rowsY })}
+			</div>
+		</div>
+	</div>
+	{#if !taskRows.length}
+		<div class="empty-filter">
+			<Icon name="filter" size={20} />
+			<p>Nothing matches these filters.</p>
+		</div>
+	{/if}
+</div>
+
+{#if tip}
+	{@const t = tip.t}
+	{@const o = tip.occ ?? { start: t.start!, end: t.end! }}
+	<div class="tip" style:left="{Math.min(tip.x + 14, (typeof window !== 'undefined' ? window.innerWidth : 2000) - 320)}px" style:top="{tip.y + 16}px" role="tooltip">
+		<b>{t.title}</b><br />
+		<span class="m">{fmtRange(o.start, o.end, { year: true })}{t.kind !== 'milestone' ? ` · ${spanDays(o.start, o.end)} d` : ''}{t.aoe ? ' · 23:59 AoE' : ''}</span><br />
+		<span class:late={!t.done && (t.end ?? '') < today}>{due(t)}</span>
+		{#if t.roles.length}<span class="m"> · {t.roles.join(', ')}</span>{/if}
+		{#if t.handoff}<br /><span class="m">{t.handoff.direction === 'out' ? 'Deliver to' : 'Receive from'} {t.handoff.counterpart}: {t.handoff.what}</span>{/if}
+		{#if t.pinned}<br /><span class="m">Pinned: never moved by a cascade</span>{/if}
+	</div>
+{/if}
+
+<style>
+	.gantt {
+		position: relative;
+		font-size: 12px;
+		min-width: 0;
+		flex: 1;
+		outline: none;
+	}
+	.gantt:focus-visible {
+		box-shadow: inset 0 0 0 2px var(--focus);
+	}
+	.g-scroll {
+		overflow: auto;
+		position: relative;
+	}
+	.g-inner {
+		position: relative;
+	}
+	.g-head {
+		position: sticky;
+		top: 0;
+		z-index: 8;
+		display: flex;
+		background: var(--bg);
+		border-bottom: 1px solid var(--line-2);
+	}
+	.g-corner {
+		position: sticky;
+		left: 0;
+		z-index: 9;
+		width: var(--lw);
+		flex: none;
+		background: var(--bg);
+		border-right: 1px solid var(--line);
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+	}
+	.ch {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0 12px;
+		height: 22px;
+		font-size: 11px;
+		color: var(--ink-3);
+	}
+	.ch.lane {
+		border-top: 1px solid var(--line);
+	}
+	.g-scale {
+		position: relative;
+		flex: none;
+		height: 64px;
+	}
+	.g-m {
+		position: absolute;
+		top: 0;
+		height: 22px;
+		line-height: 22px;
+		padding-left: 6px;
+		font-size: 11.5px;
+		font-weight: 600;
+		color: var(--ink-2);
+		border-left: 1px solid var(--line-2);
+		white-space: nowrap;
+		overflow: hidden;
+	}
+	.g-m small {
+		margin-left: 4px;
+		font-weight: 450;
+		color: var(--ink-3);
+		font-size: inherit;
+	}
+	.g-w {
+		position: absolute;
+		top: 22px;
+		height: 20px;
+		line-height: 20px;
+		padding-left: 4px;
+		font-size: 10.5px;
+		color: var(--ink-3);
+		border-left: 1px solid var(--line);
+		white-space: nowrap;
+		overflow: hidden;
+		font-variant-numeric: tabular-nums;
+	}
+	.g-lane {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 42px;
+		height: 22px;
+		border-top: 1px solid var(--line);
+	}
+	.lane-item {
+		position: absolute;
+		top: 3px;
+		height: 16px;
+		border-radius: 4px;
+		font-size: 10.5px;
+		line-height: 16px;
+		padding: 0 5px;
+		white-space: nowrap;
+		color: var(--ink-2);
+	}
+	.lane-item.conf {
+		background: var(--p7);
+		color: var(--ink);
+		font-weight: 600;
+	}
+	.lane-item.other {
+		border: 1px solid var(--line-2);
+		background: var(--bg);
+		transform: translateX(-3px);
+	}
+	.lane-item.other:not(.range)::before {
+		content: '';
+		display: inline-block;
+		width: 5px;
+		height: 5px;
+		background: var(--ink-3);
+		transform: rotate(45deg);
+		margin-right: 5px;
+		vertical-align: 1px;
+	}
+	.head-flag {
+		position: absolute;
+		top: 24px;
+		font-size: 10px;
+		font-weight: 600;
+		padding: 0 5px;
+		border-radius: 3px;
+		line-height: 15px;
+		white-space: nowrap;
+		transform: translateX(-50%);
+		z-index: 2;
+	}
+	.head-flag.today {
+		background: var(--today);
+		color: #fff;
+	}
+	.head-flag.anchor {
+		background: var(--ink);
+		color: var(--bg);
+	}
+	.g-body {
+		position: relative;
+	}
+	.g-layers,
+	.hol-hits {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		pointer-events: none;
+		z-index: 0;
+		overflow: hidden;
+	}
+	.hol-hits {
+		z-index: 1;
+	}
+	.hol-hit {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		pointer-events: auto;
+	}
+	.l-wknd {
+		position: absolute;
+		inset: 0;
+	}
+	.l-mline {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		border-left: 1px solid var(--line);
+	}
+	.l-hol {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		background: var(--hol);
+		transition: background 0.15s ease;
+	}
+	.l-hol.approx {
+		background: repeating-linear-gradient(135deg, var(--hol-h) 0 1px, transparent 1px 6px);
+	}
+	.l-hol.hover {
+		background: var(--hol-h);
+	}
+	.l-conf {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		background: var(--conf);
+	}
+	.l-today {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		border-left: 1.5px solid var(--today);
+		z-index: 4;
+	}
+	.l-anchor {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		border-left: 1px dashed var(--ink-3);
+	}
+	.g-row,
+	.g-phase {
+		position: absolute;
+		left: 0;
+		right: 0;
+		display: flex;
+	}
+	.g-row {
+		height: 28px;
+	}
+	.g-phase {
+		height: 34px;
+		border-top: 1px solid var(--line);
+	}
+	.g-row:hover .g-cell,
+	.g-row:hover {
+		background: color-mix(in srgb, var(--surface) 70%, transparent);
+	}
+	.g-row:hover .g-cell {
+		background: var(--surface);
+	}
+	.g-row.sel,
+	.g-row.sel .g-cell {
+		background: var(--sel);
+	}
+	.g-row.sel .g-cell {
+		box-shadow: inset 2px 0 0 var(--focus);
+	}
+	.g-row.flash .g-track {
+		animation: flash 1.6s ease;
+	}
+	@keyframes flash {
+		from {
+			background: color-mix(in srgb, var(--focus) 16%, transparent);
+		}
+	}
+	.g-cell {
+		position: sticky;
+		left: 0;
+		z-index: 5;
+		width: var(--lw);
+		flex: none;
+		background: var(--bg);
+		border-right: 1px solid var(--line);
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		padding: 0 10px 0 28px;
+		white-space: nowrap;
+	}
+	.g-cell input {
+		flex: none;
+	}
+	.g-cell .t {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		color: var(--ink);
+		background: none;
+		border: 0;
+		padding: 0;
+		text-align: left;
+		font-size: 12px;
+		cursor: pointer;
+	}
+	.g-cell .t.tms {
+		font-weight: 560;
+	}
+	.g-cell .t.done {
+		color: var(--ink-3);
+	}
+	.g-cell .roles {
+		display: flex;
+		gap: 3px;
+	}
+	.g-cell .dur {
+		width: 30px;
+		text-align: right;
+		color: var(--ink-3);
+		font-size: 11px;
+		flex: none;
+	}
+	.g-phase .g-cell {
+		padding-left: 8px;
+		background: var(--surface);
+		font-weight: 600;
+		gap: 8px;
+	}
+	.g-phase .t {
+		flex: 1;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.chev {
+		border: 0;
+		background: none;
+		color: var(--ink-3);
+		padding: 2px;
+		cursor: pointer;
+		display: grid;
+		place-items: center;
+	}
+	.sw {
+		width: 10px;
+		height: 10px;
+		border-radius: 3px;
+		background: var(--ps);
+		flex: none;
+	}
+	.pbar {
+		width: 42px;
+		height: 4px;
+		border-radius: 2px;
+		background: var(--line);
+		overflow: hidden;
+	}
+	.pbar i {
+		display: block;
+		height: 100%;
+		background: var(--ps);
+	}
+	.prog {
+		font-weight: 450;
+		color: var(--ink-3);
+		font-size: 11px;
+	}
+	.g-track {
+		position: relative;
+		flex: none;
+		height: 100%;
+		z-index: 2;
+	}
+	.g-phase .g-track {
+		background: color-mix(in srgb, var(--surface) 55%, transparent);
+	}
+	.rollup {
+		position: absolute;
+		top: 15px;
+		height: 4px;
+		border-radius: 2px;
+		background: var(--pc);
+		opacity: 0.9;
+	}
+	.bar {
+		position: absolute;
+		top: 7px;
+		height: 14px;
+		border-radius: 4px;
+		background: var(--pc);
+		box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.07);
+		transition: left 0.15s ease, width 0.15s ease, box-shadow 0.15s ease;
+		cursor: pointer;
+	}
+	.bar.pill {
+		border-radius: 7px;
+	}
+	.bar.done {
+		opacity: 0.45;
+	}
+	.bar.sel {
+		box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--focus);
+	}
+	.bar.buffer {
+		background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink-3) 22%, transparent) 0 2px, transparent 2px 6px);
+		box-shadow: inset 0 0 0 1px var(--line-2);
+	}
+	.buflbl {
+		position: absolute;
+		inset: 0;
+		text-align: center;
+		font-size: 9.5px;
+		line-height: 14px;
+		color: var(--ink-3);
+		letter-spacing: 0.04em;
+	}
+	.bar .check {
+		position: absolute;
+		left: 3px;
+		top: 1.5px;
+		width: 11px;
+		height: 11px;
+		stroke: var(--ink);
+		fill: none;
+		stroke-width: 2;
+	}
+	.bar .lock {
+		position: absolute;
+		right: 3px;
+		top: 1.5px;
+		width: 11px;
+		height: 11px;
+		stroke: rgba(0, 0, 0, 0.55);
+		fill: none;
+		stroke-width: 1.6;
+	}
+	:global([data-theme='dark']) .bar .lock {
+		stroke: rgba(255, 255, 255, 0.7);
+	}
+	.ghostbar {
+		position: absolute;
+		top: 7px;
+		height: 14px;
+		border-radius: 4px;
+		border: 1.5px dashed var(--ink-3);
+		opacity: 0.7;
+	}
+	.crunch {
+		position: absolute;
+		top: 23px;
+		height: 3px;
+		border-radius: 1px;
+		background: repeating-linear-gradient(135deg, var(--crunch) 0 2px, transparent 2px 4px);
+		opacity: 0.8;
+	}
+	.crunch.very {
+		opacity: 1;
+		height: 4px;
+	}
+	.ms {
+		position: absolute;
+		top: 8px;
+		width: 11px;
+		height: 11px;
+		transform: rotate(45deg);
+		border-radius: 2px;
+		cursor: pointer;
+	}
+	.ms.pub {
+		background: var(--ink);
+	}
+	.ms.int {
+		background: var(--bg);
+		box-shadow: inset 0 0 0 1.6px var(--ink);
+	}
+	.ms.done {
+		opacity: 0.45;
+	}
+	.ms.sel {
+		outline: 2px solid var(--focus);
+		outline-offset: 2px;
+	}
+	.handoff {
+		position: absolute;
+		top: 7px;
+		width: 18px;
+		height: 14px;
+		cursor: pointer;
+	}
+	.handoff svg {
+		width: 18px;
+		height: 14px;
+		fill: none;
+		stroke: var(--ps);
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.handoff.sel {
+		outline: 2px solid var(--focus);
+		border-radius: 3px;
+	}
+	.pin {
+		position: absolute;
+		top: 1px;
+		width: 10px;
+		height: 10px;
+		fill: var(--ink);
+	}
+	.aoe {
+		position: absolute;
+		top: -1px;
+		font-size: 8.5px;
+		font-weight: 700;
+		letter-spacing: 0.03em;
+		color: var(--ink-2);
+		background: var(--bg);
+		border: 1px solid var(--line-2);
+		border-radius: 3px;
+		padding: 0 2px;
+		line-height: 11px;
+	}
+	.lbl {
+		position: absolute;
+		top: 6px;
+		font-size: 11.5px;
+		color: var(--ink-2);
+		white-space: nowrap;
+		max-width: 260px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		line-height: 16px;
+		pointer-events: none;
+	}
+	.lbl.left {
+		width: 260px;
+		text-align: right;
+	}
+	.lbl.strong {
+		color: var(--ink);
+		font-weight: 560;
+	}
+	.lbl b {
+		font-weight: 600;
+		color: var(--ink);
+	}
+	.flame {
+		display: inline-block;
+		width: 9px;
+		height: 11px;
+		fill: var(--crunch);
+		vertical-align: -1px;
+		margin-right: 3px;
+	}
+	.cl {
+		margin-left: 6px;
+		font-size: 10.5px;
+		color: var(--ink-3);
+		border: 1px solid var(--line-2);
+		border-radius: 3px;
+		padding: 0 3px;
+	}
+	.deps {
+		position: absolute;
+		top: 0;
+		pointer-events: none;
+		z-index: 6;
+		overflow: visible;
+	}
+	.deps path {
+		fill: none;
+		stroke: var(--focus);
+		stroke-width: 1.3;
+		opacity: 0.75;
+	}
+	.deps circle {
+		fill: var(--focus);
+	}
+	.deps .bad {
+		stroke: var(--err);
+		fill: var(--err);
+	}
+	.deps path.bad {
+		fill: none;
+		stroke-dasharray: 3 2;
+	}
+	.tip {
+		position: fixed;
+		z-index: 70;
+		background: var(--ink);
+		color: var(--bg);
+		font-size: 11.5px;
+		line-height: 1.5;
+		padding: 7px 10px;
+		border-radius: 6px;
+		box-shadow: var(--shadow);
+		max-width: 300px;
+		pointer-events: none;
+	}
+	.tip .m {
+		opacity: 0.72;
+	}
+	.tip .late {
+		color: #ffb4a8;
+		font-weight: 600;
+	}
+	.empty-filter {
+		position: absolute;
+		top: 140px;
+		left: 50%;
+		transform: translateX(-50%);
+		color: var(--ink-3);
+		text-align: center;
+	}
+</style>

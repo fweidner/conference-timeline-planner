@@ -75,3 +75,27 @@ test('admins add, rename, recolour, reorder and delete phases on the timeline', 
 	await page.getByRole('menuitem', { name: 'Delete phase' }).click();
 	await expect(header).toHaveCount(0);
 });
+
+test('a new item and a new phase stay visible while a role filter hides them', async ({ page }) => {
+	await login(page);
+	await page.goto('/timeline');
+	await page.getByRole('button', { name: 'Full', exact: true }).click();
+	// filter to a role, as a user with roles gets by default
+	await page.getByRole('button', { name: 'Filter by role' }).click();
+	await page.getByRole('checkbox', { name: /^PC/ }).check();
+	await page.keyboard.press('Escape');
+
+	await page.getByRole('button', { name: 'Item', exact: true }).click();
+	const item = page.getByRole('textbox', { name: 'Rename' });
+	await expect(item).toBeFocused();
+	await item.fill('E2E filtered item');
+	await item.press('Enter');
+	await expect(page.locator('.g-row, [id^="row-"]', { hasText: 'E2E filtered item' }).first()).toBeVisible();
+
+	await page.getByRole('button', { name: 'Phase', exact: true }).click();
+	const box = page.getByRole('textbox', { name: 'Phase name' });
+	await expect(box).toBeFocused();
+	await box.fill('E2E filtered phase');
+	await box.press('Enter');
+	await expect(page.locator('.g-phase', { hasText: 'E2E filtered phase' })).toBeVisible();
+});

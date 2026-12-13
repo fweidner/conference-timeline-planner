@@ -52,9 +52,9 @@
 		let y = 0;
 		for (const p of data.phases) {
 			const items = data.tasks
-				.filter((t) => t.phaseId === p.id && t.start && matches(t, view.filters, today))
+				.filter((t) => t.phaseId === p.id && t.start && (matches(t, view.filters, today) || view.addedTasks.includes(t.id)))
 				.sort((a, b) => a.start!.localeCompare(b.start!) || Number(a.kind === 'milestone') - Number(b.kind === 'milestone') || a.sort - b.sort);
-			if (!items.length && !showEmpty) continue;
+			if (!items.length && !showEmpty && !(managePhases && view.addedPhases.includes(p.id))) continue;
 			const starts = items.map((t) => t.start!).sort();
 			const ends = items.map((t) => lastEnd(t)).sort();
 			out.push({ kind: 'phase', phase: p, items, done: items.filter((t) => t.done).length, y, from: starts[0] ?? null, to: ends[ends.length - 1] ?? null });
@@ -218,6 +218,7 @@
 		const to = row?.to ?? null;
 		const t = await plan.create({ title: 'New item', phaseId });
 		if (!t) return;
+		view.addedTasks = [...view.addedTasks, t.id];
 		const start = from && to && (today < from || today > to) ? from : today;
 		await plan.reschedule({ type: 'set', taskId: t.id, start, end: addDays(start, 2) });
 		if (view.collapsed.includes(phaseId)) view.toggleCollapsed(phaseId);

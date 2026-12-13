@@ -73,7 +73,9 @@
 	/** Admins: add a phase (before Hand-offs) and start naming it in place. */
 	async function newPhase() {
 		const id = await plan.addPhase('New phase');
-		if (id !== null) gantt?.renamePhase(id);
+		if (id === null) return;
+		view.addedPhases = [...view.addedPhases, id];
+		gantt?.renamePhase(id);
 	}
 
 	// Compare with a snapshot: changed dates get a ghost bar at their old position.

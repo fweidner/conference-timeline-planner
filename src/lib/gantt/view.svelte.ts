@@ -22,6 +22,9 @@ class ViewState {
 	scrollTo = $state<string | null>(null);
 	/** Date to scroll to once the chart has rendered (heatmap clicks). */
 	focusDate = $state<string | null>(null);
+	/** Items and phases added from the timeline this session: shown even when the filters would hide them, so a new item or phase never vanishes on creation. */
+	addedTasks = $state<string[]>([]);
+	addedPhases = $state<number[]>([]);
 	private timer: ReturnType<typeof setTimeout> | undefined;
 	private loaded = false;
 

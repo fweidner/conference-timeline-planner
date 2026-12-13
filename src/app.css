@@ -710,3 +710,16 @@ table.t tr:hover td {
 		background: #fff;
 	}
 }
+
+/* print: designed output, not a screenshot of the app */
+@media print {
+	html,
+	body {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+	}
+	header.topbar,
+	.toasts {
+		display: none !important;
+	}
+}

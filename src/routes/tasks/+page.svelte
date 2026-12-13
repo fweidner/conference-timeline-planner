@@ -63,7 +63,13 @@
 		<span class="muted num">{total} items</span>
 		<span class="spacer"></span>
 		<label class="search"><Icon name="search" /><input class="input sm" placeholder="Filter by title, id or role" bind:value={filter} aria-label="Filter tasks" /></label>
-		<a class="btn ghost" href="/export/templates.md" download><Icon name="mail" /> Templates (.md)</a>
+		<a class="btn ghost" href="/import"><Icon name="up" /> Import</a>
+		<span class="exp"><span class="muted">Export</span>
+			<a class="btn sm ghost" href="/export/plan.xlsx" download>xlsx</a>
+			<a class="btn sm ghost" href="/export/plan.csv" download>CSV</a>
+			<a class="btn sm ghost" href="/export/plan.json" download>JSON</a>
+			<a class="btn sm ghost" href="/export/templates.md" download>templates</a>
+		</span>
 		<button class="btn" onclick={() => plan.undo()} disabled={!plan.undoLabel} title="Undo your last change (Ctrl+Z)"><Icon name="undo" /> Undo</button>
 	</div>
 	<div class="wrap">
@@ -177,6 +183,12 @@
 	}
 	.open {
 		opacity: 0.6;
+	}
+	.exp {
+		display: flex;
+		align-items: center;
+		gap: 2px;
+		font-size: 12px;
 	}
 	.toolbar {
 		display: flex;

@@ -1,0 +1,194 @@
+/**
+ * The plan as the browser sees it, shared by the table, the Gantt chart and the drawer.
+ * Date changes are previewed with the (pure) engine here and applied by the server,
+ * which re-runs the engine against the current state.
+ */
+import { analyse, type Analysis, type Edit, type Resolution } from '#lib/core/engine.ts';
+import type { PlanData, Task, TaskPatch } from '#lib/core/types.ts';
+import { api, ApiError } from './api.ts';
+import { toasts } from './toast.svelte.ts';
+
+type CommitResult = { actionId: number; tasks: Task[]; removed: string[] };
+export type Stale = { id: string; yours: number; theirs: Task; by: string | null };
+export type PendingResolve = { edit: Edit; analysis: Analysis; minLength: Record<string, number>; recomputed?: boolean };
+export type PendingMerge = { id: string; mine: TaskPatch; base: Task; theirs: Task; by: string | null };
+
+class PlanStore {
+	data = $state<PlanData | null>(null);
+	undoLabel = $state<string | null>(null);
+	resolving = $state<PendingResolve | null>(null);
+	merging = $state<PendingMerge | null>(null);
+	/** Task ids changed by someone else recently (brief highlight). */
+	flash = $state<Record<string, number>>({});
+	/** Options for the resolve dialog. */
+	alwaysShift = $state(false);
+	lastOption = $state<Resolution['mode'] | null>(null);
+
+	init(data: PlanData | null, undo: { summary: string } | null = null): void {
+		this.data = data;
+		this.undoLabel = undo?.summary ?? null;
+	}
+
+	get tasks(): Task[] {
+		return this.data?.tasks ?? [];
+	}
+
+	task(id: string): Task | undefined {
+		return this.data?.tasks.find((t) => t.id === id);
+	}
+
+	phase(id: number) {
+		return this.data?.phases.find((p) => p.id === id);
+	}
+
+	private merge(res: CommitResult): void {
+		if (!this.data) return;
+		const m = new Map(res.tasks.map((t) => [t.id, t]));
+		const known = new Set(this.data.tasks.map((t) => t.id));
+		this.data.tasks = [
+			...this.data.tasks.filter((t) => !res.removed.includes(t.id)).map((t) => m.get(t.id) ?? t),
+			...res.tasks.filter((t) => !known.has(t.id))
+		];
+	}
+
+	async reload(): Promise<void> {
+		const r = await api<{ data: PlanData; undo: { summary: string } | null }>('GET', '/api/plan');
+		this.init(r.data, r.undo);
+	}
+
+	private fail(e: unknown): void {
+		toasts.show(e instanceof ApiError ? e.message : 'Could not reach the server. Check your connection.', 'err');
+	}
+
+	/** Saves non-date fields. On a version conflict, opens the merge dialog. */
+	async patch(id: string, patch: TaskPatch, summary?: string): Promise<boolean> {
+		const t = this.task(id);
+		if (!t) return false;
+		try {
+			const res = await api<CommitResult>('PATCH', `/api/tasks/${id}`, { patch, version: t.version, summary });
+			this.merge(res);
+			if (res.actionId) this.undoLabel = summary ?? 'edit';
+			return true;
+		} catch (e) {
+			if (e instanceof ApiError && e.body.code === 'version') {
+				const s = (e.body.stale as Stale[])[0];
+				this.merging = { id, mine: patch, base: t, theirs: s.theirs, by: s.by };
+				return false;
+			}
+			this.fail(e);
+			return false;
+		}
+	}
+
+	async create(task: TaskPatch & { title: string; phaseId: number }): Promise<Task | null> {
+		try {
+			const res = await api<CommitResult>('POST', '/api/tasks', { task });
+			this.merge(res);
+			this.undoLabel = 'create';
+			return res.tasks[0] ?? null;
+		} catch (e) {
+			this.fail(e);
+			return null;
+		}
+	}
+
+	async remove(id: string): Promise<void> {
+		const t = this.task(id);
+		if (!t) return;
+		try {
+			const res = await api<CommitResult>('DELETE', `/api/tasks/${id}?version=${t.version}`);
+			this.merge(res);
+			if (this.data) this.data.deps = this.data.deps.filter((d) => d.from !== id && d.to !== id);
+			this.undoLabel = 'delete';
+			toasts.show(`Deleted “${t.title}”`, 'info', { label: 'Undo', run: () => this.undo() });
+		} catch (e) {
+			this.fail(e);
+		}
+	}
+
+	async dep(action: 'add' | 'remove' | 'lag', from: string, to: string, lag = 0): Promise<boolean> {
+		try {
+			await api('POST', '/api/deps', { action, from, to, lag });
+			await this.reload();
+			return true;
+		} catch (e) {
+			this.fail(e);
+			return false;
+		}
+	}
+
+	// ----- dates -----
+
+	private enginePlan() {
+		const d = this.data!;
+		return { tasks: d.tasks, deps: d.deps, anchorTaskId: d.plan.anchorTaskId };
+	}
+
+	/** Every date change starts here. Opens the resolve dialog when other tasks are affected. */
+	async reschedule(edit: Edit): Promise<void> {
+		if (!this.data) return;
+		const analysis = analyse(this.enginePlan(), edit);
+		if (!analysis.ok) {
+			toasts.show(analysis.errors.map((e) => e.message).join(' '), 'err');
+			return;
+		}
+		if (!analysis.needsResolution) {
+			await this.apply(edit, { mode: 'only' }, {});
+			return;
+		}
+		if (this.alwaysShift && !analysis.isAnchor && analysis.options.shift.overruns.length === 0) {
+			await this.apply(edit, { mode: 'shift' }, {});
+			return;
+		}
+		this.resolving = { edit, analysis, minLength: {} };
+	}
+
+	reanalyse(minLength: Record<string, number>): void {
+		if (!this.resolving) return;
+		this.resolving = { ...this.resolving, minLength, analysis: analyse(this.enginePlan(), this.resolving.edit, { minLength }) };
+	}
+
+	/** Applies a resolution. If the server's data moved on, re-shows the dialog with a fresh preview. */
+	async apply(edit: Edit, resolution: Resolution, minLength: Record<string, number>): Promise<boolean> {
+		const versions = Object.fromEntries(this.tasks.map((t) => [t.id, t.version]));
+		try {
+			const r = await api<
+				| ({ status: 'applied'; conflicts: { from: string; to: string; days: number }[] } & CommitResult)
+				| { status: 'stale'; analysis: Analysis; changed: string[] }
+			>('POST', '/api/reschedule', { edit, resolution, versions, minLength });
+			if (r.status === 'stale') {
+				await this.reload();
+				this.resolving = { edit, analysis: analyse(this.enginePlan(), edit, { minLength }), minLength, recomputed: true };
+				return false;
+			}
+			this.merge(r);
+			this.resolving = null;
+			if (resolution.mode !== 'only' || r.tasks.length > 1) this.lastOption = resolution.mode;
+			if (r.actionId) {
+				this.undoLabel = 'reschedule';
+				const n = r.tasks.length;
+				const msg = n > 1 ? `Moved ${n} items` : 'Dates saved';
+				toasts.show(r.conflicts.length ? `${msg} · ${r.conflicts.length} dependency left broken (see Checks)` : msg, r.conflicts.length ? 'err' : 'ok', {
+					label: 'Undo',
+					run: () => this.undo()
+				});
+			}
+			return true;
+		} catch (e) {
+			this.fail(e);
+			return false;
+		}
+	}
+
+	async undo(): Promise<void> {
+		try {
+			const r = await api<CommitResult & { summary: string }>('POST', '/api/undo');
+			await this.reload();
+			toasts.show(`Undone: ${r.summary}`, 'ok');
+		} catch (e) {
+			this.fail(e);
+		}
+	}
+}
+
+export const plan = new PlanStore();

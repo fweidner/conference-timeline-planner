@@ -23,6 +23,17 @@
 	--crunch: #d97a2b;
 	--shadow: 0 12px 32px rgba(20, 20, 30, 0.14), 0 2px 6px rgba(20, 20, 30, 0.08);
 	--scrim: rgba(20, 20, 24, 0.32);
+	/* phases: muted pastels (bar) and a deeper tone (swatch, accents) */
+	--p0: hsl(265 45% 86%); --p0s: hsl(265 30% 52%);
+	--p1: hsl(205 45% 83%); --p1s: hsl(205 40% 42%);
+	--p2: hsl(150 30% 81%); --p2s: hsl(150 30% 36%);
+	--p3: hsl(38 70% 83%); --p3s: hsl(32 55% 42%);
+	--p4: hsl(345 45% 86%); --p4s: hsl(345 35% 48%);
+	--p5: hsl(185 32% 79%); --p5s: hsl(185 40% 33%);
+	--p6: hsl(75 26% 78%); --p6s: hsl(75 30% 32%);
+	--p7: hsl(18 70% 84%); --p7s: hsl(18 55% 45%);
+	--p8: hsl(225 18% 85%); --p8s: hsl(225 20% 45%);
+	--p9: hsl(300 22% 85%); --p9s: hsl(300 20% 42%);
 	/* roles: Okabe–Ito, colour-blind safe; always shown with the text code */
 	--rTPC: #0072b2;
 	--rAPC: #e69f00;
@@ -66,6 +77,16 @@
 	--heat-3: #8a5226;
 	--heat-4: #c0712f;
 	--heat-5: #f0a35c;
+	--p0: hsl(265 22% 40%); --p0s: hsl(265 50% 76%);
+	--p1: hsl(205 25% 37%); --p1s: hsl(205 55% 74%);
+	--p2: hsl(150 18% 33%); --p2s: hsl(150 35% 68%);
+	--p3: hsl(38 30% 37%); --p3s: hsl(38 65% 70%);
+	--p4: hsl(345 20% 39%); --p4s: hsl(345 55% 78%);
+	--p5: hsl(185 22% 33%); --p5s: hsl(185 40% 68%);
+	--p6: hsl(75 16% 33%); --p6s: hsl(75 35% 68%);
+	--p7: hsl(18 30% 39%); --p7s: hsl(18 65% 74%);
+	--p8: hsl(225 12% 36%); --p8s: hsl(225 30% 74%);
+	--p9: hsl(300 14% 36%); --p9s: hsl(300 30% 76%);
 	color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -96,6 +117,16 @@
 		--heat-3: #8a5226;
 		--heat-4: #c0712f;
 		--heat-5: #f0a35c;
+		--p0: hsl(265 22% 40%); --p0s: hsl(265 50% 76%);
+		--p1: hsl(205 25% 37%); --p1s: hsl(205 55% 74%);
+		--p2: hsl(150 18% 33%); --p2s: hsl(150 35% 68%);
+		--p3: hsl(38 30% 37%); --p3s: hsl(38 65% 70%);
+		--p4: hsl(345 20% 39%); --p4s: hsl(345 55% 78%);
+		--p5: hsl(185 22% 33%); --p5s: hsl(185 40% 68%);
+		--p6: hsl(75 16% 33%); --p6s: hsl(75 35% 68%);
+		--p7: hsl(18 30% 39%); --p7s: hsl(18 65% 74%);
+		--p8: hsl(225 12% 36%); --p8s: hsl(225 30% 74%);
+		--p9: hsl(300 14% 36%); --p9s: hsl(300 30% 76%);
 		color-scheme: dark;
 	}
 }
@@ -393,7 +424,9 @@ textarea.input {
 	min-height: 70px;
 	line-height: 1.5;
 }
-.input.sm {
+.input.sm,
+input.input.sm,
+select.input.sm {
 	min-height: 26px;
 	padding: 2px 7px;
 	font-size: 12.5px;

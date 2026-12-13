@@ -1,0 +1,316 @@
+<script lang="ts">
+	import { plan } from '#lib/client/plan.svelte.ts';
+	import { spanDays } from '#lib/core/dates.ts';
+	import { WORKLOAD_LABEL, type Task, type Workload } from '#lib/core/types.ts';
+	import Icon from '#lib/ui/Icon.svelte';
+	import RolePicker from '#lib/ui/RolePicker.svelte';
+	import EmptyPlan from '#lib/ui/EmptyPlan.svelte';
+	import { toasts } from '#lib/client/toast.svelte.ts';
+
+	let { data } = $props();
+	$effect.pre(() => {
+		plan.init(data.planData, data.undo);
+	});
+
+	let filter = $state('');
+	let confirmDelete = $state<string | null>(null);
+	let adding = $state<Record<number, string>>({});
+
+	const groups = $derived.by(() => {
+		const d = plan.data;
+		if (!d) return [];
+		const q = filter.trim().toLowerCase();
+		return d.phases.map((p) => {
+			const items = d.tasks
+				.filter((t) => t.phaseId === p.id && (!q || t.title.toLowerCase().includes(q) || t.id === q || t.roles.some((r) => r.toLowerCase() === q)))
+				.sort((a, b) => (a.start ?? '9999').localeCompare(b.start ?? '9999') || a.sort - b.sort);
+			return { phase: p, items, done: items.filter((t) => t.done).length };
+		});
+	});
+	const total = $derived(plan.tasks.length);
+
+	function setDate(t: Task, field: 'start' | 'end', v: string) {
+		if (!v) {
+			if (!t.start) return;
+			plan.reschedule({ type: 'unschedule', taskId: t.id });
+			return;
+		}
+		if (!t.start) {
+			plan.reschedule({ type: 'set', taskId: t.id, start: v, end: v });
+			return;
+		}
+		plan.reschedule(field === 'start' ? { type: 'start', taskId: t.id, start: v } : { type: 'end', taskId: t.id, end: v });
+	}
+
+	async function add(phaseId: number) {
+		const title = (adding[phaseId] ?? '').trim();
+		if (!title) return;
+		await plan.create({ title, phaseId });
+		adding = { ...adding, [phaseId]: '' };
+	}
+	const len = (t: Task) => (t.start && t.end ? spanDays(t.start, t.end) : null);
+</script>
+
+<svelte:head><title>Tasks · {plan.data?.plan.name ?? 'Timeline planner'}</title></svelte:head>
+
+{#if !plan.data}
+	<EmptyPlan />
+{:else}
+	<div class="toolbar no-print">
+		<h1>Tasks</h1>
+		<span class="muted num">{total} items</span>
+		<span class="spacer"></span>
+		<label class="search"><Icon name="search" /><input class="input sm" placeholder="Filter by title, id or role" bind:value={filter} aria-label="Filter tasks" /></label>
+		<button class="btn" onclick={() => plan.undo()} disabled={!plan.undoLabel} title="Undo your last change (Ctrl+Z)"><Icon name="undo" /> Undo</button>
+	</div>
+	<div class="wrap">
+		<table class="t tasks" aria-label="All tasks">
+			<thead>
+				<tr>
+					<th class="c-done"><span class="sr-only">Done</span></th>
+					<th>Title</th>
+					<th>Roles</th>
+					<th>Kind</th>
+					<th>Start</th>
+					<th>End</th>
+					<th class="r">Days</th>
+					<th>Workload</th>
+					<th>Flags</th>
+					<th><span class="sr-only">Actions</span></th>
+				</tr>
+			</thead>
+			{#each groups as g (g.phase.id)}
+				<tbody style="--pc:var(--p{g.phase.color});--ps:var(--p{g.phase.color}s)">
+					<tr class="ph">
+						<th colspan="10" scope="rowgroup">
+							<span class="sw"></span>{g.phase.name}
+							<span class="prog num">{g.done} / {g.items.length}</span>
+						</th>
+					</tr>
+					{#each g.items as t (t.id)}
+						<tr class:done={t.done} class:ms={t.kind === 'milestone'} data-task={t.id}>
+							<td class="c-done"><input type="checkbox" checked={t.done} aria-label="Done: {t.title}" onchange={(e) => plan.patch(t.id, { done: e.currentTarget.checked })} /></td>
+							<td><div class="c-title">
+								<input class="cell title" value={t.title} aria-label="Title" onchange={(e) => e.currentTarget.value.trim() && plan.patch(t.id, { title: e.currentTarget.value.trim() })} />
+								{#if t.reviewFlags.length}
+									<span class="badge-review" title={t.reviewFlags.join('\n')}>review
+										<button class="dismiss" aria-label="Dismiss review flag" onclick={() => plan.patch(t.id, { reviewFlags: [] }, `Dismissed review flag on “${t.title}”`)}>×</button>
+									</span>
+								{/if}
+								{#if t.handoff}<span class="tag" title={t.handoff.what}>{t.handoff.direction === 'out' ? '→' : '←'} {t.handoff.counterpart}</span>{/if}
+								<span class="id mono">{t.id}</span>
+							</div></td>
+							<td><RolePicker value={t.roles} onchange={(roles) => plan.patch(t.id, { roles })} /></td>
+							<td>
+								<select class="cell" value={t.kind} aria-label="Kind" onchange={(e) => {
+									const kind = e.currentTarget.value as Task['kind'];
+									if (kind === 'milestone' && t.start && t.start !== t.end) {
+										e.currentTarget.value = t.kind;
+										toasts.show('Make it a single day first: a milestone has one date.', 'err');
+										return;
+									}
+									plan.patch(t.id, { kind, visibility: kind === 'milestone' ? (t.visibility ?? 'internal') : null });
+								}}>
+									<option value="task">Task</option>
+									<option value="milestone">Milestone</option>
+									<option value="buffer">Buffer</option>
+								</select>
+							</td>
+							<td><input class="cell date num" type="date" value={t.start ?? ''} aria-label="Start" onchange={(e) => setDate(t, 'start', e.currentTarget.value)} /></td>
+							<td>
+								{#if t.kind !== 'milestone'}
+									<input class="cell date num" type="date" value={t.end ?? ''} aria-label="End" onchange={(e) => setDate(t, 'end', e.currentTarget.value)} />
+								{/if}
+							</td>
+							<td class="r num muted">{t.kind === 'milestone' ? '◆' : (len(t) ?? '—')}</td>
+							<td>
+								<select class="cell" value={t.workload} aria-label="Workload" onchange={(e) => plan.patch(t.id, { workload: e.currentTarget.value as Workload })}>
+									{#each Object.entries(WORKLOAD_LABEL) as [k, v] (k)}<option value={k}>{v}</option>{/each}
+								</select>
+							</td>
+							<td><div class="flags">
+								{#if t.kind === 'milestone'}
+									<label title="Public, author-facing deadline"><input type="checkbox" checked={t.visibility === 'public'} onchange={(e) => plan.patch(t.id, { visibility: e.currentTarget.checked ? 'public' : 'internal' })} /> Public</label>
+									<label title="Anywhere on Earth (23:59 UTC−12)"><input type="checkbox" checked={t.aoe} onchange={(e) => plan.patch(t.id, { aoe: e.currentTarget.checked })} /> AoE</label>
+									<label title="Fixed date: never moved by a cascade"><input type="checkbox" checked={t.pinned} onchange={(e) => plan.patch(t.id, { pinned: e.currentTarget.checked })} /> Pinned</label>
+								{:else}
+									<label title="Duration locked: moving the start moves the end"><input type="checkbox" checked={t.durationLocked} onchange={(e) => plan.patch(t.id, { durationLocked: e.currentTarget.checked })} /> Locked</label>
+								{/if}
+							</div></td>
+							<td class="r">
+								{#if confirmDelete === t.id}
+									<button class="btn sm danger" onclick={() => { plan.remove(t.id); confirmDelete = null; }}>Delete</button>
+								{:else}
+									<button class="btn sm ghost" aria-label="Delete {t.title}" onclick={() => (confirmDelete = t.id)}><Icon name="trash" /></button>
+								{/if}
+							</td>
+						</tr>
+					{/each}
+					<tr class="add no-print">
+						<td></td>
+						<td colspan="9">
+							<form onsubmit={(e) => { e.preventDefault(); add(g.phase.id); }}>
+								<Icon name="plus" />
+								<input class="cell" placeholder="Add an item to {g.phase.name}…" bind:value={adding[g.phase.id]} aria-label="New item in {g.phase.name}" />
+							</form>
+						</td>
+					</tr>
+				</tbody>
+			{/each}
+		</table>
+	</div>
+{/if}
+
+<style>
+	.toolbar {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 14px 24px;
+		border-bottom: 1px solid var(--line);
+		position: sticky;
+		top: 48px;
+		background: var(--bg);
+		z-index: 5;
+	}
+	.toolbar h1 {
+		font-size: 17px;
+		margin: 0;
+		font-weight: 640;
+	}
+	.search {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		color: var(--ink-3);
+	}
+	.search input {
+		width: 240px;
+	}
+	.wrap {
+		padding: 0 24px 64px;
+	}
+	.tasks {
+		min-width: 1100px;
+	}
+	.tasks thead th {
+		position: sticky;
+		top: 103px;
+		background: var(--bg);
+		z-index: 3;
+	}
+	.r {
+		text-align: right;
+	}
+	.ph th {
+		background: var(--surface);
+		font-weight: 600;
+		color: var(--ink);
+		font-size: 12.5px;
+		padding: 9px 10px;
+		border-top: 1px solid var(--line);
+	}
+	.ph .sw {
+		display: inline-block;
+		width: 10px;
+		height: 10px;
+		border-radius: 3px;
+		background: var(--ps);
+		margin-right: 8px;
+		vertical-align: -1px;
+	}
+	.prog {
+		color: var(--ink-3);
+		font-weight: 450;
+		margin-left: 8px;
+		font-size: 11px;
+	}
+	td {
+		padding: 3px 6px !important;
+	}
+	.c-done {
+		width: 30px;
+		text-align: center;
+	}
+	.c-title {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		min-width: 340px;
+	}
+	.cell {
+		border: 1px solid transparent;
+		background: transparent;
+		border-radius: 5px;
+		padding: 3px 6px;
+		font-size: 12.5px;
+		min-height: 26px;
+		transition: border-color 0.15s ease, background 0.15s ease;
+	}
+	.cell:hover {
+		border-color: var(--line-2);
+	}
+	.cell:focus {
+		outline: none;
+		border-color: var(--focus);
+		background: var(--bg);
+	}
+	.title {
+		flex: 1;
+		min-width: 0;
+	}
+	tr.ms .title {
+		font-weight: 560;
+	}
+	tr.done .title {
+		color: var(--ink-3);
+		text-decoration: line-through;
+		text-decoration-color: var(--line-2);
+	}
+	.date {
+		width: 132px;
+	}
+	.id {
+		color: var(--ink-3);
+		font-size: 10.5px;
+	}
+	.flags {
+		display: flex;
+		gap: 10px;
+		font-size: 12px;
+		color: var(--ink-2);
+		white-space: nowrap;
+	}
+	.flags label {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		cursor: pointer;
+	}
+	.badge-review {
+		display: inline-flex;
+		align-items: center;
+		gap: 2px;
+	}
+	.dismiss {
+		border: 0;
+		background: none;
+		color: inherit;
+		padding: 0 2px;
+		cursor: pointer;
+		font-size: 12px;
+		line-height: 1;
+	}
+	tr.add td {
+		border-bottom: 0;
+	}
+	tr.add form {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		color: var(--ink-3);
+	}
+	tr.add .cell {
+		flex: 1;
+	}
+</style>

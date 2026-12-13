@@ -121,7 +121,7 @@ class PlanStore {
 		}
 	}
 
-	async updatePhase(id: number, patch: { name?: string; color?: number; move?: 'up' | 'down' }): Promise<boolean> {
+	async updatePhase(id: number, patch: { name?: string; color?: number; move?: 'up' | 'down'; past?: number }): Promise<boolean> {
 		try {
 			await api('PATCH', `/api/phases/${id}`, patch);
 			await this.reload();

@@ -5,16 +5,17 @@
 	import { portal } from '#lib/ui/portal.ts';
 	import Icon from '#lib/ui/Icon.svelte';
 
-	/** Phase actions for admins, from the phase's header row on the timeline. */
-	let { phase, onrename }: { phase: Phase; onrename: () => void } = $props();
+	/** Phase actions for admins, from the phase's header row on the timeline. `shown`: the phase ids on the timeline, in order. */
+	let { phase, shown, onrename }: { phase: Phase; shown: number[]; onrename: () => void } = $props();
 
 	let open = $state(false);
 	let btn: HTMLButtonElement;
 	let popEl = $state<HTMLElement>();
 	let pos = $state('');
 
-	const ordered = $derived(plan.data?.phases.filter((p) => !p.isHandoff) ?? []);
-	const idx = $derived(ordered.findIndex((p) => p.id === phase.id));
+	// move past the neighbour on screen, not one the filters hide (else nothing seems to move)
+	const ordered = $derived(shown.filter((id) => plan.data?.phases.some((p) => p.id === id && !p.isHandoff)));
+	const idx = $derived(ordered.indexOf(phase.id));
 	const count = $derived(plan.data?.tasks.filter((t) => t.phaseId === phase.id).length ?? 0);
 
 	function show() {
@@ -73,10 +74,10 @@
 		{:else}
 			<div class="sep"></div>
 			<button type="button" role="menuitem" class="mi" onclick={() => act(async () => onrename())}><Icon name="edit" size={12} /> Rename</button>
-			<button type="button" role="menuitem" class="mi" disabled={idx <= 0} onclick={() => act(() => plan.updatePhase(phase.id, { move: 'up' }))}>
+			<button type="button" role="menuitem" class="mi" disabled={idx <= 0} onclick={() => act(() => plan.updatePhase(phase.id, { move: 'up', past: ordered[idx - 1] }))}>
 				<span class="ar">↑</span> Move up
 			</button>
-			<button type="button" role="menuitem" class="mi" disabled={idx < 0 || idx >= ordered.length - 1} onclick={() => act(() => plan.updatePhase(phase.id, { move: 'down' }))}>
+			<button type="button" role="menuitem" class="mi" disabled={idx < 0 || idx >= ordered.length - 1} onclick={() => act(() => plan.updatePhase(phase.id, { move: 'down', past: ordered[idx + 1] }))}>
 				<span class="ar">↓</span> Move down
 			</button>
 			<div class="sep"></div>

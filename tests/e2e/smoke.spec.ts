@@ -99,3 +99,34 @@ test('a new item and a new phase stay visible while a role filter hides them', a
 	await box.press('Enter');
 	await expect(page.locator('.g-phase', { hasText: 'E2E filtered phase' })).toBeVisible();
 });
+
+test('moving a phase up skips phases the filters hide', async ({ page }) => {
+	await login(page);
+	await page.goto('/timeline');
+	await page.getByRole('button', { name: 'Full', exact: true }).click();
+	const addPhase = async (name: string) => {
+		await page.getByRole('button', { name: 'Phase', exact: true }).click();
+		const box = page.getByRole('textbox', { name: 'Phase name' });
+		await expect(box).toBeFocused();
+		await box.fill(name);
+		await box.press('Enter');
+		await expect(page.locator('.g-phase', { hasText: name })).toBeVisible();
+	};
+	await addPhase('E2E hidden');
+	// reload: the empty phase is no longer "just added", so a filter hides it
+	await page.reload();
+	await page.getByRole('button', { name: 'Filter by role' }).click();
+	await page.getByRole('checkbox', { name: /^PC/ }).check();
+	await page.keyboard.press('Escape');
+	await expect(page.locator('.g-phase', { hasText: 'E2E hidden' })).toHaveCount(0);
+
+	await addPhase('E2E mover');
+	const headers = page.locator('.g-phase');
+	const names = async () => (await headers.allTextContents()).map((t) => t.trim());
+	const before = await names();
+	const i = before.findIndex((n) => n.includes('E2E mover'));
+	expect(i).toBeGreaterThan(0);
+	await page.locator('.g-phase', { hasText: 'E2E mover' }).getByRole('button', { name: 'Phase options for E2E mover' }).click();
+	await page.getByRole('menuitem', { name: 'Move up' }).click();
+	await expect.poll(async () => (await names()).findIndex((n) => n.includes('E2E mover'))).toBe(i - 1);
+});

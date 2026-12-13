@@ -69,6 +69,7 @@
 	});
 	const bodyHeight = $derived(rows.length ? rows[rows.length - 1].y + (rows[rows.length - 1].kind === 'phase' ? PH : RH) : 0);
 	const rowsY = $derived(Object.fromEntries(rows.filter((r) => r.kind === 'task').map((r) => [(r as { task: Task }).task.id, r.y])));
+	const shownPhases = $derived(rows.filter((r) => r.kind === 'phase').map((r) => r.phase.id));
 	const taskRows = $derived(rows.filter((r): r is Extract<Row, { kind: 'task' }> => r.kind === 'task'));
 
 	function lastEnd(t: Task): ISODate {
@@ -411,7 +412,7 @@
 								<span class="prog num" aria-label="{r.done} of {r.items.length} done">{r.done} / {r.items.length}</span>
 								{#if interactive}
 									<button class="addbtn" aria-label="Add an item to {r.phase.name}" title="Add an item to {r.phase.name}" onclick={() => addItem(r.phase.id)}><Icon name="plus" size={12} /></button>
-									{#if managePhases}<PhaseMenu phase={r.phase} onrename={() => renamePhase(r.phase.id)} />{/if}
+									{#if managePhases}<PhaseMenu phase={r.phase} shown={shownPhases} onrename={() => renamePhase(r.phase.id)} />{/if}
 								{/if}
 							</div>
 							<div class="g-track" style:width="{scale.width}px" role="gridcell">

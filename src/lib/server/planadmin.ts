@@ -62,15 +62,22 @@ export function updatePhase(userId: number, id: number, f: { name?: string; colo
 }
 
 /** Moves a phase up or down. The Hand-offs phase always stays last. */
-export function movePhase(userId: number, id: number, dir: -1 | 1): void {
+/**
+ * Moves a phase one place up (dir -1) or down (+1). With `past`, it moves just past that phase instead, so the
+ * timeline can skip phases its filters hide; the phases in between keep their order.
+ */
+export function movePhase(userId: number, id: number, dir: -1 | 1, past?: number): void {
 	const p = currentPlan()!;
-	const list = db().prepare('SELECT id FROM phases WHERE plan_id = ? AND is_handoff = 0 ORDER BY sort, id').all(p.id) as { id: number }[];
-	const i = list.findIndex((x) => x.id === id);
-	const j = i + dir;
-	if (i < 0 || j < 0 || j >= list.length) return;
-	[list[i], list[j]] = [list[j], list[i]];
+	const list = (db().prepare('SELECT id FROM phases WHERE plan_id = ? AND is_handoff = 0 ORDER BY sort, id').all(p.id) as { id: number }[]).map((x) => x.id);
+	const i = list.indexOf(id);
+	if (i < 0) throw new ChangeError('That phase no longer exists.', 'not-found');
+	const j = past === undefined ? i + dir : list.indexOf(past);
+	need(past === undefined || (j >= 0 && Math.sign(j - i) === dir), 'Cannot move the phase past that one.');
+	if (j < 0 || j >= list.length) return;
+	list.splice(i, 1);
+	list.splice(j, 0, id); // after removing it, index j is just before the target when moving up and just after it when moving down
 	const upd = db().prepare('UPDATE phases SET sort = ? WHERE id = ?');
-	db().transaction(() => list.forEach((x, k) => upd.run(k, x.id)))();
+	db().transaction(() => list.forEach((x, k) => upd.run(k, x)))();
 	logAdmin(userId, 'Reordered phases');
 }
 

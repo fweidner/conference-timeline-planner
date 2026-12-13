@@ -5,9 +5,9 @@ import { deleteUser, getUser, setPassword, updatePrefs, updateProfile, UserError
 import { str } from '#lib/server/request.ts';
 import { db } from '#lib/server/db.ts';
 
-function planRoles(): { code: string; name: string }[] {
+function planRoles(): { code: string; name: string; description: string | null }[] {
 	const has = db().prepare(`SELECT 1 FROM sqlite_master WHERE type='table' AND name='roles'`).get();
-	return has ? (db().prepare('SELECT code, name FROM roles ORDER BY sort').all() as { code: string; name: string }[]) : [];
+	return has ? (db().prepare('SELECT code, name, description FROM roles ORDER BY sort').all() as { code: string; name: string; description: string | null }[]) : [];
 }
 
 export const load: PageServerLoad = ({ locals, url }) => ({

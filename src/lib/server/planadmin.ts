@@ -35,12 +35,15 @@ export function savePlanSettings(userId: number, s: { name: string; anchorTaskId
 	logAdmin(userId, 'Changed plan settings');
 }
 
-export function addPhase(userId: number, name: string): void {
+export function addPhase(userId: number, name: string): number {
 	const p = currentPlan()!;
 	need(name.trim().length > 0, 'A phase needs a name.');
 	const max = db().prepare('SELECT COALESCE(MAX(sort), 0) m, COUNT(*) n FROM phases WHERE plan_id = ? AND is_handoff = 0').get(p.id) as { m: number; n: number };
-	db().prepare('INSERT INTO phases (plan_id, name, color, sort) VALUES (?, ?, ?, ?)').run(p.id, name.trim(), max.n % PHASE_COLORS, max.m + 1);
+	const id = Number(
+		db().prepare('INSERT INTO phases (plan_id, name, color, sort) VALUES (?, ?, ?, ?)').run(p.id, name.trim(), max.n % PHASE_COLORS, max.m + 1).lastInsertRowid
+	);
 	logAdmin(userId, `Added phase “${name.trim()}”`);
+	return id;
 }
 
 export function updatePhase(userId: number, id: number, f: { name?: string; color?: number }): void {

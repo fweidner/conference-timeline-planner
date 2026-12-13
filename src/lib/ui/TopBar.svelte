@@ -8,7 +8,7 @@
 	let { user }: { user: SessionUser } = $props();
 
 	const nav = [
-		{ href: '/', label: 'Next 14 days' },
+		{ href: '/', label: 'Upcoming tasks' },
 		{ href: '/timeline', label: 'Timeline' },
 		{ href: '/tasks', label: 'Tasks' },
 		{ href: '/heatmap', label: 'Workload' },

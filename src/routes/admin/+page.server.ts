@@ -1,10 +1,17 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { approveUser, deleteUser, getUser, listUsers, setAdmin, UserError } from '#lib/server/users.ts';
+import { approveUser, deleteUser, getUser, listUsers, setAdmin, updateProfile, UserError } from '#lib/server/users.ts';
+import { currentPlan, listRoles } from '#lib/server/plan.ts';
 import { deleteUserSessions } from '#lib/server/auth.ts';
+
+const planRoles = () => {
+	const p = currentPlan();
+	return p ? listRoles(p.id).map((r) => ({ code: r.code, name: r.name, description: r.description })) : [];
+};
 
 export const load: PageServerLoad = ({ locals }) => ({
 	me: locals.user!.id,
+	roles: planRoles(),
 	users: listUsers().map((u) => ({
 		id: u.id,
 		username: u.username,
@@ -28,6 +35,15 @@ export const actions: Actions = {
 		const uid = await id(request);
 		if (getUser(uid)?.status === 'pending') deleteUser(uid);
 		return { ok: 'Request rejected and deleted.' };
+	},
+	setRoles: async ({ request }) => {
+		const fd = await request.formData();
+		const uid = Number(fd.get('id'));
+		if (!getUser(uid)) return fail(404, { message: 'No such user.' });
+		const valid = new Set(planRoles().map((r) => r.code));
+		const roles = [...new Set(fd.getAll('roles').map(String))].filter((r) => valid.has(r));
+		updateProfile(uid, { roles });
+		return { ok: 'Roles updated.' };
 	},
 	toggleAdmin: async ({ request, locals }) => {
 		const uid = await id(request);

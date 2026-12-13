@@ -28,8 +28,8 @@ beforeEach(async () => {
 describe('the seed', () => {
 	it('loads every item, dependency and holiday', () => {
 		const d = loadPlanData()!;
-		expect(d.tasks).toHaveLength(94);
-		expect(d.deps.length).toBeGreaterThan(50);
+		expect(d.tasks).toHaveLength(59);
+		expect(d.deps).toHaveLength(46);
 		expect(d.holidays).toHaveLength(13);
 		expect(d.plan.anchorTaskId).toBe('t034');
 		expect(d.tasks.filter((t) => t.pinned)).toHaveLength(5);
@@ -40,30 +40,30 @@ describe('the seed', () => {
 
 describe('version checks', () => {
 	it('a stale save is rejected and nothing is written', () => {
-		const t = getTask('t004')!;
-		commit(alice, 'edit', 'a', [{ op: 'update', id: 't004', patch: { title: 'Alice' }, version: t.version }]);
-		expect(() => commit(bob, 'edit', 'b', [{ op: 'update', id: 't004', patch: { title: 'Bob' }, version: t.version }])).toThrow(VersionConflict);
-		expect(getTask('t004')!.title).toBe('Alice');
+		const t = getTask('h001')!;
+		commit(alice, 'edit', 'a', [{ op: 'update', id: 'h001', patch: { title: 'Alice' }, version: t.version }]);
+		expect(() => commit(bob, 'edit', 'b', [{ op: 'update', id: 'h001', patch: { title: 'Bob' }, version: t.version }])).toThrow(VersionConflict);
+		expect(getTask('h001')!.title).toBe('Alice');
 	});
 	it('the conflict says who changed it', () => {
-		const t = getTask('t004')!;
-		commit(alice, 'edit', 'a', [{ op: 'update', id: 't004', patch: { done: true }, version: t.version }]);
+		const t = getTask('h001')!;
+		commit(alice, 'edit', 'a', [{ op: 'update', id: 'h001', patch: { done: true }, version: t.version }]);
 		try {
-			commit(bob, 'edit', 'b', [{ op: 'update', id: 't004', patch: { done: false }, version: t.version }]);
+			commit(bob, 'edit', 'b', [{ op: 'update', id: 'h001', patch: { done: false }, version: t.version }]);
 		} catch (e) {
-			expect((e as VersionConflict).stale[0]).toMatchObject({ id: 't004', by: 'alice' });
+			expect((e as VersionConflict).stale[0]).toMatchObject({ id: 'h001', by: 'alice' });
 		}
 	});
 	it('rejects invalid values', () => {
-		expect(() => commit(alice, 'edit', 'x', [{ op: 'update', id: 't004', patch: { workload: 'extreme' as never } }])).toThrow(ChangeError);
-		expect(() => commit(alice, 'edit', 'x', [{ op: 'update', id: 't004', patch: { title: '  ' } }])).toThrow(ChangeError);
+		expect(() => commit(alice, 'edit', 'x', [{ op: 'update', id: 'h001', patch: { workload: 'extreme' as never } }])).toThrow(ChangeError);
+		expect(() => commit(alice, 'edit', 'x', [{ op: 'update', id: 'h001', patch: { title: '  ' } }])).toThrow(ChangeError);
 	});
 });
 
 describe('dependencies', () => {
 	it('rejects cycles when they are created', () => {
 		// t002 (Release CfP) depends on t004; t004 → t002 → … adding t002 → t004 closes a cycle
-		expect(() => commit(alice, 'deps', 'x', [{ op: 'addDep', from: 't002', to: 't004' }])).toThrow(/cycle/);
+		expect(() => commit(alice, 'deps', 'x', [{ op: 'addDep', from: 't002', to: 'h001' }])).toThrow(/cycle/);
 	});
 });
 
@@ -90,19 +90,19 @@ describe('rescheduling and undo', () => {
 	});
 
 	it('undo applies to my last action, not to someone else’s', () => {
-		commit(alice, 'edit', 'alice edits', [{ op: 'update', id: 't004', patch: { title: 'A' } }]);
+		commit(alice, 'edit', 'alice edits', [{ op: 'update', id: 'h001', patch: { title: 'A' } }]);
 		commit(bob, 'edit', 'bob edits', [{ op: 'update', id: 't005', patch: { title: 'B' } }]);
 		const r = undoLast(alice);
 		expect(r.summary).toBe('alice edits');
-		expect(getTask('t004')!.title).toBe('Check IEEE Latex/Word Templates');
+		expect(getTask('h001')!.title).toBe('Public deadline list to web chairs for the CfP page');
 		expect(getTask('t005')!.title).toBe('B');
 	});
 
 	it('refuses to undo over someone else’s later change', () => {
-		commit(alice, 'edit', 'alice edits', [{ op: 'update', id: 't004', patch: { title: 'A' } }]);
-		commit(bob, 'edit', 'bob edits', [{ op: 'update', id: 't004', patch: { title: 'B' } }]);
+		commit(alice, 'edit', 'alice edits', [{ op: 'update', id: 'h001', patch: { title: 'A' } }]);
+		commit(bob, 'edit', 'bob edits', [{ op: 'update', id: 'h001', patch: { title: 'B' } }]);
 		expect(() => undoLast(alice)).toThrow(/changed since by bob/);
-		expect(getTask('t004')!.title).toBe('B');
+		expect(getTask('h001')!.title).toBe('B');
 	});
 
 	it('undoes a delete, including its dependencies', () => {
@@ -128,7 +128,7 @@ describe('rescheduling and undo', () => {
 	});
 
 	it('a deleted account’s entries are attributed to "deleted user"', () => {
-		commit(alice, 'edit', 'alice edits', [{ op: 'update', id: 't004', patch: { title: 'A' } }]);
+		commit(alice, 'edit', 'alice edits', [{ op: 'update', id: 'h001', patch: { title: 'A' } }]);
 		deleteUser(alice);
 		expect(listLog({ limit: 1 })[0].user).toBe('deleted user');
 	});

@@ -4,7 +4,7 @@ Source: `2027 Timeline - to be updated.xlsx`, sheet *ISMAR 2026 - Timeline* (the
 
 **How the 2027 draft was made:** every 2026 date was shifted by 364 days (52 weeks). The paper deadline moves from Mon 16 Mar 2026 to **Mon 15 Mar 2027** and every task keeps its weekday. The fixes below were then applied, and the draft was re-checked: 0 dependency violations remain.
 
-Result: `seed/ismar2027.json` (94 items: 84 from the sheet after merges, plus 10 papers-chair additions). Holidays: `seed/holidays.json`.
+Result: `seed/ismar2027.json`, simplified on 13 Dec 2026 from 94 to 59 items (see *Simplification* below). Holidays: `seed/holidays.json`.
 
 ## Fixed in the 2027 draft
 
@@ -52,6 +52,51 @@ All new items carry a review flag in the seed.
   - In: author registration deadline from the registration chair (date unknown)
   - Out: hand over to the 2028 papers chairs, 1-5 Nov 2027 (placeholder)
 - **Buffer for late and emergency reviews:** not placed. The weeks before the PC meeting have no free days unless pinned deadlines move, so drag it in and use the resolve dialog to choose where the days come from.
+
+## Simplification (13 Dec 2026)
+
+The owner asked for fewer, coarser items with the same phases: 94 items became 59 and 62 dependencies became 46. Folded items keep their dates: the merged item spans all of them. Their notes are kept, and dependencies are moved to the merged item. The ids below are seed ids. Each folded item goes into the first one in its row.
+
+| Kept as | Folded in | New title |
+| --- | --- | --- |
+| t002 | t004 | Check IEEE templates and release the CfP (starts 22 Dec, after the deadline list hand-off) |
+| t005 | t006, t007 | Get PCS access, check phases and request changes from PCS support |
+| t008 | t009 | Compile the IPC list (~150) and add members to PCS |
+| t011 | t012 | Send formal IPC invitations; invite reviewers in PCS |
+| t017 | t022 | Remind invited IPC members (informal, then personal) |
+| t013 | t014, t015, t016 | Prepare PCS: submission and review forms, reviewer guidelines |
+| t024 | t025 | Welcome the IPC: instructions, sample papers, reminders |
+| t030 | t028 | Advance PCS to bidding, compute bidding scores, newsletter to IPC |
+| t031 | t032, t033 | IPC bidding and conflict declarations (chairs too) |
+| t036 | t035 | Remove incomplete submissions and assign papers to APCs |
+| t038 | t039 | Decide desk-reject requests |
+| t041 | t042, t043 | Label desk rejects, assign papers to IPC, advance to reviewing |
+| t044 | t045 | 2AC reviewing (with reminders); further desk-reject requests |
+| t048 | t047 | 1AC reviewing (with reminders); flag early rejects |
+| t050 | t052 | Label early rejects in PCS; notify desk- and early-rejected authors |
+| t054 | t053, t056 | External reviewer assignments by 1ACs and 2ACs (with newsletters) |
+| t055 | t057 | External reviews (with reminder) |
+| t060 | t059 | Chase incomplete or insufficient reviews |
+| t062 | t061 | Rebuttal phase (advance PCS to rebuttal) |
+| t065 | t064 | Discussion (advance PCS to discussion) |
+| t068 | t067, t070 | Quality-check reviews and meta-reviews; chase missing recommendations |
+| t073 | t069 | PC meeting, 3 days (advance PCS; emergency reviews by APCs) |
+| t079 | t080, t081 | Advance PCS to camera-ready; send instructions; thank reviewers |
+| t084 | t085 | Final quality check of camera-ready versions (1ACs, chairs) |
+
+Removed:
+- n001, the journal-vs-conference timing check, and t021, the journal early-submission phase. Conference and journal papers follow one process, so the Track field is gone.
+- t029, the authors' window between the abstract and paper deadlines. The two pinned milestones already mark it.
+
+Merging t007 also dropped the external contact's name from the seed.
+
+**Roles, redefined by the owner:**
+- **TPC**, Technical Program Chairs: interface with the steering committee, TVCG and the other chairs only.
+- **PC**, now **Paper Chairs** (before: the IPC): run most of the process (PCS, the IPC, the APCs) and make the decisions.
+- **APC**, Associate Program Chairs: support the heavy-workload steps, such as review checks, desk and early rejects, and chasing.
+- **TVCG** and **SC** are unchanged.
+
+Roles were reassigned to match. TPC keeps the items that face the SC, TVCG or other chairs: the conflict-of-interest policy, the TVCG items, the IPC list for the web chairs and the hand-offs. APC takes the screening, the desk-reject recommendations, the chasing and the quality checks, together with PC where a decision follows. The IPC's own review periods are PC and APC, as they are monitored and chased. The authors' periods and the conference itself have no role. Everything else is PC.
 
 ## Deadlines on a weekend
 

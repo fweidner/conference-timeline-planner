@@ -2,11 +2,13 @@
 	import { plan } from '#lib/client/plan.svelte.ts';
 	import { view } from '#lib/gantt/view.svelte.ts';
 	import { spanDays, addDays } from '#lib/core/dates.ts';
-	import { countdown, plural } from '#lib/core/format.ts';
-	import { renderMarkdown } from '#lib/core/markdown.ts';
-	import { WORKLOAD_LABEL, type ChecklistItem, type Link, type Task, type TaskPatch } from '#lib/core/types.ts';
+	import { countdown } from '#lib/core/format.ts';
+	import { WORKLOAD_LABEL, type Task, type TaskPatch } from '#lib/core/types.ts';
 	import { todayLocal } from '#lib/core/dates.ts';
 	import type { Snippet } from 'svelte';
+	import { page } from '$app/state';
+	import { api, ApiError } from '#lib/client/api.ts';
+	import { toasts } from '#lib/client/toast.svelte.ts';
 	import Icon from './Icon.svelte';
 	import RolePicker from './RolePicker.svelte';
 	import TaskPicker from './TaskPicker.svelte';
@@ -31,11 +33,22 @@
 	const others = $derived(live.others(id));
 	const close = () => (view.drawerId = null);
 
-	let notesPreview = $state(false);
 	let confirmDelete = $state(false);
-	let newCheck = $state('');
-	let newLink = $state<Link>({ label: '', url: '' });
-	let linkError = $state('');
+	const isAdmin = $derived(!!page.data.user?.isAdmin);
+	/** Name of a phase being added from the phase list (admins); null when not adding. */
+	let newPhase = $state<string | null>(null);
+	async function addPhase() {
+		const name = newPhase?.trim();
+		if (!name) return;
+		try {
+			const r = await api<{ id: number }>('POST', '/api/phases', { name });
+			await plan.reload();
+			await save({ phaseId: r.id }, `Moved “${t?.title}” to new phase “${name}”`);
+			newPhase = null;
+		} catch (e) {
+			toasts.show(e instanceof ApiError ? e.message : 'Could not add the phase.', 'err');
+		}
+	}
 
 	const preds = $derived(plan.data?.deps.filter((d) => d.to === id) ?? []);
 	const succs = $derived(plan.data?.deps.filter((d) => d.from === id) ?? []);
@@ -50,25 +63,6 @@
 	function setLength(n: number) {
 		if (!t?.start || n < 1) return;
 		plan.reschedule({ type: 'end', taskId: id, end: addDays(t.start, n - 1) });
-	}
-	function addCheck() {
-		if (!t || !newCheck.trim()) return;
-		save({ checklist: [...t.checklist, { text: newCheck.trim(), done: false }] });
-		newCheck = '';
-	}
-	function editCheck(i: number, patch: Partial<ChecklistItem>) {
-		if (!t) return;
-		save({ checklist: t.checklist.map((c, k) => (k === i ? { ...c, ...patch } : c)) });
-	}
-	function addLink() {
-		if (!t) return;
-		if (!/^(https?:\/\/|mailto:)/i.test(newLink.url.trim())) {
-			linkError = 'Links must start with https:// (or http:// or mailto:).';
-			return;
-		}
-		linkError = '';
-		save({ links: [...t.links, { label: newLink.label.trim() || newLink.url.trim(), url: newLink.url.trim() }] });
-		newLink = { label: '', url: '' };
 	}
 	function setKind(kind: Task['kind']) {
 		if (!t) return;
@@ -120,9 +114,21 @@
 				</div>
 				<div class="field">
 					<label for="d-phase">Phase</label>
-					<select class="input" id="d-phase" value={t.phaseId} onchange={(e) => save({ phaseId: Number(e.currentTarget.value) })}>
-						{#each plan.data?.phases ?? [] as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
-					</select>
+					{#if newPhase !== null}
+						<form class="newphase" onsubmit={(e) => { e.preventDefault(); addPhase(); }}>
+							<!-- svelte-ignore a11y_autofocus -->
+							<input class="input" id="d-phase" bind:value={newPhase} placeholder="New phase name" aria-label="New phase name" autofocus onkeydown={(e) => e.key === 'Escape' && (e.stopPropagation(), (newPhase = null))} />
+							<button class="btn sm" disabled={!newPhase.trim()}>Add</button>
+						</form>
+					{:else}
+						<select class="input" id="d-phase" value={t.phaseId} onchange={(e) => {
+							if (e.currentTarget.value === 'new') { e.currentTarget.value = String(t.phaseId); newPhase = ''; return; }
+							save({ phaseId: Number(e.currentTarget.value) });
+						}}>
+							{#each plan.data?.phases ?? [] as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
+							{#if isAdmin}<option value="new">+ New phase…</option>{/if}
+						</select>
+					{/if}
 				</div>
 			</div>
 
@@ -150,7 +156,7 @@
 							<input class="input sm num" type="number" min="1" value={spanDays(t.start, t.end!)} aria-label="Length in days" onchange={(e) => setLength(Number(e.currentTarget.value))} /> days
 						</label>
 						<button class="lock" class:on={t.durationLocked} aria-pressed={t.durationLocked} onclick={() => save({ durationLocked: !t.durationLocked })} title="Locked: changing the start moves the end, and the length stays">
-							<Icon name={t.durationLocked ? 'lock' : 'unlock'} /> {t.durationLocked ? 'Length locked' : 'Length free'}
+							<Icon name={t.durationLocked ? 'lock' : 'unlock'} /> {t.durationLocked ? 'Length locked' : 'Length unlocked'}
 						</button>
 					{/if}
 					<span class="muted small">{t.done ? 'done' : countdown(t.kind === 'milestone' ? t.start : t.end!, today)}</span>
@@ -174,65 +180,12 @@
 						{#each Object.entries(WORKLOAD_LABEL) as [k, v] (k)}<option value={k}>{v}</option>{/each}
 					</select>
 				</div>
-				<div class="field">
-					<label for="d-track">Track</label>
-					<select class="input" id="d-track" value={t.track} onchange={(e) => save({ track: e.currentTarget.value as Task['track'] })}>
-						<option value="both">Conference and journal</option><option value="conference">Conference</option><option value="journal">Journal (TVCG)</option>
-					</select>
+				<div class="field done">
+					<label class="check"><input type="checkbox" checked={t.done} onchange={(e) => save({ done: e.currentTarget.checked })} /> Done</label>
 				</div>
-			</div>
-			<label class="check"><input type="checkbox" checked={t.done} onchange={(e) => save({ done: e.currentTarget.checked })} /> Done</label>
-
-			<div class="field">
-				<div class="lrow">
-					<label for="d-notes">Notes</label>
-					<button class="btn sm ghost" onclick={() => (notesPreview = !notesPreview)}>{notesPreview ? 'Edit' : 'Preview'}</button>
-				</div>
-				{#if notesPreview}
-					<div class="md">{@html renderMarkdown(t.notes ?? '') || '<p class="muted">No notes.</p>'}</div>
-				{:else}
-					<textarea class="input" id="d-notes" rows="4" value={t.notes ?? ''} onchange={(e) => save({ notes: e.currentTarget.value || null })}></textarea>
-				{/if}
-				<span class="hint"><Icon name="shield" size={12} /> Avoid personal data about people outside the committee. Markdown: **bold**, *italic*, - lists, [links](https://…).</span>
-			</div>
-			<div class="field">
-				<label for="d-pcs">PCS note</label>
-				<input class="input" id="d-pcs" value={t.pcsNote ?? ''} onchange={(e) => save({ pcsNote: e.currentTarget.value || null })} placeholder="e.g. Phase: Review Assignment (RA)" />
 			</div>
 
 			<TemplateEditor task={t} />
-
-			<section>
-				<h3>Checklist {#if t.checklist.length}<span class="muted num">{t.checklist.filter((c) => c.done).length}/{t.checklist.length}</span>{/if}</h3>
-				{#each t.checklist as c, i (i)}
-					<div class="cl">
-						<input type="checkbox" checked={c.done} aria-label="Done: {c.text}" onchange={(e) => editCheck(i, { done: e.currentTarget.checked })} />
-						<input class="cell" value={c.text} aria-label="Checklist item" onchange={(e) => editCheck(i, { text: e.currentTarget.value })} />
-						<button class="btn sm ghost" aria-label="Remove item" onclick={() => save({ checklist: t.checklist.filter((_, k) => k !== i) })}><Icon name="x" size={12} /></button>
-					</div>
-				{/each}
-				<form class="cl add" onsubmit={(e) => { e.preventDefault(); addCheck(); }}>
-					<Icon name="plus" size={12} /><input class="cell" bind:value={newCheck} placeholder="Add a checklist item" aria-label="New checklist item" />
-				</form>
-			</section>
-
-			<section>
-				<h3>Links</h3>
-				{#each t.links as l, i (i)}
-					<div class="cl">
-						<Icon name="link" size={12} />
-						<a href={l.url} target="_blank" rel="noopener noreferrer" class="lk">{l.label}</a>
-						<button class="btn sm ghost" aria-label="Remove link" onclick={() => save({ links: t.links.filter((_, k) => k !== i) })}><Icon name="x" size={12} /></button>
-					</div>
-				{/each}
-				<form class="linkform" onsubmit={(e) => { e.preventDefault(); addLink(); }}>
-					<input class="input sm" bind:value={newLink.label} placeholder="Label (e.g. PCS)" aria-label="Link label" />
-					<input class="input sm" bind:value={newLink.url} placeholder="https://…" aria-label="Link URL" />
-					<button class="btn sm">Add</button>
-				</form>
-				{#if linkError}<p class="err-text">{linkError}</p>{/if}
-				<p class="hint">Links only; files are not uploaded.</p>
-			</section>
 
 			<section>
 				<h3>Dependencies</h3>
@@ -253,42 +206,6 @@
 					<TaskPicker placeholder="Add: comes before…" exclude={[id, ...succs.map((d) => d.to)]} onpick={(s) => plan.dep('add', id, s.id)} />
 				</div>
 				<p class="hint">Finish-to-start: a successor may start on its predecessor's last day (lag 0).</p>
-			</section>
-
-			<section>
-				<h3>Hand-off</h3>
-				{#if t.handoff}
-					<div class="grid2">
-						<div class="field"><label for="d-hdir">Direction</label>
-							<select class="input" id="d-hdir" value={t.handoff.direction} onchange={(e) => save({ handoff: { ...t.handoff!, direction: e.currentTarget.value as 'in' | 'out' } })}>
-								<option value="out">→ I deliver</option><option value="in">← I receive</option>
-							</select></div>
-						<div class="field"><label for="d-hcp">Counterpart</label>
-							<input class="input" id="d-hcp" value={t.handoff.counterpart} onchange={(e) => save({ handoff: { ...t.handoff!, counterpart: e.currentTarget.value } })} /></div>
-					</div>
-					<div class="field"><label for="d-hwhat">What</label><input class="input" id="d-hwhat" value={t.handoff.what} onchange={(e) => save({ handoff: { ...t.handoff!, what: e.currentTarget.value } })} /></div>
-					<button class="btn sm ghost" onclick={() => save({ handoff: null })}>Not a hand-off</button>
-				{:else}
-					<button class="btn sm" onclick={() => {
-						const ho = plan.data?.phases.find((p) => p.isHandoff);
-						save({ handoff: { direction: 'out', counterpart: 'Program chairs', what: '' }, ...(ho ? { phaseId: ho.id } : {}) });
-					}}><Icon name="arrowr" /> Make it a hand-off</button>
-					<p class="hint">Hand-offs show another chair's deadline in the Hand-offs lane, without managing their work.</p>
-				{/if}
-			</section>
-
-			<section>
-				<h3>Repeats</h3>
-				{#if t.recurrence}
-					<div class="grid2">
-						<div class="field"><label for="d-rw">Every … weeks</label><input class="input num" id="d-rw" type="number" min="1" max="12" value={t.recurrence.everyWeeks} onchange={(e) => save({ recurrence: { ...t.recurrence!, everyWeeks: Math.max(1, Number(e.currentTarget.value)) } })} /></div>
-						<div class="field"><label for="d-ru">Until</label><input class="input num" id="d-ru" type="date" value={t.recurrence.until} onchange={(e) => e.currentTarget.value && save({ recurrence: { ...t.recurrence!, until: e.currentTarget.value } })} /></div>
-					</div>
-					{#if t.recurrence.exceptions?.length}<p class="hint">{plural(t.recurrence.exceptions.length, 'occurrence')} removed from the series.</p>{/if}
-					<button class="btn sm ghost" onclick={() => save({ recurrence: null })}>Stop repeating</button>
-				{:else}
-					<button class="btn sm" disabled={!t.start} onclick={() => save({ recurrence: { everyWeeks: 1, until: addDays(t.start!, 28) } })}><Icon name="history" /> Repeat weekly…</button>
-				{/if}
 			</section>
 
 			<div class="danger">
@@ -390,6 +307,23 @@
 	}
 	.flag p {
 		margin: 4px 0 6px;
+	}
+	.newphase {
+		display: flex;
+		gap: 6px;
+	}
+	.newphase input {
+		flex: 1;
+		min-width: 0;
+	}
+	.field.done {
+		justify-content: flex-end;
+		padding-bottom: 6px;
+	}
+	.field.done > .check {
+		font-size: 13px;
+		color: var(--ink);
+		font-weight: 400;
 	}
 	.dateinfo {
 		display: flex;

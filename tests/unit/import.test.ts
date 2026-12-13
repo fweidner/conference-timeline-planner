@@ -61,7 +61,7 @@ describe('export', () => {
 	const data: PlanData = {
 		plan: { id: 1, name: 'Test', anchorTaskId: 'm1', confStart: null, confEnd: null },
 		phases: [{ id: 1, name: 'Phase A', color: 0, sort: 0, isHandoff: false }],
-		roles: [{ code: 'TPC', name: 'TPC', color: '#000', sort: 0 }],
+		roles: [{ code: 'TPC', name: 'TPC', description: null, color: '#000', sort: 0 }],
 		deps: [],
 		holidays: [],
 		conferences: [],

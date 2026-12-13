@@ -96,7 +96,7 @@ export type TaskPatch = Partial<Pick<Task, EditableField | 'start' | 'end'>>;
 export type Dependency = { id: number; from: string; to: string; lag: number };
 
 export type Phase = { id: number; name: string; color: number; sort: number; isHandoff: boolean };
-export type Role = { code: string; name: string; color: string; sort: number };
+export type Role = { code: string; name: string; description: string | null; color: string; sort: number };
 
 export type Holiday = {
 	id: number;

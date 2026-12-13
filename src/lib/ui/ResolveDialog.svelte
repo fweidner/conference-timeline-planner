@@ -6,9 +6,14 @@
 	import Icon from './Icon.svelte';
 	import MiniTimeline from './MiniTimeline.svelte';
 
-	const pending = $derived(plan.resolving!);
+	// keep the last value while the dialog unmounts (plan.resolving is cleared first)
+	let last = untrack(() => plan.resolving!);
+	const pending = $derived(plan.resolving ?? last);
+	$effect(() => {
+		if (plan.resolving) last = plan.resolving;
+	});
 	const a = $derived(pending.analysis);
-	const task = $derived(plan.task(a.taskId)!);
+	const task = $derived(plan.task(a.taskId) ?? { title: '' });
 
 	type Mode = Resolution['mode'];
 	function defaultMode(): Mode {
@@ -92,7 +97,7 @@
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && cancel()} />
 
-<div class="scrim" role="presentation" onclick={(e) => e.target === e.currentTarget && cancel()}>
+<div class="scrim" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && cancel()}>
 	<div class="dialog resolve" role="dialog" aria-modal="true" aria-labelledby="rs-title">
 		<div class="dialog-h">
 			<h2 id="rs-title">{a.isAnchor ? 'Move the anchor' : 'Resolve change'}</h2>

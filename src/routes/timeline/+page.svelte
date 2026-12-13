@@ -11,6 +11,8 @@
 	import ValidationPanel from '#lib/gantt/ValidationPanel.svelte';
 	import Tray from '#lib/gantt/Tray.svelte';
 	import EmptyPlan from '#lib/ui/EmptyPlan.svelte';
+	import Drawer from '#lib/ui/Drawer.svelte';
+	import { addDays } from '#lib/core/dates.ts';
 	import Icon from '#lib/ui/Icon.svelte';
 
 	let { data } = $props();
@@ -58,6 +60,33 @@
 		}
 	});
 	const open = (id: string) => (view.drawerId = id);
+	const interactive = $derived(width >= 1024);
+
+	// Drag an unscheduled item from the tray onto the chart.
+	let ghost = $state<{ id: string; title: string; x: number; y: number; date: string | null } | null>(null);
+	function trayDrag(e: PointerEvent, id: string) {
+		if (!interactive || e.button !== 0) return;
+		const t = plan.task(id);
+		if (!t) return;
+		const x0 = e.clientX;
+		const y0 = e.clientY;
+		const move = (ev: PointerEvent) => {
+			if (!ghost && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 4) return;
+			ghost = { id, title: t.title, x: ev.clientX, y: ev.clientY, date: gantt?.dateAtClient(ev.clientX, ev.clientY) ?? null };
+		};
+		const up = () => {
+			window.removeEventListener('pointermove', move);
+			window.removeEventListener('pointerup', up);
+			const g = ghost;
+			ghost = null;
+			if (g?.date) {
+				const len = t.kind === 'milestone' ? 1 : t.kind === 'buffer' ? 5 : 3;
+				plan.reschedule({ type: 'set', taskId: id, start: g.date, end: addDays(g.date, len - 1) });
+			}
+		};
+		window.addEventListener('pointermove', move);
+		window.addEventListener('pointerup', up);
+	}
 </script>
 
 <svelte:head>
@@ -96,15 +125,47 @@
 			<SimpleView {today} issueCount={issues.length} />
 		{:else}
 			<div class="body">
-				<Gantt bind:this={gantt} {scale} {today} onopen={open} />
-				{#if view.checksOpen}<ValidationPanel {issues} />{/if}
+				<Gantt bind:this={gantt} {scale} {today} onopen={open} {interactive} />
+				{#if view.drawerId}<Drawer id={view.drawerId} />{:else if view.checksOpen}<ValidationPanel {issues} />{/if}
 			</div>
-			<Tray />
+			<Tray ondragstart={interactive ? trayDrag : undefined} />
+			{#if !interactive}<p class="ro no-print">Read-only on small screens: editing needs a window at least 1024 px wide.</p>{/if}
 		{/if}
 	</div>
 {/if}
 
+{#if ghost}
+	<div class="dragghost" style:left="{ghost.x + 12}px" style:top="{ghost.y + 8}px" aria-hidden="true">
+		{ghost.title}<span>{ghost.date ? `→ ${ghost.date}` : 'drop on the chart'}</span>
+	</div>
+{/if}
+
 <style>
+	.dragghost {
+		position: fixed;
+		z-index: 90;
+		background: var(--ink);
+		color: var(--bg);
+		border-radius: 6px;
+		padding: 5px 10px;
+		font-size: 12px;
+		box-shadow: var(--shadow);
+		pointer-events: none;
+		display: flex;
+		gap: 8px;
+	}
+	.dragghost span {
+		opacity: 0.7;
+		font-variant-numeric: tabular-nums;
+	}
+	.ro {
+		margin: 0;
+		padding: 6px 16px;
+		font-size: 12px;
+		color: var(--ink-3);
+		background: var(--surface);
+		border-top: 1px solid var(--line);
+	}
 	.page {
 		display: flex;
 		flex-direction: column;

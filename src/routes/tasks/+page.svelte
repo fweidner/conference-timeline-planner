@@ -6,6 +6,8 @@
 	import RolePicker from '#lib/ui/RolePicker.svelte';
 	import EmptyPlan from '#lib/ui/EmptyPlan.svelte';
 	import { toasts } from '#lib/client/toast.svelte.ts';
+	import Drawer from '#lib/ui/Drawer.svelte';
+	import { view } from '#lib/gantt/view.svelte.ts';
 
 	let { data } = $props();
 	$effect.pre(() => {
@@ -99,6 +101,7 @@
 								{/if}
 								{#if t.handoff}<span class="tag" title={t.handoff.what}>{t.handoff.direction === 'out' ? '→' : '←'} {t.handoff.counterpart}</span>{/if}
 								<span class="id mono">{t.id}</span>
+								<button class="btn sm ghost open" aria-label="Open details of {t.title}" onclick={() => (view.drawerId = t.id)}><Icon name="chevr" /></button>
 							</div></td>
 							<td><RolePicker value={t.roles} onchange={(roles) => plan.patch(t.id, { roles })} /></td>
 							<td>
@@ -159,9 +162,21 @@
 			{/each}
 		</table>
 	</div>
+	{#if view.drawerId}<div class="drawerwrap"><Drawer id={view.drawerId} /></div>{/if}
 {/if}
 
 <style>
+	.drawerwrap {
+		position: fixed;
+		right: 0;
+		top: 48px;
+		bottom: 0;
+		display: flex;
+		z-index: 20;
+	}
+	.open {
+		opacity: 0.6;
+	}
 	.toolbar {
 		display: flex;
 		align-items: center;

@@ -5,7 +5,8 @@
 	import type { Scale } from './scale.ts';
 	import { matches } from '#lib/core/filters.ts';
 	import { occurrences } from '#lib/core/recurrence.ts';
-	import { spanDays, toDay, type ISODate } from '#lib/core/dates.ts';
+	import { addDays, spanDays, toDay, type ISODate } from '#lib/core/dates.ts';
+	import { applyEdit, type Edit } from '#lib/core/engine.ts';
 	import { countdown, fmtDate, fmtRange, plural } from '#lib/core/format.ts';
 	import type { Phase, Task } from '#lib/core/types.ts';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -92,6 +93,7 @@
 	// ----- tooltip -----
 	let tip = $state<{ x: number; y: number; t: Task; occ?: { start: string; end: string } } | null>(null);
 	function showTip(e: MouseEvent, t: Task, occ?: { start: string; end: string }) {
+		if (drag) return;
 		tip = { x: e.clientX, y: e.clientY, t, occ };
 		view.hovered = t.id;
 	}
@@ -125,6 +127,64 @@
 			scrollToTask(id);
 		}
 	});
+	// ----- drag, resize, rename (milestone 4) -----
+	type Drag = { id: string; mode: 'move' | 'start' | 'end'; x0: number; days: number; moved: boolean };
+	let drag = $state<Drag | null>(null);
+	let renaming = $state<string | null>(null);
+
+	function editFor(t: Task, d: Drag): Edit {
+		if (d.mode === 'start') return { type: 'start', taskId: t.id, start: addDays(t.start!, d.days) };
+		if (d.mode === 'end') return { type: 'end', taskId: t.id, end: addDays(t.end!, d.days) };
+		return { type: 'move', taskId: t.id, start: addDays(t.start!, d.days) };
+	}
+	/** The task as drawn: while dragging, its preview dates (through the engine's own edit rules). */
+	function disp(t: Task): Task {
+		if (!drag || drag.id !== t.id || !drag.days || !t.start) return t;
+		const r = applyEdit(t, editFor(t, drag));
+		return 'dates' in r ? { ...t, start: r.dates.start, end: r.dates.end } : t;
+	}
+	function startDrag(e: PointerEvent, t: Task) {
+		if (!interactive || e.button !== 0 || !t.start) return;
+		const mode = ((e.target as HTMLElement).dataset.mode as Drag['mode']) ?? 'move';
+		drag = { id: t.id, mode: t.kind === 'milestone' ? 'move' : mode, x0: e.clientX, days: 0, moved: false };
+		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+		tip = null;
+	}
+	function moveDrag(e: PointerEvent) {
+		if (!drag) return;
+		const dx = e.clientX - drag.x0;
+		drag.moved ||= Math.abs(dx) > 3;
+		drag.days = Math.round(dx / scale.px);
+	}
+	function endDrag(t: Task) {
+		const d = drag;
+		drag = null;
+		if (!d) return;
+		if (!d.moved || !d.days) {
+			select(t.id);
+			return;
+		}
+		select(t.id);
+		plan.reschedule(editFor(t, d));
+	}
+	function cancelDrag(e: KeyboardEvent) {
+		if (drag && e.key === 'Escape') drag = null;
+	}
+	async function rename(t: Task, v: string) {
+		if (renaming !== t.id) return; // Enter already saved; the blur that follows must not save again
+		renaming = null;
+		const title = v.trim();
+		if (title && title !== t.title) await plan.patch(t.id, { title });
+	}
+
+	/** The date under a screen position on the chart, or null outside the time area (tray drops). */
+	export function dateAtClient(clientX: number, clientY: number): ISODate | null {
+		if (!scroller) return null;
+		const r = scroller.getBoundingClientRect();
+		if (clientX < r.left + LW || clientX > r.right || clientY < r.top || clientY > r.bottom) return null;
+		return scale.dateAt(clientX - r.left - LW + scroller.scrollLeft);
+	}
+
 	export function scrollToDate(d: ISODate, smooth = true) {
 		scroller?.scrollTo({ left: Math.max(0, scale.x(d) - (scroller.clientWidth - LW) / 3), behavior: smooth && !reduced() ? 'smooth' : 'auto' });
 	}
@@ -159,7 +219,6 @@
 	const pinPath = 'M9.8 1.5l4.7 4.7-1.6.4-2.4 2.4.3 3-1.4 1.4-2.6-2.6-3.3 3.3-.7-.7 3.3-3.3L3.5 7.5l1.4-1.4 3 .3 2.4-2.4z';
 </script>
 
-<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div class="gantt" style="--lw:{LW}px" role="treegrid" aria-label="Timeline" aria-rowcount={rows.length} tabindex="0" {onkeydown}>
 	<div class="g-scroll" bind:this={scroller} style:height>
 		<div class="g-inner" style:width="{LW + scale.width}px">
@@ -235,10 +294,9 @@
 							</div>
 						</div>
 					{:else}
-						{@const t = r.task}
+						{@const t = disp(r.task)}
 						{@const L = len(t)}
 						{@const x = scale.x(t.start!)}
-						{@const w = L * scale.px}
 						{@const occ = occurrences(t.start, t.end, t.recurrence)}
 						{@const sel = view.selected === t.id}
 						{@const crunch = t.workload !== 'normal'}
@@ -261,7 +319,12 @@
 								{#if interactive}
 									<input type="checkbox" checked={t.done} aria-label="Done: {t.title}" onchange={(e) => plan.patch(t.id, { done: e.currentTarget.checked })} />
 								{/if}
-								<button class="t" class:tms={t.kind === 'milestone'} class:done={t.done} onclick={() => select(t.id)} ondblclick={() => onopen?.(t.id)} title={t.title}>{t.title}</button>
+								{#if renaming === t.id}
+									<!-- svelte-ignore a11y_autofocus -->
+									<input class="rename" value={t.title} autofocus aria-label="Rename" onkeydown={(e) => { if (e.key === 'Enter') rename(t, e.currentTarget.value); if (e.key === 'Escape') renaming = null; }} onblur={(e) => rename(t, e.currentTarget.value)} />
+								{:else}
+									<button class="t" class:tms={t.kind === 'milestone'} class:done={t.done} onclick={() => select(t.id)} ondblclick={() => interactive && (renaming = t.id)} title="{t.title}{interactive ? ' · double-click to rename' : ''}">{t.title}</button>
+								{/if}
 								{#if t.reviewFlags.length}<span class="badge-review" title={t.reviewFlags.join('\n')}>review</span>{/if}
 								<span class="roles">{#each t.roles as code (code)}<RoleChip {code} />{/each}</span>
 								<span class="dur num">{t.kind === 'milestone' ? '◆' : `${L}d`}</span>
@@ -278,15 +341,17 @@
 								{#if t.kind === 'milestone'}
 									{@const mx = x + scale.px / 2}
 									{#if isHandoff}
-										<!-- svelte-ignore a11y_no_static_element_interactions -->
-										<div class="handoff {t.handoff!.direction}" class:sel style:left="{mx - 9}px" onmouseenter={(e) => showTip(e, t)} onmousemove={(e) => showTip(e, t)} onmouseleave={hideTip} onclick={() => select(t.id)} ondblclick={() => onopen?.(t.id)} role="button" tabindex="-1" aria-label="Hand-off {t.handoff!.direction === 'out' ? 'to' : 'from'} {t.handoff!.counterpart}: {t.title}, {fmtDate(t.start)}">
+										<div class="handoff {t.handoff!.direction}" class:sel class:dragging={drag?.id === t.id} style:left="{mx - 9}px" onpointerdown={(e) => startDrag(e, r.task)} onpointermove={moveDrag} onpointerup={() => endDrag(r.task)} onmouseenter={(e) => showTip(e, t)} onmousemove={(e) => showTip(e, t)} onmouseleave={hideTip} onclick={() => select(t.id)} ondblclick={() => onopen?.(t.id)} role="button" tabindex="-1" aria-label="Hand-off {t.handoff!.direction === 'out' ? 'to' : 'from'} {t.handoff!.counterpart}: {t.title}, {fmtDate(t.start)}">
 											<svg viewBox="0 0 18 14"><path d={t.handoff!.direction === 'out' ? 'M1 7h12M9 2.5L14 7 9 11.5' : 'M17 7H5M9 2.5L4 7 9 11.5'} /></svg>
 										</div>
 									{:else}
-										<!-- svelte-ignore a11y_no_static_element_interactions -->
 										<div
 											class="ms {t.visibility === 'public' ? 'pub' : 'int'}"
 											class:sel
+											class:dragging={drag?.id === t.id}
+											onpointerdown={(e) => startDrag(e, r.task)}
+											onpointermove={moveDrag}
+											onpointerup={() => endDrag(r.task)}
 											class:done={t.done}
 											style:left="{mx - 5.5}px"
 											onmouseenter={(e) => showTip(e, t)}
@@ -307,9 +372,13 @@
 										{@const isPill = L === 1 || !!t.recurrence}
 										{@const bw = isPill ? Math.max(ow, 9) : ow}
 										{@const bx = isPill ? scale.x(o.start) + ow / 2 - bw / 2 : scale.x(o.start)}
-										<!-- svelte-ignore a11y_no_static_element_interactions -->
 										<div
 											class="bar"
+											class:dragging={drag?.id === t.id}
+											class:editable={interactive}
+											onpointerdown={(e) => startDrag(e, r.task)}
+											onpointermove={moveDrag}
+											onpointerup={() => endDrag(r.task)}
 											class:pill={isPill}
 											class:done={t.done}
 											class:sel
@@ -325,6 +394,7 @@
 											tabindex="-1"
 											aria-label="{t.title}, {fmtRange(o.start, o.end)}{t.done ? ', done' : ''}"
 										>
+											{#if interactive && !isPill && bw > 18 && !t.recurrence}<span class="h h-start" data-mode="start" aria-hidden="true"></span><span class="h h-end" data-mode="end" aria-hidden="true"></span>{/if}
 											{#if t.kind === 'buffer' && bw > 44}<span class="buflbl">buffer</span>{/if}
 											{#if t.done && bw > 12}<svg class="check" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" /></svg>{/if}
 											{#if t.durationLocked && bw > 18}<svg class="lock" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.2" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>{/if}
@@ -360,6 +430,8 @@
 		</div>
 	{/if}
 </div>
+
+<svelte:window onkeydown={cancelDrag} />
 
 {#if tip}
 	{@const t = tip.t}
@@ -739,6 +811,60 @@
 	}
 	.bar.pill {
 		border-radius: 7px;
+	}
+	.bar.editable,
+	.ms,
+	.handoff {
+		touch-action: none;
+	}
+	.bar.editable {
+		cursor: grab;
+	}
+	.bar.dragging,
+	.ms.dragging,
+	.handoff.dragging {
+		cursor: grabbing;
+		box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--focus), var(--shadow);
+		z-index: 4;
+	}
+	.h {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		width: 7px;
+		cursor: ew-resize;
+		z-index: 1;
+	}
+	.h-start {
+		left: -2px;
+	}
+	.h-end {
+		right: -2px;
+	}
+	.h::after {
+		content: '';
+		position: absolute;
+		top: 2px;
+		bottom: 2px;
+		left: 3px;
+		width: 2px;
+		border-radius: 1px;
+		background: rgba(0, 0, 0, 0.35);
+		opacity: 0;
+		transition: opacity 0.15s ease;
+	}
+	.bar:hover .h::after,
+	.bar.sel .h::after {
+		opacity: 1;
+	}
+	.rename {
+		flex: 1;
+		min-width: 0;
+		font-size: 12px;
+		border: 1px solid var(--focus);
+		border-radius: 4px;
+		padding: 1px 4px;
+		background: var(--bg);
 	}
 	.bar.done {
 		opacity: 0.45;

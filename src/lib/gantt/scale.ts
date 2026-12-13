@@ -18,7 +18,7 @@ export function planRange(d: PlanData, today: ISODate): { from: ISODate; to: ISO
 	if (!ds.length) ds.push(today);
 	ds.sort();
 	let from = ds[0];
-	let to = ds[ds.length - 1];
+	const to = ds[ds.length - 1];
 	from = minDate(from, maxDate(today, from)); // keep the plan start; today may be before it
 	return { from: weekStart(addDays(from, -7)), to: addDays(to, 21) };
 }

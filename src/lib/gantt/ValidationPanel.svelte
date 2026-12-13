@@ -119,9 +119,8 @@
 	.vitem .w {
 		flex: 1;
 		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		line-height: 1.4;
+		overflow-wrap: anywhere;
 	}
 	.vitem .tt {
 		color: var(--ink);

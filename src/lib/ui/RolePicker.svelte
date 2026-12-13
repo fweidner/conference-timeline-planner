@@ -40,7 +40,7 @@
 
 <svelte:window
 	onclick={(e) => open && !inside(e.target) && (open = false)}
-	onkeydown={(e) => open && e.key === 'Escape' && (open = false)}
+	onkeydown={(e) => open && e.key === 'Escape' && (e.preventDefault(), (open = false))}
 	onresize={() => (open = false)}
 	onscrollcapture={(e) => open && !inside(e.target) && (open = false)}
 />

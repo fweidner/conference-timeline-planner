@@ -4,26 +4,21 @@ import type { Task } from './types.ts';
 export type Filters = {
 	roles: string[];
 	phases: number[];
-	visibility: 'public' | 'internal' | null;
 	hideDone: boolean;
 	when: 'overdue' | 'week' | null;
 	/** From a heatmap cell: only tasks overlapping this ISO week (Monday). */
 	week?: ISODate | null;
 };
 
-export const NO_FILTERS: Filters = { roles: [], phases: [], visibility: null, hideDone: false, when: null, week: null };
+export const NO_FILTERS: Filters = { roles: [], phases: [], hideDone: false, when: null, week: null };
 
 export const activeFilterCount = (f: Filters): number =>
-	(f.roles.length ? 1 : 0) + (f.phases.length ? 1 : 0) + (f.visibility ? 1 : 0) + (f.hideDone ? 1 : 0) + (f.when ? 1 : 0) + (f.week ? 1 : 0);
+	(f.roles.length ? 1 : 0) + (f.phases.length ? 1 : 0) + (f.hideDone ? 1 : 0) + (f.when ? 1 : 0) + (f.week ? 1 : 0);
 
 export function matches(t: Task, f: Filters, today: ISODate): boolean {
 	// milestones have no roles: deadlines concern everyone, so a role filter keeps them
 	if (f.roles.length && t.kind !== 'milestone' && !t.roles.some((r) => f.roles.includes(r))) return false;
 	if (f.phases.length && !f.phases.includes(t.phaseId)) return false;
-	if (f.visibility) {
-		const v = t.kind === 'milestone' ? (t.visibility ?? 'internal') : 'internal';
-		if (v !== f.visibility) return false;
-	}
 	if (f.hideDone && t.done) return false;
 	if (f.when === 'overdue' && !(t.end && t.end < today && !t.done)) return false;
 	if (f.when === 'week') {

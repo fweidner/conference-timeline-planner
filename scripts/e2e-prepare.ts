@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { databasePath, openDb, setDb } from '../src/lib/server/db.ts';
 import { seedPlan, type HolidayFile, type SeedFile } from '../src/lib/server/seed.ts';
-import { createUser } from '../src/lib/server/users.ts';
+import { createUser, updateProfile } from '../src/lib/server/users.ts';
 
 const path = databasePath();
 if (!/e2e/.test(path)) throw new Error(`Refusing to reset a database that is not an e2e one: ${path}`);
@@ -15,5 +15,7 @@ const seed = JSON.parse(readFileSync(join('seed', 'ismar2027.json'), 'utf8')) as
 const holidays = JSON.parse(readFileSync(join('seed', 'holidays.json'), 'utf8')) as HolidayFile;
 seedPlan(seed, holidays);
 await createUser({ username: 'e2e-admin', password: 'e2e-password-1', isAdmin: true });
+// an admin with a role: the timeline opens filtered to it, as it does for most committee members
+updateProfile(await createUser({ username: 'e2e-pc', password: 'e2e-password-1', isAdmin: true }), { roles: ['PC'] });
 db.close();
 console.log(`e2e database ready: ${path}`);

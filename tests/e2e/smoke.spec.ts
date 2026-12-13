@@ -44,3 +44,119 @@ test('log in, drag a bar, resolve with shift, undo, export xlsx', async ({ page 
 	const { readFileSync } = await import('node:fs');
 	expect(readFileSync(path!).subarray(0, 2).toString()).toBe('PK'); // a zip container
 });
+
+test('admins add, rename, recolour, reorder and delete phases on the timeline', async ({ page }) => {
+	await login(page);
+	await page.goto('/timeline');
+	await page.getByRole('button', { name: 'Full', exact: true }).click();
+
+	// + Phase adds an empty phase and opens its name for editing
+	await page.getByRole('button', { name: 'Phase', exact: true }).click();
+	const box = page.getByRole('textbox', { name: 'Phase name' });
+	await expect(box).toBeFocused();
+	await box.fill('E2E phase');
+	await box.press('Enter');
+	const header = page.locator('.g-phase', { hasText: 'E2E phase' });
+	await expect(header).toBeVisible();
+	await expect(header).toContainText('empty');
+
+	// recolour and move up from the ⋯ menu
+	const menu = () => header.getByRole('button', { name: 'Phase options for E2E phase' });
+	await menu().click();
+	await page.getByRole('menuitemradio', { name: 'Colour 2' }).click();
+	await menu().click();
+	await expect(page.getByRole('menuitemradio', { name: 'Colour 2' })).toHaveAttribute('aria-checked', 'true');
+	const before = await header.evaluate((n) => (n as HTMLElement).offsetTop);
+	await page.getByRole('menuitem', { name: 'Move up' }).click();
+	await expect.poll(() => header.evaluate((n) => (n as HTMLElement).offsetTop)).toBeLessThan(before);
+
+	// an empty phase can be deleted
+	await menu().click();
+	await page.getByRole('menuitem', { name: 'Delete phase' }).click();
+	await expect(header).toHaveCount(0);
+});
+
+test('admins add, rename, reorder and delete phases in the Tasks view', async ({ page }) => {
+	await login(page);
+	await page.goto('/tasks');
+
+	await page.getByRole('button', { name: 'Phase', exact: true }).click();
+	const box = page.getByRole('textbox', { name: 'Phase name' });
+	await expect(box).toBeFocused();
+	await box.fill('E2E tasks phase');
+	await box.press('Enter');
+	const header = page.locator('tr.ph', { hasText: 'E2E tasks phase' });
+	await expect(header).toBeVisible();
+
+	// rename by double-click
+	await header.getByText('E2E tasks phase').dblclick();
+	await box.fill('E2E tasks renamed');
+	await box.press('Enter');
+	const renamed = page.locator('tr.ph', { hasText: 'E2E tasks renamed' });
+	await expect(renamed).toBeVisible();
+
+	const menu = () => renamed.getByRole('button', { name: 'Phase options for E2E tasks renamed' });
+	const before = await renamed.evaluate((n) => (n as HTMLElement).offsetTop);
+	await menu().click();
+	await page.getByRole('menuitem', { name: 'Move up' }).click();
+	await expect.poll(() => renamed.evaluate((n) => (n as HTMLElement).offsetTop)).toBeLessThan(before);
+
+	await menu().click();
+	await page.getByRole('menuitem', { name: 'Delete phase' }).click();
+	await expect(renamed).toHaveCount(0);
+});
+
+test('a new item and a new phase stay visible while a role filter hides them', async ({ page }) => {
+	await login(page);
+	await page.goto('/timeline');
+	await page.getByRole('button', { name: 'Full', exact: true }).click();
+	// filter to a role, as a user with roles gets by default
+	await page.getByRole('button', { name: 'Filter by role' }).click();
+	await page.getByRole('checkbox', { name: /^PC/ }).check();
+	await page.keyboard.press('Escape');
+
+	await page.getByRole('button', { name: 'Item', exact: true }).click();
+	const item = page.getByRole('textbox', { name: 'Rename' });
+	await expect(item).toBeFocused();
+	await item.fill('E2E filtered item');
+	await item.press('Enter');
+	await expect(page.locator('.g-row, [id^="row-"]', { hasText: 'E2E filtered item' }).first()).toBeVisible();
+
+	await page.getByRole('button', { name: 'Phase', exact: true }).click();
+	const box = page.getByRole('textbox', { name: 'Phase name' });
+	await expect(box).toBeFocused();
+	await box.fill('E2E filtered phase');
+	await box.press('Enter');
+	await expect(page.locator('.g-phase', { hasText: 'E2E filtered phase' })).toBeVisible();
+});
+
+test('moving a phase up skips phases the filters hide', async ({ page }) => {
+	await login(page);
+	await page.goto('/timeline');
+	await page.getByRole('button', { name: 'Full', exact: true }).click();
+	const addPhase = async (name: string) => {
+		await page.getByRole('button', { name: 'Phase', exact: true }).click();
+		const box = page.getByRole('textbox', { name: 'Phase name' });
+		await expect(box).toBeFocused();
+		await box.fill(name);
+		await box.press('Enter');
+		await expect(page.locator('.g-phase', { hasText: name })).toBeVisible();
+	};
+	await addPhase('E2E hidden');
+	// reload: the empty phase is no longer "just added", so a filter hides it
+	await page.reload();
+	await page.getByRole('button', { name: 'Filter by role' }).click();
+	await page.getByRole('checkbox', { name: /^PC/ }).check();
+	await page.keyboard.press('Escape');
+	await expect(page.locator('.g-phase', { hasText: 'E2E hidden' })).toHaveCount(0);
+
+	await addPhase('E2E mover');
+	const headers = page.locator('.g-phase');
+	const names = async () => (await headers.allTextContents()).map((t) => t.trim());
+	const before = await names();
+	const i = before.findIndex((n) => n.includes('E2E mover'));
+	expect(i).toBeGreaterThan(0);
+	await page.locator('.g-phase', { hasText: 'E2E mover' }).getByRole('button', { name: 'Phase options for E2E mover' }).click();
+	await page.getByRole('menuitem', { name: 'Move up' }).click();
+	await expect.poll(async () => (await names()).findIndex((n) => n.includes('E2E mover'))).toBe(i - 1);
+});

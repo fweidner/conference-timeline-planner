@@ -19,6 +19,8 @@ class PlanStore {
 	resolving = $state<PendingResolve | null>(null);
 	merging = $state<PendingMerge | null>(null);
 	occurrenceEdit = $state<{ taskId: string; occStart: string; days: number } | null>(null);
+	/** Task ids this user created or changed since the timeline filters last changed: the timeline keeps showing them, so an edit never makes the item vanish. */
+	mine = $state<string[]>([]);
 	/** Task ids changed by someone else recently (brief highlight). */
 	flash = $state<Record<string, number>>({});
 	/** Options for the resolve dialog. */
@@ -42,8 +44,10 @@ class PlanStore {
 		return this.data?.phases.find((p) => p.id === id);
 	}
 
+	/** Takes in the result of this user's own change. */
 	private merge(res: CommitResult): void {
 		if (!this.data) return;
+		this.remember(res.tasks.map((t) => t.id));
 		const m = new Map(res.tasks.map((t) => [t.id, t]));
 		const known = new Set(this.data.tasks.map((t) => t.id));
 		this.data.tasks = [
@@ -52,9 +56,26 @@ class PlanStore {
 		];
 	}
 
+	private remember(ids: string[]): void {
+		const add = ids.filter((id) => !this.mine.includes(id));
+		if (add.length) this.mine = [...this.mine, ...add];
+	}
+
 	async reload(): Promise<void> {
 		const r = await api<{ data: PlanData; undo: { summary: string } | null }>('GET', '/api/plan');
 		this.init(r.data, r.undo);
+	}
+
+	/**
+	 * This tab's writes go one after another, each with the versions the one before it returned. Sent together, a
+	 * quick second edit of an item carried the same version as the first, and the merge dialog then showed your own
+	 * change as someone else's ("theirs").
+	 */
+	private writes: Promise<unknown> = Promise.resolve();
+	private inOrder<T>(fn: () => Promise<T>): Promise<T> {
+		const run = this.writes.then(fn, fn);
+		this.writes = run.catch(() => undefined);
+		return run;
 	}
 
 	private fail(e: unknown): void {
@@ -62,60 +83,110 @@ class PlanStore {
 	}
 
 	/** Saves non-date fields. On a version conflict, opens the merge dialog. */
-	async patch(id: string, patch: TaskPatch, summary?: string): Promise<boolean> {
-		const t = this.task(id);
-		if (!t) return false;
-		try {
-			const res = await api<CommitResult>('PATCH', `/api/tasks/${id}`, { patch, version: t.version, summary });
-			this.merge(res);
-			if (res.actionId) this.undoLabel = summary ?? 'edit';
-			return true;
-		} catch (e) {
-			if (e instanceof ApiError && e.body.code === 'version') {
-				const s = (e.body.stale as Stale[])[0];
-				this.merging = { id, mine: patch, base: t, theirs: s.theirs, by: s.by };
+	patch(id: string, patch: TaskPatch, summary?: string): Promise<boolean> {
+		return this.inOrder(async () => {
+			const t = this.task(id);
+			if (!t) return false;
+			try {
+				const res = await api<CommitResult>('PATCH', `/api/tasks/${id}`, { patch, version: t.version, summary });
+				this.merge(res);
+				if (res.actionId) this.undoLabel = summary ?? 'edit';
+				return true;
+			} catch (e) {
+				if (e instanceof ApiError && e.body.code === 'version') {
+					const s = (e.body.stale as Stale[])[0];
+					this.merging = { id, mine: patch, base: t, theirs: s.theirs, by: s.by };
+					return false;
+				}
+				this.fail(e);
 				return false;
 			}
-			this.fail(e);
-			return false;
-		}
+		});
 	}
 
-	async create(task: TaskPatch & { title: string; phaseId: number }): Promise<Task | null> {
-		try {
-			const res = await api<CommitResult>('POST', '/api/tasks', { task });
-			this.merge(res);
-			this.undoLabel = 'create';
-			return res.tasks[0] ?? null;
-		} catch (e) {
-			this.fail(e);
-			return null;
-		}
+	create(task: TaskPatch & { title: string; phaseId: number }): Promise<Task | null> {
+		return this.inOrder(async () => {
+			try {
+				const res = await api<CommitResult>('POST', '/api/tasks', { task });
+				this.merge(res);
+				this.undoLabel = 'create';
+				return res.tasks[0] ?? null;
+			} catch (e) {
+				this.fail(e);
+				return null;
+			}
+		});
 	}
 
-	async remove(id: string): Promise<void> {
-		const t = this.task(id);
-		if (!t) return;
-		try {
-			const res = await api<CommitResult>('DELETE', `/api/tasks/${id}?version=${t.version}`);
-			this.merge(res);
-			if (this.data) this.data.deps = this.data.deps.filter((d) => d.from !== id && d.to !== id);
-			this.undoLabel = 'delete';
-			toasts.show(`Deleted “${t.title}”`, 'info', { label: 'Undo', run: () => this.undo() });
-		} catch (e) {
-			this.fail(e);
-		}
+	remove(id: string): Promise<void> {
+		return this.inOrder(async () => {
+			const t = this.task(id);
+			if (!t) return;
+			try {
+				const res = await api<CommitResult>('DELETE', `/api/tasks/${id}?version=${t.version}`);
+				this.merge(res);
+				if (this.data) this.data.deps = this.data.deps.filter((d) => d.from !== id && d.to !== id);
+				this.undoLabel = 'delete';
+				toasts.show(`Deleted “${t.title}”`, 'info', { label: 'Undo', run: () => this.undo() });
+			} catch (e) {
+				this.fail(e);
+			}
+		});
 	}
 
-	async dep(action: 'add' | 'remove' | 'lag', from: string, to: string, lag = 0): Promise<boolean> {
-		try {
-			await api('POST', '/api/deps', { action, from, to, lag });
-			await this.reload();
-			return true;
-		} catch (e) {
-			this.fail(e);
-			return false;
-		}
+	// ----- phases (admins) -----
+
+	/** Adds a phase at the end (before Hand-offs). Returns its id. */
+	addPhase(name: string): Promise<number | null> {
+		return this.inOrder(async () => {
+			try {
+				const r = await api<{ id: number }>('POST', '/api/phases', { name });
+				await this.reload();
+				return r.id;
+			} catch (e) {
+				this.fail(e);
+				return null;
+			}
+		});
+	}
+
+	updatePhase(id: number, patch: { name?: string; color?: number; move?: 'up' | 'down'; past?: number }): Promise<boolean> {
+		return this.inOrder(async () => {
+			try {
+				await api('PATCH', `/api/phases/${id}`, patch);
+				await this.reload();
+				return true;
+			} catch (e) {
+				this.fail(e);
+				return false;
+			}
+		});
+	}
+
+	deletePhase(id: number): Promise<boolean> {
+		return this.inOrder(async () => {
+			try {
+				await api('DELETE', `/api/phases/${id}`);
+				await this.reload();
+				return true;
+			} catch (e) {
+				this.fail(e);
+				return false;
+			}
+		});
+	}
+
+	dep(action: 'add' | 'remove' | 'lag', from: string, to: string, lag = 0): Promise<boolean> {
+		return this.inOrder(async () => {
+			try {
+				await api('POST', '/api/deps', { action, from, to, lag });
+				await this.reload();
+				return true;
+			} catch (e) {
+				this.fail(e);
+				return false;
+			}
+		});
 	}
 
 	// ----- dates -----
@@ -127,6 +198,7 @@ class PlanStore {
 
 	/** Every date change starts here. Opens the resolve dialog when other tasks are affected. */
 	async reschedule(edit: Edit): Promise<void> {
+		await this.writes; // preview against the result of earlier saves
 		if (!this.data) return;
 		const analysis = analyse(this.enginePlan(), edit);
 		if (!analysis.ok) {
@@ -150,64 +222,71 @@ class PlanStore {
 	}
 
 	/** Applies a resolution. If the server's data moved on, re-shows the dialog with a fresh preview. */
-	async apply(edit: Edit, resolution: Resolution, minLength: Record<string, number>): Promise<boolean> {
-		const versions = Object.fromEntries(this.tasks.map((t) => [t.id, t.version]));
-		try {
-			const r = await api<
-				| ({ status: 'applied'; conflicts: { from: string; to: string; days: number }[] } & CommitResult)
-				| { status: 'stale'; analysis: Analysis; changed: string[] }
-			>('POST', '/api/reschedule', { edit, resolution, versions, minLength });
-			if (r.status === 'stale') {
-				await this.reload();
-				this.resolving = { edit, analysis: analyse(this.enginePlan(), edit, { minLength }), minLength, recomputed: true };
+	apply(edit: Edit, resolution: Resolution, minLength: Record<string, number>): Promise<boolean> {
+		return this.inOrder(async () => {
+			const versions = Object.fromEntries(this.tasks.map((t) => [t.id, t.version]));
+			try {
+				const r = await api<
+					| ({ status: 'applied'; conflicts: { from: string; to: string; days: number }[] } & CommitResult)
+					| { status: 'stale'; analysis: Analysis; changed: string[] }
+				>('POST', '/api/reschedule', { edit, resolution, versions, minLength });
+				if (r.status === 'stale') {
+					await this.reload();
+					this.resolving = { edit, analysis: analyse(this.enginePlan(), edit, { minLength }), minLength, recomputed: true };
+					return false;
+				}
+				this.merge(r);
+				this.resolving = null;
+				if (resolution.mode !== 'shiftAll' && this.lastOption !== resolution.mode) {
+					this.lastOption = resolution.mode;
+					// the dialog remembers the last option (it still always asks)
+					api('POST', '/api/prefs', { resolveOption: resolution.mode }).catch(() => {});
+				}
+				if (r.actionId) {
+					this.undoLabel = 'reschedule';
+					const n = r.tasks.length;
+					const msg = edit.type === 'unschedule' ? `Moved “${this.task(edit.taskId)?.title ?? edit.taskId}” to the Unscheduled tray` : n > 1 ? `Moved ${n} items` : 'Dates saved';
+					toasts.show(r.conflicts.length ? `${msg} · ${r.conflicts.length} dependency left broken (see Checks)` : msg, r.conflicts.length ? 'err' : 'ok', {
+						label: 'Undo',
+						run: () => this.undo()
+					});
+				}
+				return true;
+			} catch (e) {
+				this.fail(e);
 				return false;
 			}
-			this.merge(r);
-			this.resolving = null;
-			if (resolution.mode !== 'shiftAll' && this.lastOption !== resolution.mode) {
-				this.lastOption = resolution.mode;
-				// the dialog remembers the last option (it still always asks)
-				api('POST', '/api/prefs', { resolveOption: resolution.mode }).catch(() => {});
-			}
-			if (r.actionId) {
+		});
+	}
+
+	moveOccurrence(scope: 'one' | 'following' | 'all'): Promise<void> {
+		return this.inOrder(async () => {
+			const o = this.occurrenceEdit;
+			const t = o && this.task(o.taskId);
+			this.occurrenceEdit = null;
+			if (!o || !t) return;
+			try {
+				const r = await api<CommitResult & { conflicts: unknown[] }>('POST', '/api/recurrence', { ...o, scope, version: t.version });
+				this.merge(r);
 				this.undoLabel = 'reschedule';
-				const n = r.tasks.length;
-				const msg = n > 1 ? `Moved ${n} items` : 'Dates saved';
-				toasts.show(r.conflicts.length ? `${msg} · ${r.conflicts.length} dependency left broken (see Checks)` : msg, r.conflicts.length ? 'err' : 'ok', {
-					label: 'Undo',
-					run: () => this.undo()
-				});
+				toasts.show(r.conflicts.length ? 'Moved · a dependency is now broken (see Checks)' : 'Moved', r.conflicts.length ? 'err' : 'ok', { label: 'Undo', run: () => this.undo() });
+			} catch (e) {
+				this.fail(e);
 			}
-			return true;
-		} catch (e) {
-			this.fail(e);
-			return false;
-		}
+		});
 	}
 
-	async moveOccurrence(scope: 'one' | 'following' | 'all'): Promise<void> {
-		const o = this.occurrenceEdit;
-		const t = o && this.task(o.taskId);
-		this.occurrenceEdit = null;
-		if (!o || !t) return;
-		try {
-			const r = await api<CommitResult & { conflicts: unknown[] }>('POST', '/api/recurrence', { ...o, scope, version: t.version });
-			this.merge(r);
-			this.undoLabel = 'reschedule';
-			toasts.show(r.conflicts.length ? 'Moved · a dependency is now broken (see Checks)' : 'Moved', r.conflicts.length ? 'err' : 'ok', { label: 'Undo', run: () => this.undo() });
-		} catch (e) {
-			this.fail(e);
-		}
-	}
-
-	async undo(): Promise<void> {
-		try {
-			const r = await api<CommitResult & { summary: string }>('POST', '/api/undo');
-			await this.reload();
-			toasts.show(`Undone: ${r.summary}`, 'ok');
-		} catch (e) {
-			this.fail(e);
-		}
+	undo(): Promise<void> {
+		return this.inOrder(async () => {
+			try {
+				const r = await api<CommitResult & { summary: string }>('POST', '/api/undo');
+				await this.reload();
+				this.remember(r.tasks.map((t) => t.id));
+				toasts.show(`Undone: ${r.summary}`, 'ok');
+			} catch (e) {
+				this.fail(e);
+			}
+		});
 	}
 }
 

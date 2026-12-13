@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { tick } from 'svelte';
+	import { page } from '$app/state';
 	import { plan } from '#lib/client/plan.svelte.ts';
 	import { spanDays } from '#lib/core/dates.ts';
 	import { WORKLOAD_DEFAULT, WORKLOAD_LABEL, WORKLOADS, type Task, type Workload } from '#lib/core/types.ts';
@@ -8,12 +10,16 @@
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import Drawer from '#lib/ui/Drawer.svelte';
 	import { view } from '#lib/gantt/view.svelte.ts';
+	import PhaseMenu from '#lib/gantt/PhaseMenu.svelte';
+	import { dateField } from '#lib/ui/dateField.ts';
+	import type { Phase } from '#lib/core/types.ts';
 
 	let { data } = $props();
 	$effect.pre(() => {
 		plan.init(data.planData, data.undo);
 	});
 
+	/** Text filter. Items you add or change stay listed until you next type in it. */
 	let filter = $state('');
 	let confirmDelete = $state<string | null>(null);
 	let adding = $state<Record<number, string>>({});
@@ -24,25 +30,49 @@
 		const q = filter.trim().toLowerCase();
 		return d.phases.map((p) => {
 			const items = d.tasks
-				.filter((t) => t.phaseId === p.id && (!q || t.title.toLowerCase().includes(q) || t.id === q || t.roles.some((r) => r.toLowerCase() === q)))
+				.filter((t) => t.phaseId === p.id && (!q || t.title.toLowerCase().includes(q) || t.id === q || t.roles.some((r) => r.toLowerCase() === q) || plan.mine.includes(t.id)))
 				.sort((a, b) => (a.start ?? '9999').localeCompare(b.start ?? '9999') || a.sort - b.sort);
 			return { phase: p, items, done: items.filter((t) => t.done).length };
 		});
 	});
 	const total = $derived(plan.tasks.length);
 
-	function setDate(t: Task, field: 'start' | 'end', v: string) {
-		if (!v) {
-			if (!t.start) return;
-			plan.reschedule({ type: 'unschedule', taskId: t.id });
-			return;
-		}
-		if (!t.start) {
-			plan.reschedule({ type: 'set', taskId: t.id, start: v, end: v });
-			return;
-		}
-		plan.reschedule(field === 'start' ? { type: 'start', taskId: t.id, start: v } : { type: 'end', taskId: t.id, end: v });
+	// ----- phases (admins): the same actions as on the timeline -----
+	const managePhases = $derived(!!page.data.user?.isAdmin);
+	const phaseIds = $derived(plan.data?.phases.map((p) => p.id) ?? []);
+	let renamingPhase = $state<number | null>(null);
+	async function renamePhase(id: number) {
+		if (!managePhases) return;
+		renamingPhase = id;
+		await tick();
+		const box = document.querySelector<HTMLInputElement>(`#tphase-${id} input.rename`);
+		box?.scrollIntoView({ block: 'center' });
+		box?.focus();
+		box?.select();
 	}
+	async function savePhaseName(p: Phase, v: string) {
+		if (renamingPhase !== p.id) return; // Enter already saved; the blur that follows must not save again
+		renamingPhase = null;
+		const name = v.trim();
+		if (name && name !== p.name) await plan.updatePhase(p.id, { name });
+	}
+	async function newPhase() {
+		const id = await plan.addPhase('New phase');
+		if (id !== null) renamePhase(id);
+	}
+
+	/** A new, complete date from a date cell (see dateField: emptying a cell never unschedules). */
+	function setDate(id: string, field: 'start' | 'end', v: string) {
+		const t = plan.task(id);
+		if (!t) return;
+		if (!t.start) return plan.reschedule({ type: 'set', taskId: id, start: v, end: v });
+		return plan.reschedule(field === 'start' ? { type: 'start', taskId: id, start: v } : { type: 'end', taskId: id, end: v });
+	}
+	const dateOpts = (id: string, field: 'start' | 'end') => ({
+		value: () => plan.task(id)?.[field] ?? '',
+		commit: (v: string) => setDate(id, field, v),
+		cleared: 'The date stays. To remove it, open the item (›) and use Unschedule.'
+	});
 
 	async function add(phaseId: number) {
 		const title = (adding[phaseId] ?? '').trim();
@@ -62,7 +92,8 @@
 		<h1>Tasks</h1>
 		<span class="muted num">{total} items</span>
 		<span class="spacer"></span>
-		<label class="search"><Icon name="search" /><input class="input sm" placeholder="Filter by title, id or role" bind:value={filter} aria-label="Filter tasks" /></label>
+		<label class="search"><Icon name="search" /><input class="input sm" placeholder="Filter by title, id or role" bind:value={filter} oninput={() => (plan.mine = [])} aria-label="Filter tasks" /></label>
+		{#if managePhases}<button class="btn" onclick={newPhase} title="Add a phase (before Hand-offs). Rename, recolour, reorder or delete a phase from the ⋯ on its header."><Icon name="plus" /> Phase</button>{/if}
 		<a class="btn ghost" href="/import"><Icon name="up" /> Import</a>
 		<button class="btn" onclick={() => plan.undo()} disabled={!plan.undoLabel} title="Undo your last change (Ctrl+Z)"><Icon name="undo" /> Undo</button>
 	</div>
@@ -85,10 +116,19 @@
 			{#each groups as g (g.phase.id)}
 				<tbody style="--pc:var(--p{g.phase.color});--ps:var(--p{g.phase.color}s)">
 					<tr class="ph">
-						<th colspan="10" scope="rowgroup">
-							<span class="sw"></span>{g.phase.name}
+						<th colspan="10" scope="rowgroup" id="tphase-{g.phase.id}"><div class="phh">
+							<span class="sw"></span>
+							{#if renamingPhase === g.phase.id}
+								<input class="cell rename" value={g.phase.name} maxlength="80" aria-label="Phase name" onkeydown={(e) => { if (e.key === 'Enter') savePhaseName(g.phase, e.currentTarget.value); if (e.key === 'Escape') renamingPhase = null; }} onblur={(e) => savePhaseName(g.phase, e.currentTarget.value)} />
+							{:else if managePhases && !g.phase.isHandoff}
+								<!-- svelte-ignore a11y_no_static_element_interactions (keyboard: Rename in the phase menu) -->
+								<span ondblclick={() => renamePhase(g.phase.id)} title="{g.phase.name} · double-click to rename">{g.phase.name}</span>
+							{:else}
+								<span>{g.phase.name}</span>
+							{/if}
 							<span class="prog num">{g.done} / {g.items.length}</span>
-						</th>
+							{#if managePhases}<span class="pm no-print"><PhaseMenu phase={g.phase} shown={phaseIds} onrename={() => renamePhase(g.phase.id)} /></span>{/if}
+						</div></th>
 					</tr>
 					{#each g.items as t (t.id)}
 						<tr class:done={t.done} class:ms={t.kind === 'milestone'} data-task={t.id}>
@@ -126,10 +166,10 @@
 									<option value="buffer">Buffer</option>
 								</select>
 							</td>
-							<td><input class="cell date num" type="date" value={t.start ?? ''} aria-label="Start" onchange={(e) => setDate(t, 'start', e.currentTarget.value)} /></td>
+							<td><input class="cell date num" type="date" value={t.start ?? ''} aria-label="Start" use:dateField={dateOpts(t.id, 'start')} /></td>
 							<td>
 								{#if t.kind !== 'milestone'}
-									<input class="cell date num" type="date" value={t.end ?? ''} aria-label="End" onchange={(e) => setDate(t, 'end', e.currentTarget.value)} />
+									<input class="cell date num" type="date" value={t.end ?? ''} aria-label="End" use:dateField={dateOpts(t.id, 'end')} />
 								{/if}
 							</td>
 							<td class="r num muted">{t.kind === 'milestone' ? '◆' : (len(t) ?? '—')}</td>
@@ -238,6 +278,18 @@
 		font-size: 12.5px;
 		padding: 9px 10px;
 		border-top: 1px solid var(--line);
+	}
+	.phh {
+		display: flex;
+		align-items: center;
+		min-height: 22px;
+	}
+	.phh .rename {
+		font-weight: 600;
+		width: 320px;
+	}
+	.pm {
+		margin-left: 6px;
 	}
 	.ph .sw {
 		display: inline-block;

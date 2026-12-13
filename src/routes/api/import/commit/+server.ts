@@ -1,9 +1,8 @@
 import type { RequestHandler } from './$types';
 import { body, handle, userId } from '#lib/server/api.ts';
-import { ChangeError, commit, type NewTask } from '#lib/server/changes.ts';
+import { ChangeError, commit, nextPhaseId, type NewTask, type Op } from '#lib/server/changes.ts';
 import { currentPlan, listPhases, listRoles, nextTaskId } from '#lib/server/plan.ts';
 import { convertRows, TARGETS, type Cell, type Mapping } from '#lib/core/importer.ts';
-import { db } from '#lib/server/db.ts';
 import { PHASE_COLORS } from '#lib/core/types.ts';
 
 type B = { rows: Cell[][]; headerRow: number; mapping: Mapping; source: string };
@@ -22,17 +21,18 @@ export const POST: RequestHandler = async (event) => {
 		const { items, problems } = convertRows(b.rows, b.mapping, { headerRow: b.headerRow, roles, defaultPhase: 'Imported' });
 		if (!items.length) throw new ChangeError('Nothing to import.', 'invalid');
 
-		// phases by name; unknown ones are created before the Hand-offs lane
+		// phases by name; unknown ones are created before the Hand-offs lane, in the same undoable action
 		const phases = listPhases(plan.id);
 		const byName = new Map(phases.map((p) => [p.name.toLowerCase(), p.id]));
 		let sort = Math.max(0, ...phases.filter((p) => !p.isHandoff).map((p) => p.sort)) + 1;
+		let phaseId = nextPhaseId();
 		const created: string[] = [];
+		const phaseOps: Op[] = [];
 		for (const it of items) {
 			const k = it.phase.toLowerCase();
 			if (!byName.has(k)) {
-				const id = Number(
-					db().prepare('INSERT INTO phases (plan_id, name, color, sort) VALUES (?, ?, ?, ?)').run(plan.id, it.phase, (phases.length + created.length) % PHASE_COLORS, sort++).lastInsertRowid
-				);
+				const id = phaseId++;
+				phaseOps.push({ op: 'addPhase', phase: { id, name: it.phase, color: (phases.length + created.length) % PHASE_COLORS, sort: sort++, isHandoff: false } });
 				byName.set(k, id);
 				created.push(it.phase);
 			}
@@ -68,7 +68,7 @@ export const POST: RequestHandler = async (event) => {
 			};
 			return { op: 'create' as const, task };
 		});
-		const res = commit(uid, 'import', `Imported ${items.length} items from ${source}`, ops);
+		const res = commit(uid, 'import', `Imported ${items.length} items from ${source}`, [...phaseOps, ...ops]);
 		return { imported: items.length, problems: problems.length, phasesCreated: created, actionId: res.actionId };
 	});
 };

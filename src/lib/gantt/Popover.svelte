@@ -7,7 +7,7 @@
 
 <svelte:window
 	onclick={(e) => open && !root.contains(e.target as Node) && (open = false)}
-	onkeydown={(e) => open && e.key === 'Escape' && (open = false)}
+	onkeydown={(e) => open && e.key === 'Escape' && (e.preventDefault(), (open = false))}
 />
 
 <div class="pw" bind:this={root}>

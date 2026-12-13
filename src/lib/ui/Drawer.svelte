@@ -66,28 +66,36 @@
 		if (!t?.start || n < 1) return;
 		plan.reschedule({ type: 'end', taskId: id, end: addDays(t.start, n - 1) });
 	}
-	function setKind(kind: Task['kind']) {
+	async function setKind(kind: Task['kind'], select: HTMLSelectElement) {
 		if (!t) return;
 		if (kind === 'milestone' && t.start && t.start !== t.end) {
-			// a milestone has one date: shrink to the start through the engine first
-			plan.reschedule({ type: 'end', taskId: id, end: t.start });
-			return;
+			// a milestone has one date: shrink to the start through the engine first, then change the kind
+			await plan.reschedule({ type: 'end', taskId: id, end: t.start });
+			const now = plan.task(id);
+			if (!now || now.start !== now.end) {
+				select.value = now?.kind ?? 'task';
+				if (!plan.resolving) toasts.show('Make it a single day first: a milestone has one date.', 'err');
+				return;
+			}
 		}
+		const cur = plan.task(id);
+		if (!cur) return;
 		if (kind === 'milestone') {
 			// a milestone is a date, not work: it drops its roles, workload and message (undo brings them back)
-			const dropped = [t.roles.length ? 'roles' : '', t.workload !== WORKLOAD_DEFAULT ? 'workload' : '', t.messageTemplate ? 'message' : ''].filter(Boolean);
+			const dropped = [cur.roles.length ? 'roles' : '', cur.workload !== WORKLOAD_DEFAULT ? 'workload' : '', cur.messageTemplate ? 'message' : ''].filter(Boolean);
 			save(
-				{ kind, visibility: t.visibility ?? 'internal', durationLocked: false, roles: [], workload: WORKLOAD_DEFAULT, messageTemplate: null },
-				`Made “${t.title}” a milestone${dropped.length ? ` (removed ${dropped.join(', ')})` : ''}`
+				{ kind, visibility: cur.visibility ?? 'internal', durationLocked: false, roles: [], workload: WORKLOAD_DEFAULT, messageTemplate: null },
+				`Made “${cur.title}” a milestone${dropped.length ? ` (removed ${dropped.join(', ')})` : ''}`
 			);
 			return;
 		}
-		save({ kind, visibility: null, durationLocked: t.durationLocked });
+		save({ kind, visibility: null, durationLocked: cur.durationLocked });
 	}
 	const updated = $derived(t ? new Date(t.updatedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '');
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && !plan.resolving && !plan.merging && close()} />
+<!-- Escape closes the drawer, unless it closes something inside it first: a picker, a menu or a popover -->
+<svelte:window onkeydown={(e) => e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('[aria-haspopup][aria-expanded="true"]') && !plan.resolving && !plan.merging && close()} />
 
 {#if t}
 	<aside class="drawer" aria-label="Task details">
@@ -119,7 +127,7 @@
 			<div class="grid2">
 				<div class="field">
 					<label for="d-kind">Kind</label>
-					<select class="input" id="d-kind" value={t.kind} onchange={(e) => setKind(e.currentTarget.value as Task['kind'])}>
+					<select class="input" id="d-kind" value={t.kind} onchange={(e) => setKind(e.currentTarget.value as Task['kind'], e.currentTarget)}>
 						<option value="task">Task</option><option value="milestone">Milestone</option><option value="buffer">Buffer</option>
 					</select>
 				</div>

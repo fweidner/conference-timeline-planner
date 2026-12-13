@@ -38,7 +38,7 @@
 		if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(results.length - 1, active + 1); }
 		else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(0, active - 1); }
 		else if (e.key === 'Enter' && results[active]) { e.preventDefault(); pick(results[active]); }
-		else if (e.key === 'Escape') q = '';
+		else if (e.key === 'Escape' && q) { e.preventDefault(); q = ''; }
 	}
 </script>
 

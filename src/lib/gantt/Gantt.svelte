@@ -47,12 +47,14 @@
 	const showEmpty = $derived(managePhases && activeFilterCount(view.filters) === 0);
 	type Row = { kind: 'phase'; phase: Phase; items: Task[]; done: number; y: number; from: ISODate | null; to: ISODate | null } | { kind: 'task'; task: Task; phase: Phase; y: number };
 
+	// items you change stay on screen until the filters next change
+	const mine = $derived(new Set(plan.mine));
 	const rows = $derived.by((): Row[] => {
 		const out: Row[] = [];
 		let y = 0;
 		for (const p of data.phases) {
 			const items = data.tasks
-				.filter((t) => t.phaseId === p.id && t.start && (matches(t, view.filters, today) || view.addedTasks.includes(t.id)))
+				.filter((t) => t.phaseId === p.id && t.start && (matches(t, view.filters, today) || mine.has(t.id)))
 				.sort((a, b) => a.start!.localeCompare(b.start!) || Number(a.kind === 'milestone') - Number(b.kind === 'milestone') || a.sort - b.sort);
 			if (!items.length && !showEmpty && !(managePhases && view.addedPhases.includes(p.id))) continue;
 			const starts = items.map((t) => t.start!).sort();
@@ -219,7 +221,6 @@
 		const to = row?.to ?? null;
 		const t = await plan.create({ title: 'New item', phaseId });
 		if (!t) return;
-		view.addedTasks = [...view.addedTasks, t.id];
 		const start = from && to && (today < from || today > to) ? from : today;
 		await plan.reschedule({ type: 'set', taskId: t.id, start, end: addDays(start, 2) });
 		if (view.collapsed.includes(phaseId)) view.toggleCollapsed(phaseId);

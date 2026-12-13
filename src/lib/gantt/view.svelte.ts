@@ -1,5 +1,6 @@
 /** What the timeline shows: zoom, mode, filters, layers, selection. Saved per user where the brief asks. */
 import { NO_FILTERS, type Filters } from '../core/filters.ts';
+import { plan } from '../client/plan.svelte.ts';
 import type { UserPrefs } from '../server/auth.ts';
 import { LABEL_DEFAULT, LABEL_MAX, LABEL_MIN, type Zoom } from './scale.ts';
 
@@ -8,8 +9,28 @@ const DEFAULT_LAYERS: Layers = { weekends: true, holidays: true, traditionsOff: 
 
 class ViewState {
 	zoom = $state<Zoom>('month');
-	mode = $state<'full' | 'simple'>('full');
-	filters = $state<Filters>({ ...NO_FILTERS });
+	#mode = $state<'full' | 'simple'>('full');
+	/** Set before the timeline first loaded (a heatmap cell): load() keeps it instead of the user's defaults. */
+	#modeSet = false;
+	#filtersSet = false;
+	get mode(): 'full' | 'simple' {
+		return this.#mode;
+	}
+	set mode(m: 'full' | 'simple') {
+		this.#mode = m;
+		this.#modeSet = true;
+	}
+	#filters = $state<Filters>({ ...NO_FILTERS });
+	/** Setting the filters applies them to everything again, including items and phases kept visible since the last change. */
+	get filters(): Filters {
+		return this.#filters;
+	}
+	set filters(f: Filters) {
+		this.#filters = f;
+		this.#filtersSet = true;
+		plan.mine = [];
+		this.addedPhases = [];
+	}
 	layers = $state<Layers>({ ...DEFAULT_LAYERS });
 	collapsed = $state<number[]>([]);
 	/** Width of the item column (drag its right edge). */
@@ -22,8 +43,7 @@ class ViewState {
 	scrollTo = $state<string | null>(null);
 	/** Date to scroll to once the chart has rendered (heatmap clicks). */
 	focusDate = $state<string | null>(null);
-	/** Items and phases added from the timeline this session: shown even when the filters would hide them, so a new item or phase never vanishes on creation. */
-	addedTasks = $state<string[]>([]);
+	/** Phases added since the filters last changed: shown even when empty under a filter (items: see plan.mine). */
 	addedPhases = $state<number[]>([]);
 	private timer: ReturnType<typeof setTimeout> | undefined;
 	private loaded = false;
@@ -32,11 +52,11 @@ class ViewState {
 		if (this.loaded) return;
 		this.loaded = true;
 		this.zoom = prefs.zoom ?? 'month';
-		this.mode = prefs.view ?? 'full';
+		if (!this.#modeSet) this.#mode = prefs.view ?? 'full';
 		this.layers = { ...DEFAULT_LAYERS, ...(prefs.layers ?? {}) } as Layers;
 		this.labelWidth = Math.min(LABEL_MAX, Math.max(LABEL_MIN, prefs.labelWidth ?? LABEL_DEFAULT));
 		// a user's roles set their default filter
-		this.filters = { ...NO_FILTERS, roles: [...roles] };
+		if (!this.#filtersSet) this.#filters = { ...NO_FILTERS, roles: [...roles] };
 	}
 
 	/** Persists zoom, mode, layer toggles and the item column width (debounced). */

@@ -19,6 +19,8 @@ class PlanStore {
 	resolving = $state<PendingResolve | null>(null);
 	merging = $state<PendingMerge | null>(null);
 	occurrenceEdit = $state<{ taskId: string; occStart: string; days: number } | null>(null);
+	/** Task ids this user created or changed since the timeline filters last changed: the timeline keeps showing them, so an edit never makes the item vanish. */
+	mine = $state<string[]>([]);
 	/** Task ids changed by someone else recently (brief highlight). */
 	flash = $state<Record<string, number>>({});
 	/** Options for the resolve dialog. */
@@ -42,14 +44,21 @@ class PlanStore {
 		return this.data?.phases.find((p) => p.id === id);
 	}
 
+	/** Takes in the result of this user's own change. */
 	private merge(res: CommitResult): void {
 		if (!this.data) return;
+		this.remember(res.tasks.map((t) => t.id));
 		const m = new Map(res.tasks.map((t) => [t.id, t]));
 		const known = new Set(this.data.tasks.map((t) => t.id));
 		this.data.tasks = [
 			...this.data.tasks.filter((t) => !res.removed.includes(t.id)).map((t) => m.get(t.id) ?? t),
 			...res.tasks.filter((t) => !known.has(t.id))
 		];
+	}
+
+	private remember(ids: string[]): void {
+		const add = ids.filter((id) => !this.mine.includes(id));
+		if (add.length) this.mine = [...this.mine, ...add];
 	}
 
 	async reload(): Promise<void> {
@@ -240,6 +249,7 @@ class PlanStore {
 		try {
 			const r = await api<CommitResult & { summary: string }>('POST', '/api/undo');
 			await this.reload();
+			this.remember(r.tasks.map((t) => t.id));
 			toasts.show(`Undone: ${r.summary}`, 'ok');
 		} catch (e) {
 			this.fail(e);

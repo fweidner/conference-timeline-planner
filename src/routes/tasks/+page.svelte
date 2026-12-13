@@ -18,6 +18,7 @@
 		plan.init(data.planData, data.undo);
 	});
 
+	/** Text filter. Items you add or change stay listed until you next type in it. */
 	let filter = $state('');
 	let confirmDelete = $state<string | null>(null);
 	let adding = $state<Record<number, string>>({});
@@ -28,7 +29,7 @@
 		const q = filter.trim().toLowerCase();
 		return d.phases.map((p) => {
 			const items = d.tasks
-				.filter((t) => t.phaseId === p.id && (!q || t.title.toLowerCase().includes(q) || t.id === q || t.roles.some((r) => r.toLowerCase() === q)))
+				.filter((t) => t.phaseId === p.id && (!q || t.title.toLowerCase().includes(q) || t.id === q || t.roles.some((r) => r.toLowerCase() === q) || plan.mine.includes(t.id)))
 				.sort((a, b) => (a.start ?? '9999').localeCompare(b.start ?? '9999') || a.sort - b.sort);
 			return { phase: p, items, done: items.filter((t) => t.done).length };
 		});
@@ -90,7 +91,7 @@
 		<h1>Tasks</h1>
 		<span class="muted num">{total} items</span>
 		<span class="spacer"></span>
-		<label class="search"><Icon name="search" /><input class="input sm" placeholder="Filter by title, id or role" bind:value={filter} aria-label="Filter tasks" /></label>
+		<label class="search"><Icon name="search" /><input class="input sm" placeholder="Filter by title, id or role" bind:value={filter} oninput={() => (plan.mine = [])} aria-label="Filter tasks" /></label>
 		{#if managePhases}<button class="btn" onclick={newPhase} title="Add a phase (before Hand-offs). Rename, recolour, reorder or delete a phase from the ⋯ on its header."><Icon name="plus" /> Phase</button>{/if}
 		<a class="btn ghost" href="/import"><Icon name="up" /> Import</a>
 		<button class="btn" onclick={() => plan.undo()} disabled={!plan.undoLabel} title="Undo your last change (Ctrl+Z)"><Icon name="undo" /> Undo</button>

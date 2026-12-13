@@ -9,12 +9,13 @@
 		[
 			f.roles.length ? `roles ${f.roles.join(', ')}` : '',
 			f.phases.length ? `phases ${f.phases.map((id) => plan.phase(id)?.name).join(', ')}` : '',
-			f.visibility ? `${f.visibility} only` : '',
 			f.hideDone ? 'done hidden' : '',
 			f.when === 'overdue' ? 'overdue only' : f.when === 'week' ? 'overdue or this week' : ''
 		].filter(Boolean)
 	);
 </script>
+
+{#snippet flame()}<svg class="flame" viewBox="0 0 10 12" aria-hidden="true"><path d="M5 0c.4 2-1.8 3-2.6 4.8C1.6 6.6 2 9 3.4 10.2 2.9 8.8 3.6 7.7 4.4 7c-.1 1.4.7 2.2 1.4 2.6.2-.9.9-1.3 1.2-2.2.8 1.1.8 2.1.3 2.9C9.6 9.4 10 6.8 8.7 4.9 8.3 6 7.7 6.4 7.2 6.6 7.8 4.2 6.6 1.4 5 0z" /></svg>{/snippet}
 
 <div class="print-only plegend">
 	<div class="ph">
@@ -29,7 +30,7 @@
 		<span><i class="ms pub"></i> public deadline</span>
 		<span><i class="ms"></i> internal milestone</span>
 		<span>📌 pinned · AoE = 23:59 UTC−12</span>
-		<span><i class="crunch"></i> workload 4–5</span>
+		<span>{@render flame()} workload 4 · {@render flame()}{@render flame()} workload 5</span>
 		<span><i class="hol"></i> holiday</span>
 		<span><i class="today"></i> today</span>
 		<span>→ / ← hand-off out / in</span>
@@ -86,10 +87,13 @@
 	.ms.pub {
 		background: #222;
 	}
-	.crunch {
-		width: 18px;
-		height: 3px;
-		background: repeating-linear-gradient(135deg, #d97a2b 0 2px, transparent 2px 4px);
+	.flame {
+		width: 7px;
+		height: 9px;
+		fill: #d97a2b;
+	}
+	.flame + .flame {
+		margin-left: -3px;
 	}
 	.hol {
 		width: 12px;

@@ -430,9 +430,6 @@
 									{@const g = ghosts[t.id]}
 									<div class="ghostbar" style:left="{scale.x(g.start!)}px" style:width="{scale.w(g.start!, g.end!)}px" title="Before: {fmtRange(g.start, g.end)}"></div>
 								{/if}
-								{#if crunch}
-									{#each occ as o (o.index)}<div class="crunch" class:very={t.workload === 5} style:left="{scale.x(o.start)}px" style:width="{Math.max(scale.w(o.start, o.end), 6)}px"></div>{/each}
-								{/if}
 								{#if t.kind === 'milestone'}
 									{@const mx = x + scale.px / 2}
 									{#if isHandoff}
@@ -498,7 +495,7 @@
 									{/each}
 								{/if}
 								<div class="lbl" class:strong={t.kind === 'milestone' && t.visibility === 'public'} class:left={!labelRight} style:left="{lx}px">
-									{#if crunch}<svg class="flame" viewBox="0 0 10 12" aria-label="workload {t.workload} of 5"><path d="M5 0c.4 2-1.8 3-2.6 4.8C1.6 6.6 2 9 3.4 10.2 2.9 8.8 3.6 7.7 4.4 7c-.1 1.4.7 2.2 1.4 2.6.2-.9.9-1.3 1.2-2.2.8 1.1.8 2.1.3 2.9C9.6 9.4 10 6.8 8.7 4.9 8.3 6 7.7 6.4 7.2 6.6 7.8 4.2 6.6 1.4 5 0z" /></svg>{/if}
+									{#if crunch}<span class="flames" role="img" aria-label="workload {t.workload} of 5" title="Workload {t.workload} of 5">{#each Array(t.workload === 5 ? 2 : 1) as _, i (i)}<svg class="flame" viewBox="0 0 10 12" aria-hidden="true"><path d="M5 0c.4 2-1.8 3-2.6 4.8C1.6 6.6 2 9 3.4 10.2 2.9 8.8 3.6 7.7 4.4 7c-.1 1.4.7 2.2 1.4 2.6.2-.9.9-1.3 1.2-2.2.8 1.1.8 2.1.3 2.9C9.6 9.4 10 6.8 8.7 4.9 8.3 6 7.7 6.4 7.2 6.6 7.8 4.2 6.6 1.4 5 0z" /></svg>{/each}</span>{/if}
 									{#if isHandoff}<b>{t.handoff!.counterpart}</b> · {/if}{t.title}
 									{#if t.checklist.length}<span class="cl num">{t.checklist.filter((c) => c.done).length}/{t.checklist.length}</span>{/if}
 								</div>
@@ -1080,18 +1077,6 @@
 		border: 1.5px dashed var(--ink-3);
 		opacity: 0.7;
 	}
-	.crunch {
-		position: absolute;
-		top: 23px;
-		height: 3px;
-		border-radius: 1px;
-		background: repeating-linear-gradient(135deg, var(--crunch) 0 2px, transparent 2px 4px);
-		opacity: 0.8;
-	}
-	.crunch.very {
-		opacity: 1;
-		height: 4px;
-	}
 	.ms {
 		position: absolute;
 		top: 8px;
@@ -1179,13 +1164,16 @@
 		font-weight: 600;
 		color: var(--ink);
 	}
+	.flames {
+		display: inline-flex;
+		gap: 1px;
+		margin-right: 3px;
+		vertical-align: -1px;
+	}
 	.flame {
-		display: inline-block;
 		width: 9px;
 		height: 11px;
 		fill: var(--crunch);
-		vertical-align: -1px;
-		margin-right: 3px;
 	}
 	.cl {
 		margin-left: 6px;

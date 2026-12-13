@@ -1,7 +1,14 @@
 // Applies pending SQL migrations: npm run migrate
-import { databasePath, migrate, openDb } from '../src/lib/server/db.ts';
+import Database from 'better-sqlite3';
+import { mkdirSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { databasePath, migrate } from '../src/lib/server/db.ts';
 
-const db = openDb(databasePath()); // openDb migrates
-console.log(`Database ${databasePath()} is up to date.`);
-console.log(migrate(db).length === 0 ? 'No pending migrations.' : 'Applied migrations.');
+const path = databasePath();
+mkdirSync(dirname(resolve(path)), { recursive: true });
+const db = new Database(path);
+db.pragma('foreign_keys = ON');
+const applied = migrate(db);
+console.log(applied.length ? `Applied: ${applied.join(', ')}` : 'No pending migrations.');
+console.log(`Database ${path} is up to date.`);
 db.close();

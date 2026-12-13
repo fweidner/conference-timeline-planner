@@ -159,7 +159,6 @@
 	const pinPath = 'M9.8 1.5l4.7 4.7-1.6.4-2.4 2.4.3 3-1.4 1.4-2.6-2.6-3.3 3.3-.7-.7 3.3-3.3L3.5 7.5l1.4-1.4 3 .3 2.4-2.4z';
 </script>
 
-<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div class="gantt" style="--lw:{LW}px" role="treegrid" aria-label="Timeline" aria-rowcount={rows.length} tabindex="0" {onkeydown}>
 	<div class="g-scroll" bind:this={scroller} style:height>
 		<div class="g-inner" style:width="{LW + scale.width}px">
@@ -238,7 +237,6 @@
 						{@const t = r.task}
 						{@const L = len(t)}
 						{@const x = scale.x(t.start!)}
-						{@const w = L * scale.px}
 						{@const occ = occurrences(t.start, t.end, t.recurrence)}
 						{@const sel = view.selected === t.id}
 						{@const crunch = t.workload !== 'normal'}
@@ -278,12 +276,10 @@
 								{#if t.kind === 'milestone'}
 									{@const mx = x + scale.px / 2}
 									{#if isHandoff}
-										<!-- svelte-ignore a11y_no_static_element_interactions -->
 										<div class="handoff {t.handoff!.direction}" class:sel style:left="{mx - 9}px" onmouseenter={(e) => showTip(e, t)} onmousemove={(e) => showTip(e, t)} onmouseleave={hideTip} onclick={() => select(t.id)} ondblclick={() => onopen?.(t.id)} role="button" tabindex="-1" aria-label="Hand-off {t.handoff!.direction === 'out' ? 'to' : 'from'} {t.handoff!.counterpart}: {t.title}, {fmtDate(t.start)}">
 											<svg viewBox="0 0 18 14"><path d={t.handoff!.direction === 'out' ? 'M1 7h12M9 2.5L14 7 9 11.5' : 'M17 7H5M9 2.5L4 7 9 11.5'} /></svg>
 										</div>
 									{:else}
-										<!-- svelte-ignore a11y_no_static_element_interactions -->
 										<div
 											class="ms {t.visibility === 'public' ? 'pub' : 'int'}"
 											class:sel
@@ -307,7 +303,6 @@
 										{@const isPill = L === 1 || !!t.recurrence}
 										{@const bw = isPill ? Math.max(ow, 9) : ow}
 										{@const bx = isPill ? scale.x(o.start) + ow / 2 - bw / 2 : scale.x(o.start)}
-										<!-- svelte-ignore a11y_no_static_element_interactions -->
 										<div
 											class="bar"
 											class:pill={isPill}

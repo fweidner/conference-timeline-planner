@@ -5,7 +5,6 @@
 	import { countdown, fmtDate, fmtRange, plural } from '#lib/core/format.ts';
 	import { toDay, type ISODate } from '#lib/core/dates.ts';
 	import type { Task } from '#lib/core/types.ts';
-	import Icon from '#lib/ui/Icon.svelte';
 
 	let { today, issueCount }: { today: ISODate; issueCount: number } = $props();
 	const NW = 200;

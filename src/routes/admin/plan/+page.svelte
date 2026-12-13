@@ -106,7 +106,7 @@
 		</form>
 
 		<h2>After the conference: archive and purge</h2>
-		<p class="hint">Removes the change log and snapshots from before a date you choose (privacy: keep personal data only as long as needed). Download a <a href="/export/plan.json">JSON backup</a> of the plan first. Tasks are kept.</p>
+		<p class="hint">Removes the change log and snapshots from before a date you choose (privacy: keep personal data only as long as needed). Download a <a href="/admin/export">JSON backup</a> of the plan first. Tasks are kept.</p>
 		{#if form?.purged}<div class="notice ok" role="status">{form.purged}</div>{/if}
 		<form class="card addrow purge" method="POST" action="?/purge" use:enhance>
 			<div class="field"><label for="pb">Remove everything before</label><input class="input" id="pb" name="before" type="date" required /></div>

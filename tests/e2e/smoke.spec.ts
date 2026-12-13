@@ -37,8 +37,8 @@ test('log in, drag a bar, resolve with shift, undo, export xlsx', async ({ page 
 	await expect.poll(() => label('t024')).toContain('10–18 Feb');
 
 	// export xlsx
-	await page.goto('/tasks');
-	const [download] = await Promise.all([page.waitForEvent('download'), page.locator('a[href="/export/plan.xlsx"]').click()]);
+	await page.goto('/admin/export');
+	const [download] = await Promise.all([page.waitForEvent('download'), page.locator('a[href="/admin/export/plan.xlsx"]').click()]);
 	expect(download.suggestedFilename()).toMatch(/\.xlsx$/);
 	const path = await download.path();
 	const { readFileSync } = await import('node:fs');

@@ -5,6 +5,7 @@
 		{ href: '/admin', label: 'People' },
 		{ href: '/admin/invites', label: 'Invites' },
 		{ href: '/admin/plan', label: 'Plan settings' },
+		{ href: '/admin/export', label: 'Export' },
 		{ href: '/admin/settings', label: 'Access & privacy' }
 	];
 </script>

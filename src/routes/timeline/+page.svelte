@@ -164,12 +164,8 @@
 				<button class="btn" onclick={newItem} title="Add an item (to the phase of the selected item, or the first phase)"><Icon name="plus" /> Item</button>
 			{/if}
 			<button class="btn ghost" onclick={() => plan.undo()} disabled={!plan.undoLabel} title="Undo your last change (Ctrl+Z)"><Icon name="undo" /> Undo</button>
-			<Popover label="Export or import" width={240} align="right">
-				{#snippet button()}<Icon name="dl" /> Export{/snippet}
-				<h3>Whole plan</h3>
-				<a class="opt-l pbtn" href="/export/plan.xlsx" download>Excel (.xlsx) <span class="meta">plan + deadlines</span></a>
-				<a class="opt-l pbtn" href="/export/plan.csv" download>CSV</a>
-				<a class="opt-l pbtn" href="/export/plan.json" download>JSON <span class="meta">everything</span></a>
+			<Popover label="Print or import" width={240} align="right">
+				{#snippet button()}<Icon name="dl" /> Print{/snippet}
 				<h3>This view as PDF</h3>
 				<button class="opt-l pbtn" onclick={() => printAs('A4')}>A4 landscape <span class="meta">fits the width</span></button>
 				<button class="opt-l pbtn" onclick={() => printAs('A3')}>A3 landscape <span class="meta">larger</span></button>

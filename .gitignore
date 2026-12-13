@@ -29,6 +29,9 @@ data/
 *.csv
 !tests/fixtures/*.xlsx
 !tests/fixtures/*.csv
+# SvelteKit route folders named after the file they serve (code, not spreadsheets)
+!/src/routes/admin/export/plan.xlsx/
+!/src/routes/admin/export/plan.csv/
 ~$*
 
 # Tests and coverage

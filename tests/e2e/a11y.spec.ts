@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 import { login } from './helpers.ts';
 
-const PAGES = ['/', '/timeline', '/tasks', '/heatmap', '/log', '/account', '/admin', '/admin/plan', '/feeds', '/snapshots', '/import', '/privacy'];
+const PAGES = ['/', '/timeline', '/tasks', '/heatmap', '/log', '/account', '/admin', '/admin/plan', '/admin/export', '/feeds', '/snapshots', '/import', '/privacy'];
 
 for (const colorScheme of ['light', 'dark'] as const) {
 	test.describe(`WCAG 2.1 AA (${colorScheme})`, () => {

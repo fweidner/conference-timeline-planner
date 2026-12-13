@@ -4,7 +4,7 @@
  * `undoLast` reverts the user's last action exactly, if nobody changed those values since.
  */
 import { db, now } from './db.ts';
-import { COLUMNS, currentPlan, getTask, rowToTask, type TaskRow } from './plan.ts';
+import { COLUMNS, currentPlan, getTask, rowToTask, useTaskId, type TaskRow } from './plan.ts';
 import { wouldCreateCycle } from '../core/engine.ts';
 import { publish } from './events.ts';
 import { isISODate } from '../core/dates.ts';
@@ -244,6 +244,7 @@ function commitTx(userId: number | null, kind: ActionKind, summary: string, ops:
 					if (getRow(o.task.id)) throw new ChangeError(`Task ${o.task.id} exists.`, 'invalid');
 					needPhase(o.task.phaseId);
 					insertTask(plan.id, o.task, userId, at);
+					useTaskId(plan.id, o.task.id);
 					log(o.task.id, '__task', null, o.task);
 					touched.add(o.task.id);
 					break;
@@ -254,6 +255,7 @@ function commitTx(userId: number | null, kind: ActionKind, summary: string, ops:
 					for (const d of depsOf(o.id)) log(null, '__dep', d, null);
 					log(o.id, '__task', strip(rowToTask(r)), null);
 					db().prepare('DELETE FROM tasks WHERE id = ?').run(o.id);
+					useTaskId(plan.id, o.id);
 					removed.push(o.id);
 					touched.delete(o.id);
 					break;

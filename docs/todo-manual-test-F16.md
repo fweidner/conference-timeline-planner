@@ -43,7 +43,7 @@ This follows Anthropic's published model guidance; it has not been measured on t
   - Repro: drawer → Kind: Milestone (the roles are removed; only the change log says so) → Tasks view → Kind: Task. The task has no role and vanishes from its role's filtered timeline.
   - Fix: say "Roles PC will be removed" before the change, or keep the roles in the database and hide them for milestones so they come back.
 
-- [ ] **5. Task ids are reused after a delete**
+- [x] **5. Task ids are reused after a delete** (F_18: `plans.task_seq` only grows; migration 008 starts it from every id the log or a snapshot mentions)
   - Repro: delete t087, then add a new item: it gets t087 again, and both items share one history.
   - Fix: allocate ids from a monotonic counter (for example in `app_settings`), never from the current maximum. This keeps the audit trail trustworthy.
 

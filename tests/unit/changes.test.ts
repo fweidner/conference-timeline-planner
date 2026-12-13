@@ -3,8 +3,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { freshDb } from './helpers.ts';
 import { seedPlan, type HolidayFile, type SeedFile } from '../../src/lib/server/seed.ts';
 import { createUser } from '../../src/lib/server/users.ts';
-import { ChangeError, commit, itemTitle, listLog, undoLast, VersionConflict } from '../../src/lib/server/changes.ts';
-import { getTask, loadPlanData } from '../../src/lib/server/plan.ts';
+import { ChangeError, commit, itemTitle, listLog, undoLast, VersionConflict, type NewTask } from '../../src/lib/server/changes.ts';
+import { getTask, loadPlanData, nextTaskId } from '../../src/lib/server/plan.ts';
+import { db } from '../../src/lib/server/db.ts';
 import { applyReschedule } from '../../src/lib/server/reschedule.ts';
 import { deleteUser } from '../../src/lib/server/users.ts';
 import type { Task } from '../../src/lib/core/types.ts';
@@ -152,5 +153,43 @@ describe('history of one item', () => {
 		expect(itemTitle('t086')).toBe(title);
 		expect(itemTitle('h001')).toBe(getTask('h001')!.title);
 		expect(itemTitle('nope')).toBeNull();
+	});
+});
+
+describe('task ids', () => {
+	const task = (id: string): NewTask => ({ ...strip(getTask('t005')!), id, title: `Item ${id}` });
+	const strip = ({ version: _v, updatedAt: _a, updatedBy: _b, ...t }: Task): NewTask => t;
+
+	it('are never reused after a delete', () => {
+		const a = nextTaskId();
+		commit(alice, 'create', 'add', [{ op: 'create', task: task(a) }]);
+		commit(alice, 'delete', 'del', [{ op: 'delete', id: a }]);
+		const b = nextTaskId();
+		expect(b).not.toBe(a);
+		expect(Number(b.slice(1))).toBe(Number(a.slice(1)) + 1);
+	});
+	it('are not reused after deleting the highest seeded id', () => {
+		commit(alice, 'delete', 'del', [{ op: 'delete', id: 't086' }]);
+		expect(nextTaskId()).toBe('t087');
+	});
+	it('undoing a delete after a new item was added brings the old item back under its own id', () => {
+		const a = nextTaskId();
+		commit(alice, 'create', 'add a', [{ op: 'create', task: task(a) }]);
+		commit(alice, 'delete', 'del a', [{ op: 'delete', id: a }]);
+		const b = nextTaskId();
+		commit(bob, 'create', 'add b', [{ op: 'create', task: task(b) }]);
+		undoLast(alice);
+		expect(getTask(a)!.title).toBe(`Item ${a}`);
+		expect(getTask(b)!.title).toBe(`Item ${b}`);
+		expect(listLog({ taskId: b }).map((x) => x.summary)).toEqual(['add b']);
+	});
+	it('the migration starts the counter from the ids the log still mentions', () => {
+		const a = nextTaskId();
+		commit(alice, 'create', 'add', [{ op: 'create', task: task(a) }]);
+		commit(alice, 'delete', 'del', [{ op: 'delete', id: a }]);
+		// as on a database from before the counter: re-run the migration's update with the counter at 0
+		db().prepare('UPDATE plans SET task_seq = 0').run();
+		db().exec(readFileSync('migrations/008_task_seq.sql', 'utf8').split('\n').filter((l) => !l.startsWith('ALTER')).join('\n'));
+		expect(nextTaskId()).not.toBe(a);
 	});
 });

@@ -51,3 +51,24 @@ test('6. "History of this item" lists only that item’s changes', async ({ page
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Changes');
 	expect(await page.locator('.item').count()).toBeGreaterThan(4);
 });
+
+test('5. A new item never gets the id of a deleted one', async ({ page }) => {
+	await login(page, 'e2e-pc');
+	await page.goto('/tasks');
+	const add = page.getByRole('textbox', { name: 'New item in Prepare' });
+	await add.fill('P2 id first');
+	await add.press('Enter');
+	await expect.poll(async () => (await stored(page, 'P2 id first'))?.id).toBeTruthy();
+	const first = (await stored(page, 'P2 id first'))!.id;
+
+	await page.getByRole('button', { name: 'Delete P2 id first' }).click();
+	await page.locator(`tr[data-task="${first}"]`).getByRole('button', { name: 'Delete' }).click();
+	await expect(page.locator(`tr[data-task="${first}"]`)).toHaveCount(0);
+
+	await add.fill('P2 id second');
+	await add.press('Enter');
+	await expect.poll(async () => (await stored(page, 'P2 id second'))?.id).toBeTruthy();
+	const second = (await stored(page, 'P2 id second'))!.id;
+	expect(second).not.toBe(first);
+	expect(Number(second.slice(1))).toBeGreaterThan(Number(first.slice(1)));
+});

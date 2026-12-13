@@ -98,6 +98,16 @@ Merging t007 also dropped the external contact's name from the seed.
 
 Milestones (deadlines and hand-off dates) carry no roles, workload or message: they concern everyone and stay visible under every role filter (owner's decision, 13 Dec 2026). Roles were reassigned to match. TPC keeps the items that face the SC, TVCG or other chairs: the conflict-of-interest policy, the TVCG items, the IPC list for the web chairs and the hand-offs. APC takes the screening, the desk-reject recommendations, the chasing and the quality checks, together with PC where a decision follows. The IPC's own review periods are PC and APC, as they are monitored and chased. The authors' periods and the conference itself have no role. Everything else is PC.
 
+## Review phases (13 Dec 2026)
+
+At the owner's request, the "Review Process" phase is split into four:
+- **Early reject**: submissions and the abstract and paper deadlines, desk-reject policy and decisions, the first review round (2ACs, then 1ACs) and the early-reject decision.
+- **Review**: external reviewer assignments, external reviews, the reviews deadline and the buffer for late reviews.
+- **Rebuttal**: rebuttal, discussion and meta-reviews, quality checks, the PC meeting, best-paper nominations, TVCG approval and the final decision and notification.
+- **Camera-ready**: authors' camera-ready versions, the camera-ready deadline, the final quality check and the CPS upload.
+
+No dates changed.
+
 ## Deadlines on a weekend
 
 - Row 58: Deadline 'Reviews Due' falls on a Sunday (2027-05-16).

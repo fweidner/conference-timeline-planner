@@ -70,7 +70,7 @@ export function validate(input: ValidationInput): Issue[] {
 				}
 			}
 		}
-		if (!t.roles.length && !t.handoff) add('norole', t.id, 'No role assigned');
+		if (!t.roles.length && !t.handoff && t.kind !== 'milestone') add('norole', t.id, 'No role assigned');
 		if (t.messageTemplate) {
 			for (const p of findPlaceholders(`${t.messageTemplate.subject}\n${t.messageTemplate.body}`)) {
 				if (!byId.has(p.id)) add('placeholder', t.id, `${p.raw} points to a missing item`);

@@ -9,7 +9,7 @@ export type Agenda = { overdue: Task[]; due: Task[]; starting: Task[] };
  */
 export function agenda(tasks: Task[], today: ISODate, days: number, roles: string[] | null): Agenda {
 	const last = addDays(today, days - 1);
-	const mine = (t: Task) => !roles || !roles.length || t.roles.some((r) => roles.includes(r)) || (!!t.handoff && t.roles.length === 0);
+	const mine = (t: Task) => !roles || !roles.length || t.kind === 'milestone' || t.roles.some((r) => roles.includes(r)) || (!!t.handoff && t.roles.length === 0);
 	const list = tasks.filter((t) => t.start && t.end && mine(t));
 	const byEnd = (a: Task, b: Task) => a.end!.localeCompare(b.end!) || a.title.localeCompare(b.title);
 	const overdue = list.filter((t) => !t.done && t.end! < today).sort(byEnd);

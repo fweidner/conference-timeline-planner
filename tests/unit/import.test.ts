@@ -32,7 +32,7 @@ describe('xlsx import of last year’s layout (synthetic fixture)', () => {
 	it('finds the header row under a title row and maps every known column', async () => {
 		const { headerRow, mapping } = await load();
 		expect(headerRow).toBe(1);
-		expect(mapping).toEqual({ phase: 0, title: 1, roles: 2, start: 3, end: 4, done: 5, notes: 6, pcsNote: 7, workload: 8 });
+		expect(mapping).toEqual({ phase: 0, title: 1, roles: 2, start: 3, end: 4, done: 5, notes: 6, pcsNote: 7, workload: 8, kind: null, visibility: null, pinned: null, aoe: null, locked: null });
 	});
 	it('converts rows: phases carried down merged cells, deadlines become milestones, roles mapped', async () => {
 		const { items } = await load();
@@ -66,7 +66,7 @@ describe('export', () => {
 		holidays: [],
 		conferences: [],
 		tasks: [
-			{ id: 'm1', kind: 'milestone', title: 'Papers', phaseId: 1, start: '2027-03-15', end: '2027-03-15', notes: 'a, "b"', pcsNote: null, workload: 3, track: 'both', done: false, sort: 0, durationLocked: false, pinned: true, visibility: 'public', aoe: true, roles: ['TPC'], checklist: [], links: [], recurrence: null, messageTemplate: null, handoff: null, reviewFlags: [], sourceRow: null, version: 1, updatedAt: '', updatedBy: null }
+			{ id: 'm1', kind: 'milestone', title: 'Papers', phaseId: 1, start: '2027-03-15', end: '2027-03-15', notes: 'a, "b"', pcsNote: null, workload: 3, track: 'both', done: false, sort: 0, durationLocked: false, pinned: true, visibility: 'public', aoe: true, roles: [], checklist: [], links: [], recurrence: null, messageTemplate: null, handoff: null, reviewFlags: [], sourceRow: null, version: 1, updatedAt: '', updatedBy: null }
 		]
 	};
 	it('writes last year’s columns plus roles, visibility and pinned, and re-imports', async () => {
@@ -76,13 +76,13 @@ describe('export', () => {
 		const mapping = guessMapping(sheet.rows[0].map(String));
 		const { items, problems } = convertRows(sheet.rows, mapping, { headerRow: 0, roles: ['TPC'], defaultPhase: 'x' });
 		expect(problems).toEqual([]);
-		expect(items[0]).toMatchObject({ kind: 'milestone', title: 'Papers', start: '2027-03-15', roles: ['TPC'], phase: 'Phase A' });
+		expect(items[0]).toMatchObject({ kind: 'milestone', title: 'Papers', start: '2027-03-15', roles: [], phase: 'Phase A', visibility: 'public', pinned: true, aoe: true });
 		expect(sheet.rows[1].slice(10, 12)).toEqual(['public', true]);
 	});
 	it('writes CSV that parses back', () => {
 		const rows = parseCSV(writeCSV(data));
 		expect(rows[0]).toEqual(EXPORT_HEADERS);
-		expect(rows[1].slice(0, 4)).toEqual(['Phase A', 'Deadline: Papers', 'TPC', '2027-03-15']);
+		expect(rows[1].slice(0, 4)).toEqual(['Phase A', 'Deadline: Papers', '', '2027-03-15']);
 		expect(rows[1][6]).toBe('a, "b"');
 	});
 });

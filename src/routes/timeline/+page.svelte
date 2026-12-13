@@ -164,12 +164,17 @@
 				<button class="btn" onclick={newItem} title="Add an item (to the phase of the selected item, or the first phase)"><Icon name="plus" /> Item</button>
 			{/if}
 			<button class="btn ghost" onclick={() => plan.undo()} disabled={!plan.undoLabel} title="Undo your last change (Ctrl+Z)"><Icon name="undo" /> Undo</button>
-			<Popover label="Print or save as PDF" width={200} align="right">
-				{#snippet button()}<Icon name="print" /> PDF{/snippet}
-				<h3>Print, landscape</h3>
-				<button class="opt-l pbtn" onclick={() => printAs('A4')}>A4 <span class="meta">fits the width</span></button>
-				<button class="opt-l pbtn" onclick={() => printAs('A3')}>A3 <span class="meta">larger</span></button>
-				<p class="hint">Uses the current zoom and filters. Choose “Save as PDF” in the print dialog.</p>
+			<Popover label="Export or import" width={240} align="right">
+				{#snippet button()}<Icon name="dl" /> Export{/snippet}
+				<h3>Whole plan</h3>
+				<a class="opt-l pbtn" href="/export/plan.xlsx" download>Excel (.xlsx) <span class="meta">plan + deadlines</span></a>
+				<a class="opt-l pbtn" href="/export/plan.csv" download>CSV</a>
+				<a class="opt-l pbtn" href="/export/plan.json" download>JSON <span class="meta">everything</span></a>
+				<h3>This view as PDF</h3>
+				<button class="opt-l pbtn" onclick={() => printAs('A4')}>A4 landscape <span class="meta">fits the width</span></button>
+				<button class="opt-l pbtn" onclick={() => printAs('A3')}>A3 landscape <span class="meta">larger</span></button>
+				<p class="hint">PDF uses the current zoom and filters: choose “Save as PDF” in the print dialog.</p>
+				<a class="opt-l pbtn" href="/import"><Icon name="up" /> Import a spreadsheet…</a>
 			</Popover>
 		</div>
 		{#if data.compare && compareStats}
@@ -275,6 +280,8 @@
 		border: 0;
 		background: none;
 		text-align: left;
+		text-decoration: none;
+		color: var(--ink);
 	}
 	@media print {
 		.page {

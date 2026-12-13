@@ -7,7 +7,7 @@ import { toWorkload, WORKLOAD_DEFAULT, type Kind, type Workload } from './types.
 
 export type Cell = string | number | boolean | Date | null;
 
-export const TARGETS = ['phase', 'title', 'roles', 'start', 'end', 'done', 'notes', 'pcsNote', 'workload'] as const;
+export const TARGETS = ['phase', 'title', 'roles', 'start', 'end', 'done', 'notes', 'pcsNote', 'workload', 'kind', 'visibility', 'pinned', 'aoe', 'locked'] as const;
 export type Target = (typeof TARGETS)[number];
 export const TARGET_LABEL: Record<Target, string> = {
 	phase: 'Phase',
@@ -18,7 +18,12 @@ export const TARGET_LABEL: Record<Target, string> = {
 	done: 'Done',
 	notes: 'Notes',
 	pcsNote: 'PCS note',
-	workload: 'Workload (APC column)'
+	workload: 'Workload (APC column)',
+	kind: 'Kind (task, milestone, buffer)',
+	visibility: 'Visibility (milestones)',
+	pinned: 'Pinned (milestones)',
+	aoe: 'AoE (milestones)',
+	locked: 'Length locked (tasks)'
 };
 /** column index for each target, or null */
 export type Mapping = Record<Target, number | null>;
@@ -33,7 +38,12 @@ const KNOWN: Record<Target, RegExp> = {
 	done: /^(completed|done|status)$/i,
 	notes: /^(comments?|notes?)$/i,
 	pcsNote: /^pcs(\s*note)?$/i,
-	workload: /^(apc|apc workload|workload)$/i
+	workload: /^(apc|apc workload|workload)(\s*\(1.5\))?$/i,
+	kind: /^(kind|type)$/i,
+	visibility: /^visibility$/i,
+	pinned: /^pinned$/i,
+	aoe: /^(aoe|anywhere on earth)$/i,
+	locked: /^(locked|length locked)$/i
 };
 
 export function guessMapping(headers: string[]): Mapping {
@@ -145,6 +155,10 @@ export type Draft = {
 	notes: string | null;
 	pcsNote: string | null;
 	workload: Workload;
+	visibility: 'public' | 'internal' | null;
+	pinned: boolean;
+	aoe: boolean;
+	durationLocked: boolean;
 };
 export type Problem = { row: number; field: Target | 'row'; value: string; message: string };
 
@@ -178,7 +192,10 @@ export function convertRows(rows: Cell[][], mapping: Mapping, opts: { headerRow:
 			problems.push({ row: rowNo, field: 'start', value: `${start} > ${end}`, message: 'Start after end: dates swapped' });
 			[start, end] = [end, start];
 		}
-		const kind: Kind = deadline ? 'milestone' : 'task';
+		// a Kind column (our own export) wins; otherwise last year's "Deadline:" prefix
+		const kindCell = String(get(r, 'kind') ?? '').trim().toLowerCase();
+		const kind: Kind = kindCell === 'milestone' || kindCell === 'buffer' || kindCell === 'task' ? kindCell : deadline ? 'milestone' : 'task';
+		if (kindCell && kindCell !== kind) problems.push({ row: rowNo, field: 'kind', value: kindCell, message: `Unknown kind: imported as ${kind}` });
 		if (kind === 'milestone' && start && end && start !== end) {
 			problems.push({ row: rowNo, field: 'end', value: `${start} – ${end}`, message: 'A deadline has one date: the end date was used' });
 			start = end;
@@ -186,10 +203,17 @@ export function convertRows(rows: Cell[][], mapping: Mapping, opts: { headerRow:
 		if (!start) problems.push({ row: rowNo, field: 'start', value: '', message: 'No dates: imported as unscheduled' });
 		const roles = parseRoles(get(r, 'roles'), opts.roles);
 		if (roles.unknown.length) problems.push({ row: rowNo, field: 'roles', value: roles.unknown.join(', '), message: 'Unknown role, left out' });
+		if (kind === 'milestone' && roles.roles.length) {
+			problems.push({ row: rowNo, field: 'roles', value: roles.roles.join(', '), message: 'A deadline has no roles: left out' });
+			roles.roles = [];
+		}
 		const apc = String(get(r, 'workload') ?? '').trim();
-		// a level 1-5, or last year's free text ("high", "very high", "extreme")
-		const workload: Workload = /^[1-5]$/.test(apc) ? toWorkload(apc) : /extrem|very\s*high/i.test(apc) ? 5 : /high/i.test(apc) ? 4 : WORKLOAD_DEFAULT;
-		const notes = [String(get(r, 'notes') ?? '').trim(), apc ? `APC: ${apc}` : ''].filter(Boolean).join(' | ') || null;
+		const level = /^[1-5]$/.test(apc);
+		// a level 1-5, or last year's free text ("high", "very high", "extreme"); milestones carry none
+		const workload: Workload =
+			kind === 'milestone' ? WORKLOAD_DEFAULT : level ? toWorkload(apc) : /extrem|very\s*high/i.test(apc) ? 5 : /high/i.test(apc) ? 4 : WORKLOAD_DEFAULT;
+		// last year's free text is kept in the notes; a plain level is not
+		const notes = [String(get(r, 'notes') ?? '').trim(), apc && !level ? `APC: ${apc}` : ''].filter(Boolean).join(' | ') || null;
 		items.push({
 			row: rowNo,
 			kind,
@@ -201,7 +225,11 @@ export function convertRows(rows: Cell[][], mapping: Mapping, opts: { headerRow:
 			done: truthy(get(r, 'done')),
 			notes,
 			pcsNote: String(get(r, 'pcsNote') ?? '').trim() || null,
-			workload
+			workload,
+			visibility: kind === 'milestone' ? (/^public$/i.test(String(get(r, 'visibility') ?? '').trim()) ? 'public' : 'internal') : null,
+			pinned: kind === 'milestone' && truthy(get(r, 'pinned')),
+			aoe: kind === 'milestone' && truthy(get(r, 'aoe')),
+			durationLocked: kind !== 'milestone' && truthy(get(r, 'locked'))
 		});
 	}
 	return { items, problems };

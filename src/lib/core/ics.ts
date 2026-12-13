@@ -32,7 +32,7 @@ export function feedTasks(tasks: Task[], f: FeedFilter, isPublic: boolean): Task
 		if (f.scope === 'milestones' && t.kind !== 'milestone') return false;
 		const vis = t.kind === 'milestone' ? (t.visibility ?? 'internal') : 'internal';
 		if (f.visibility !== 'both' && vis !== f.visibility) return false;
-		if (f.roles.length && !t.roles.some((r) => f.roles.includes(r))) return false;
+		if (f.roles.length && t.kind !== 'milestone' && !t.roles.some((r) => f.roles.includes(r))) return false;
 		return true;
 	});
 }

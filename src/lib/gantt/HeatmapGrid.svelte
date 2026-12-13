@@ -2,34 +2,40 @@
 	import { goto } from '$app/navigation';
 	import { plan } from '#lib/client/plan.svelte.ts';
 	import { view } from './view.svelte.ts';
-	import { cellKey, heatmap, level, type Heatmap } from '#lib/core/heatmap.ts';
-	import { addDays, type ISODate } from '#lib/core/dates.ts';
+	import { cellKey, heatmap, level, type Heatmap, type Unit } from '#lib/core/heatmap.ts';
+	import { addDays, dow, isWeekend, weekStart, type ISODate } from '#lib/core/dates.ts';
 	import { fmtDate, fmtRange, MONTHS } from '#lib/core/format.ts';
 	import type { Scale } from './scale.ts';
 	import RoleChip from '#lib/ui/RoleChip.svelte';
 
-	let { from, to, scale, band = false }: { from: ISODate; to: ISODate; scale?: Scale; band?: boolean } = $props();
+	let { from, to, scale, band = false, unit: unitProp }: { from: ISODate; to: ISODate; scale?: Scale; band?: boolean; unit?: Unit } = $props();
+	// on the timeline band: days when a day is wide enough to see (week zoom), weeks otherwise
+	const unit = $derived<Unit>(unitProp ?? (band && scale && scale.px >= 14 ? 'day' : 'week'));
 	const roles = $derived(plan.data?.roles.map((r) => r.code) ?? []);
-	const h: Heatmap = $derived(heatmap(plan.tasks, roles, from, to));
-	let hover = $state<{ x: number; y: number; role: string; week: ISODate; score: number; n: number } | null>(null);
+	const h: Heatmap = $derived(heatmap(plan.tasks, roles, from, to, unit));
+	let hover = $state<{ x: number; y: number; role: string; start: ISODate; score: number; n: number } | null>(null);
 
-	function pick(role: string, week: ISODate) {
-		view.filters = { ...view.filters, roles: [role], week };
+	function pick(role: string, start: ISODate) {
+		// the timeline filter works by ISO week; a day opens its week
+		view.filters = { ...view.filters, roles: [role], week: weekStart(start) };
 		view.mode = 'full';
-		view.focusDate = week;
+		view.focusDate = start;
 		if (!location.pathname.startsWith('/timeline')) goto('/timeline');
 	}
-	const CW = 26;
+	const CW = $derived(unit === 'day' ? 12 : 26);
+	const GAP = $derived(unit === 'day' ? 1 : 2);
+	const when = (start: ISODate) => (unit === 'day' ? fmtDate(start, { weekday: true }) : `week ${fmtRange(start, addDays(start, 6))}`);
+	const weekend = (d: ISODate) => unit === 'day' && isWeekend(d);
 </script>
 
-<div class="heat" class:band role="table" aria-label="Workload per role and week">
+<div class="heat" class:band class:days={unit === 'day'} role="table" aria-label="Workload per role and {unit}" style="--gap:{GAP}px">
 	{#if !band}
 		<div class="hrow head" role="row">
 			<span class="rl" role="columnheader">Role</span>
 			{#each h.weeks as w, i (w.start)}
-				<span class="wk" role="columnheader" style:width="{CW}px" title="Week of {fmtDate(w.start, { year: true })}">
+				<span class="wk" role="columnheader" style:width="{CW}px" title={unit === 'day' ? fmtDate(w.start, { weekday: true, year: true }) : `Week of ${fmtDate(w.start, { year: true })}`}>
 					{#if i === 0 || w.start.slice(5, 7) !== h.weeks[i - 1].start.slice(5, 7)}<b>{MONTHS[Number(w.start.slice(5, 7)) - 1]}</b>{/if}
-					{w.iso}
+					{#if unit === 'week'}{w.iso}{:else if dow(w.start) === 1}{w.label}{/if}
 				</span>
 			{/each}
 		</div>
@@ -43,10 +49,11 @@
 					{@const lv = level(c?.score ?? 0, h.max)}
 					<button
 						class="cell l{lv}"
+						class:we={weekend(w.start)}
 						style:left={band && scale ? `${scale.x(w.start)}px` : undefined}
-						style:width={band && scale ? `${7 * scale.px}px` : `${CW}px`}
-						aria-label="{r}, week {w.iso} ({fmtRange(w.start, addDays(w.start, 6))}): score {c?.score ?? 0}"
-						onmouseenter={(e) => (hover = { x: e.clientX, y: e.clientY, role: r, week: w.start, score: c?.score ?? 0, n: c?.tasks.length ?? 0 })}
+						style:width={band && scale ? `${w.days * scale.px - (unit === 'day' ? 1 : 0)}px` : `${CW}px`}
+						aria-label="{r}, {when(w.start)}: score {c?.score ?? 0}"
+						onmouseenter={(e) => (hover = { x: e.clientX, y: e.clientY, role: r, start: w.start, score: c?.score ?? 0, n: c?.tasks.length ?? 0 })}
 						onmouseleave={() => (hover = null)}
 						onclick={() => pick(r, w.start)}
 					></button>
@@ -60,13 +67,13 @@
 			<span class="muted">Less</span>
 			{#each [0, 1, 2, 3, 4, 5] as l (l)}<i class="cell l{l}"></i>{/each}
 			<span class="muted">More</span>
-			<span class="muted note">Score = task-days in the week × workload level (1 very light … 3 normal … 5 very high). Highest this plan: {h.max}. Click a cell to see those tasks on the timeline.</span>
+			<span class="muted note">{unit === 'day' ? 'Score = the workload levels of the tasks running that day added up' : 'Score = task-days in the week × workload level'} (1 very light … 3 normal … 5 very high). Highest this plan: {h.max}. Click a cell to see those tasks on the timeline.</span>
 		</div>
 	{/if}
 
 {#if hover}
 	<div class="tip" style:left="{hover.x + 12}px" style:top="{hover.y + 14}px" role="tooltip">
-		<b>{hover.role}</b> · week {fmtRange(hover.week, addDays(hover.week, 6))}<br />
+		<b>{hover.role}</b> · {when(hover.start)}<br />
 		Score <b class="num">{hover.score}</b> from {hover.n} task{hover.n === 1 ? '' : 's'}
 	</div>
 {/if}
@@ -91,7 +98,7 @@
 	.band .rl {
 		position: sticky;
 		left: 0;
-		width: 360px;
+		width: var(--lw, 360px);
 		background: var(--bg);
 		border-right: 1px solid var(--line);
 		z-index: 2;
@@ -106,7 +113,19 @@
 	}
 	.cells {
 		display: flex;
-		gap: 2px;
+		gap: var(--gap);
+	}
+	.cell.we:not(.l0) {
+		opacity: 0.85;
+	}
+	.cell.we.l0 {
+		background: var(--sunk);
+	}
+	.days .wk {
+		overflow: visible;
+		text-align: left;
+		height: 14px;
+		white-space: nowrap;
 	}
 	.band .cells {
 		position: relative;
@@ -130,7 +149,10 @@
 	}
 	.head {
 		margin-top: 16px;
-		gap: 2px;
+		gap: var(--gap);
+	}
+	.days .cell {
+		border-radius: 2px;
 	}
 	.cell {
 		height: 22px;

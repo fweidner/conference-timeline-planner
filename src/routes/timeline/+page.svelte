@@ -30,7 +30,7 @@
 
 	const range = $derived(plan.data ? planRange(plan.data, today) : { from: today, to: today });
 	const px = $derived(
-		view.zoom === 'fit' ? Math.max(0.8, (width - 360 - (view.checksOpen ? 320 : 0) - 16) / (toDay(range.to) - toDay(range.from) + 1)) : ZOOM_PX[view.zoom]
+		view.zoom === 'fit' ? Math.max(0.8, (width - view.labelWidth - (view.checksOpen ? 320 : 0) - 16) / (toDay(range.to) - toDay(range.from) + 1)) : ZOOM_PX[view.zoom]
 	);
 	const scale = $derived(makeScale(range.from, range.to, px));
 	const issues = $derived(
@@ -63,6 +63,11 @@
 		}
 	});
 	const open = (id: string) => (view.drawerId = id);
+	function newItem() {
+		const sel = view.selected ? plan.task(view.selected) : null;
+		const phaseId = sel?.phaseId ?? plan.data?.phases.find((p) => !p.isHandoff)?.id;
+		if (phaseId !== undefined) gantt?.addItem(phaseId);
+	}
 
 	// Compare with a snapshot: changed dates get a ghost bar at their old position.
 	const ghosts = $derived.by(() => {
@@ -154,6 +159,9 @@
 				<button class="btn" aria-pressed={view.checksOpen} onclick={() => (view.checksOpen = !view.checksOpen)}>
 					<Icon name="alert" /> Checks <span class="count" class:warn={serious > 0} class:ok={issues.length === 0}>{issues.length}</span>
 				</button>
+			{/if}
+			{#if view.mode === 'full' && interactive}
+				<button class="btn" onclick={newItem} title="Add an item (to the phase of the selected item, or the first phase)"><Icon name="plus" /> Item</button>
 			{/if}
 			<button class="btn ghost" onclick={() => plan.undo()} disabled={!plan.undoLabel} title="Undo your last change (Ctrl+Z)"><Icon name="undo" /> Undo</button>
 			<Popover label="Print or save as PDF" width={200} align="right">

@@ -30,14 +30,8 @@
 		{/each}
 		<button class="btn sm ghost" onclick={() => set({ phases: [] })}>Show all phases</button>
 	</Popover>
-	<Popover label="More filters" active={!!(f.track || f.visibility || f.hideDone || f.when)} width={240}>
-		{#snippet button()}<Icon name="filter" size={12} /> {f.track || f.visibility || f.hideDone || f.when ? 'Filtered' : 'More'}{/snippet}
-		<h3>Track</h3>
-		<div class="seg">
-			{#each [[null, 'Both'], ['conference', 'Conference'], ['journal', 'Journal']] as [v, l] (l)}
-				<button class:on={f.track === v} onclick={() => set({ track: v as typeof f.track })}>{l}</button>
-			{/each}
-		</div>
+	<Popover label="More filters" active={!!(f.visibility || f.hideDone || f.when)} width={240}>
+		{#snippet button()}<Icon name="filter" size={12} /> {f.visibility || f.hideDone || f.when ? 'Filtered' : 'More'}{/snippet}
 		<h3>Visibility</h3>
 		<div class="seg">
 			{#each [[null, 'All'], ['public', 'Public'], ['internal', 'Internal']] as [v, l] (l)}

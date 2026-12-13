@@ -44,7 +44,7 @@ type SeedTask = {
 export type SeedFile = {
 	schema: number;
 	conference: { name: string; anchor: { id: string; label: string; date: string }; dates: { start: string; end: string } | null };
-	roles: { code: string; name: string }[];
+	roles: { code: string; name: string; description?: string }[];
 	phases: string[];
 	tasks: SeedTask[];
 };
@@ -99,8 +99,8 @@ export function seedPlan(seed: SeedFile, holidays: HolidayFile): SeedReport {
 		);
 		seed.roles.forEach((r, i) =>
 			db()
-				.prepare('INSERT INTO roles (code, plan_id, name, color, sort) VALUES (?, ?, ?, ?, ?)')
-				.run(r.code, planId, r.name, ROLE_COLORS[r.code] ?? EXTRA_ROLE_COLORS[i % EXTRA_ROLE_COLORS.length], i)
+				.prepare('INSERT INTO roles (code, plan_id, name, description, color, sort) VALUES (?, ?, ?, ?, ?, ?)')
+				.run(r.code, planId, r.name, r.description ?? null, ROLE_COLORS[r.code] ?? EXTRA_ROLE_COLORS[i % EXTRA_ROLE_COLORS.length], i)
 		);
 		const phaseIds = new Map<string, number>();
 		seed.phases.forEach((name, i) => {

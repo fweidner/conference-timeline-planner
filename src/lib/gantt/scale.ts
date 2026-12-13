@@ -3,6 +3,10 @@ import { MONTHS } from '../core/format.ts';
 import type { PlanData } from '../core/types.ts';
 
 export type Zoom = 'week' | 'month' | 'quarter' | 'fit';
+/** Item column on the timeline: default, narrowest and widest width in px. */
+export const LABEL_DEFAULT = 360;
+export const LABEL_MIN = 220;
+export const LABEL_MAX = 760;
 export const ZOOM_PX: Record<Exclude<Zoom, 'fit'>, number> = { week: 26, month: 8, quarter: 3 };
 export const ZOOMS: { id: Zoom; label: string }[] = [
 	{ id: 'week', label: 'Week' },

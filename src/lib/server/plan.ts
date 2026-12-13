@@ -146,7 +146,7 @@ export function listPhases(planId: number): Phase[] {
 }
 
 export function listRoles(planId: number): Role[] {
-	return db().prepare('SELECT code, name, color, sort FROM roles WHERE plan_id = ? ORDER BY sort').all(planId) as Role[];
+	return db().prepare('SELECT code, name, description, color, sort FROM roles WHERE plan_id = ? ORDER BY sort').all(planId) as Role[];
 }
 
 export function listHolidays(planId: number): Holiday[] {

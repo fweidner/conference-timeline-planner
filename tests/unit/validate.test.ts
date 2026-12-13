@@ -52,10 +52,8 @@ describe('validation rules', () => {
 
 describe('filters', () => {
 	const today = '2027-03-10';
-	it('roles, track, visibility, done', () => {
+	it('roles, visibility, done', () => {
 		expect(matches(task({}), { ...NO_FILTERS, roles: ['APC'] }, today)).toBe(false);
-		expect(matches(task({ track: 'both' }), { ...NO_FILTERS, track: 'journal' }, today)).toBe(true);
-		expect(matches(task({ track: 'conference' }), { ...NO_FILTERS, track: 'journal' }, today)).toBe(false);
 		expect(matches(task({ kind: 'milestone', visibility: 'public' }), { ...NO_FILTERS, visibility: 'public' }, today)).toBe(true);
 		expect(matches(task({}), { ...NO_FILTERS, visibility: 'public' }, today)).toBe(false);
 		expect(matches(task({ done: true }), { ...NO_FILTERS, hideDone: true }, today)).toBe(false);

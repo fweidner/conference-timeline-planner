@@ -27,9 +27,9 @@ describe('snapshots', () => {
 		const beforeDeps = deps();
 		const id = createSnapshot(u, 'Draft A');
 		commit(u, 'edit', 'x', [
-			{ op: 'update', id: 't004', patch: { title: 'Changed', start: '2026-12-20', end: '2026-12-20' } },
+			{ op: 'update', id: 'h001', patch: { title: 'Changed', start: '2026-12-20', end: '2026-12-20' } },
 			{ op: 'delete', id: 't003' },
-			{ op: 'removeDep', from: 't004', to: 't002' }
+			{ op: 'removeDep', from: 'h001', to: 't002' }
 		]);
 		const r = restoreSnapshot(u, id);
 		expect(visible(loadPlanData()!.tasks)).toEqual(before);
@@ -39,7 +39,7 @@ describe('snapshots', () => {
 	});
 	it('a restore is one undo step', () => {
 		const id = createSnapshot(u, 'A');
-		commit(u, 'edit', 'x', [{ op: 'update', id: 't004', patch: { title: 'Changed' } }]);
+		commit(u, 'edit', 'x', [{ op: 'update', id: 'h001', patch: { title: 'Changed' } }]);
 		const changed = visible(loadPlanData()!.tasks);
 		restoreSnapshot(u, id);
 		undoLast(u);

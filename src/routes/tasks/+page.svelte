@@ -230,6 +230,9 @@
 	.r {
 		text-align: right;
 	}
+	.tasks :global(.rbtn) {
+		flex-wrap: nowrap;
+	}
 	.ph th {
 		background: var(--surface);
 		font-weight: 600;

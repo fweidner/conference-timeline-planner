@@ -37,7 +37,7 @@
 	const when = (t: Task, key: string) => (key === 'starting' ? `starts ${countdown(t.start!, today, 'ago')}` : t.done ? 'done' : countdown(t.kind === 'milestone' ? t.start! : t.end!, today));
 </script>
 
-<svelte:head><title>Next {days} days · {plan.data?.plan.name ?? 'Timeline planner'}</title></svelte:head>
+<svelte:head><title>Upcoming tasks · {plan.data?.plan.name ?? 'Timeline planner'}</title></svelte:head>
 
 {#if !plan.data || !a}
 	<EmptyPlan />
@@ -46,8 +46,8 @@
 		<div class="content agenda">
 			<div class="head">
 				<div>
-					<h1>Next {days} days</h1>
-					<p class="sub">{fmtDate(today, { weekday: true, year: true })} · {plan.data.plan.name}</p>
+					<h1>Upcoming tasks</h1>
+					<p class="sub">Next {days} days from {fmtDate(today, { weekday: true, year: true })} · {plan.data.plan.name}</p>
 				</div>
 				<div class="seg" role="group" aria-label="Window">
 					{#each [7, 14, 30] as d (d)}<button aria-pressed={days === d} onclick={() => setWindow(d as 7 | 14 | 30)}>{d} days</button>{/each}
@@ -56,7 +56,7 @@
 			<div class="roles" role="group" aria-label="Roles">
 				<span class="muted small">Showing</span>
 				{#each plan.data.roles as r (r.code)}
-					<button class="rolebtn" aria-pressed={roles.includes(r.code)} onclick={() => toggle(r.code)} title={r.name}><RoleChip code={r.code} /></button>
+					<button class="rolebtn" aria-pressed={roles.includes(r.code)} onclick={() => toggle(r.code)} title="{r.name}{r.description ? `: ${r.description}` : ''}"><RoleChip code={r.code} /></button>
 				{/each}
 				{#if roles.length}<button class="btn sm ghost" onclick={() => (roles = [])}>All roles</button>{/if}
 				{#if data.roles.length && JSON.stringify(roles) !== JSON.stringify(data.roles)}<button class="btn sm ghost" onclick={() => (roles = [...data.roles])}>My roles</button>{/if}

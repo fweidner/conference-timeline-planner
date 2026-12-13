@@ -9,7 +9,6 @@
 		[
 			f.roles.length ? `roles ${f.roles.join(', ')}` : '',
 			f.phases.length ? `phases ${f.phases.map((id) => plan.phase(id)?.name).join(', ')}` : '',
-			f.track ? `${f.track} track` : '',
 			f.visibility ? `${f.visibility} only` : '',
 			f.hideDone ? 'done hidden' : '',
 			f.when === 'overdue' ? 'overdue only' : f.when === 'week' ? 'overdue or this week' : ''

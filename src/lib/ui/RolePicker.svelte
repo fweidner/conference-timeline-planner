@@ -1,23 +1,62 @@
 <script lang="ts">
 	import { plan } from '#lib/client/plan.svelte.ts';
 	import RoleChip from './RoleChip.svelte';
+	import { portal } from './portal.ts';
 
-	let { value, onchange, label = 'Roles' }: { value: string[]; onchange: (v: string[]) => void; label?: string } = $props();
+	type RoleInfo = { code: string; name: string; description?: string | null };
+	let {
+		value,
+		onchange,
+		label = 'Roles',
+		roles,
+		disabled = false
+	}: {
+		value: string[];
+		onchange: (v: string[]) => void;
+		label?: string;
+		/** Roles to offer; defaults to the loaded plan's roles. */
+		roles?: RoleInfo[];
+		disabled?: boolean;
+	} = $props();
+	const options = $derived(roles ?? plan.data?.roles ?? []);
 	let open = $state(false);
 	let root: HTMLElement;
+	let popEl = $state<HTMLElement>();
+	let btn: HTMLButtonElement;
+	let pos = $state('');
 	const toggle = (code: string) => onchange(value.includes(code) ? value.filter((c) => c !== code) : [...value, code]);
+
+	// The list sits on <body> with fixed coordinates: inside a timeline row it would be covered by the rows below.
+	function show() {
+		const r = btn.getBoundingClientRect();
+		const width = 340;
+		const left = Math.max(8, Math.min(r.left, window.innerWidth - width - 8));
+		const below = window.innerHeight - r.bottom;
+		pos = below < 300 && r.top > below ? `left:${left}px;bottom:${window.innerHeight - r.top + 4}px` : `left:${left}px;top:${r.bottom + 4}px`;
+		open = true;
+	}
+	const inside = (n: EventTarget | null) => !!n && (root.contains(n as Node) || !!popEl?.contains(n as Node));
 </script>
 
-<svelte:window onclick={(e) => open && !root.contains(e.target as Node) && (open = false)} />
+<svelte:window
+	onclick={(e) => open && !inside(e.target) && (open = false)}
+	onkeydown={(e) => open && e.key === 'Escape' && (open = false)}
+	onresize={() => (open = false)}
+	onscrollcapture={(e) => open && !inside(e.target) && (open = false)}
+/>
 
 <div class="rp" bind:this={root}>
-	<button type="button" class="rbtn" aria-haspopup="true" aria-expanded={open} aria-label="{label}: {value.join(', ') || 'none'}" onclick={() => (open = !open)}>
+	<button type="button" class="rbtn" aria-haspopup="true" aria-expanded={open} aria-label="{label}: {value.join(', ') || 'none'}" {disabled} bind:this={btn} onclick={() => (open ? (open = false) : show())}>
 		{#each value as r (r)}<RoleChip code={r} />{:else}<span class="none">no role</span>{/each}
 	</button>
 	{#if open}
-		<div class="pop">
-			{#each plan.data?.roles ?? [] as r (r.code)}
-				<label class="opt-l"><input type="checkbox" checked={value.includes(r.code)} onchange={() => toggle(r.code)} /> <RoleChip code={r.code} /> <span class="meta">{r.name}</span></label>
+		<div class="pop rpop" use:portal bind:this={popEl} style={pos} role="group" aria-label={label}>
+			{#each options as r (r.code)}
+				<label class="opt-l">
+					<input type="checkbox" checked={value.includes(r.code)} onchange={() => toggle(r.code)} />
+					<RoleChip code={r.code} />
+					<span class="txt"><span class="nm">{r.name}</span>{#if r.description}<span class="desc">{r.description}</span>{/if}</span>
+				</label>
 			{/each}
 		</div>
 	{/if}
@@ -46,12 +85,36 @@
 		font-size: 11px;
 		color: var(--warn);
 	}
-	.pop {
-		top: 28px;
-		left: 0;
-		min-width: 300px;
+	.rbtn:disabled {
+		cursor: default;
 	}
-	.meta {
-		white-space: nowrap;
+	.rbtn:disabled:hover {
+		border-color: transparent;
+	}
+	.rpop {
+		position: fixed;
+		z-index: 60;
+		width: 340px;
+	}
+	.pop .opt-l {
+		align-items: flex-start;
+	}
+	.pop .opt-l :global(.role) {
+		margin-top: 1px;
+	}
+	.txt {
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
+		min-width: 0;
+	}
+	.nm {
+		color: var(--ink);
+	}
+	.desc {
+		color: var(--ink-3);
+		font-size: 11.5px;
+		line-height: 1.35;
+		white-space: normal;
 	}
 </style>

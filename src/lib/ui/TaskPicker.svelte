@@ -13,6 +13,23 @@
 			.filter((t) => !exclude.includes(t.id) && (t.title.toLowerCase().includes(s) || t.id.toLowerCase() === s))
 			.slice(0, 8);
 	});
+	// The list is fixed to the viewport so a scrolling container (the drawer) cannot clip it;
+	// it opens upwards when there is no room below.
+	let input: HTMLInputElement;
+	let pos = $state('');
+	function place() {
+		if (!input) return;
+		const r = input.getBoundingClientRect();
+		const below = window.innerHeight - r.bottom;
+		const width = Math.max(r.width, 320);
+		const left = Math.min(r.left, window.innerWidth - width - 8);
+		pos = below < 280 && r.top > below
+			? `left:${left}px;width:${width}px;bottom:${window.innerHeight - r.top + 4}px`
+			: `left:${left}px;width:${width}px;top:${r.bottom + 4}px`;
+	}
+	$effect(() => {
+		if (results.length) place();
+	});
 	function pick(t: Task) {
 		onpick(t);
 		q = '';
@@ -25,11 +42,13 @@
 	}
 </script>
 
+<svelte:window onresize={() => results.length && place()} onscrollcapture={() => results.length && place()} />
+
 <div class="picker">
 	<!-- svelte-ignore a11y_autofocus -->
-	<input class="input sm" bind:value={q} {placeholder} {onkeydown} oninput={() => (active = 0)} aria-label={placeholder} role="combobox" aria-expanded={results.length > 0} aria-controls="picker-list" {autofocus} />
+	<input class="input sm" bind:this={input} bind:value={q} {placeholder} {onkeydown} oninput={() => (active = 0)} aria-label={placeholder} role="combobox" aria-expanded={results.length > 0} aria-controls="picker-list" {autofocus} />
 	{#if results.length}
-		<ul class="pop" id="picker-list" role="listbox">
+		<ul class="pop" id="picker-list" role="listbox" style={pos}>
 			{#each results as t, i (t.id)}
 				<li role="option" aria-selected={i === active}>
 					<button class="opt-l" class:act={i === active} onmousedown={(e) => { e.preventDefault(); pick(t); }}>
@@ -51,9 +70,10 @@
 		list-style: none;
 		margin: 0;
 		padding: 4px;
-		top: 30px;
-		left: 0;
-		right: 0;
+		position: fixed;
+		z-index: 60;
+		max-height: 300px;
+		overflow: auto;
 	}
 	.opt-l {
 		width: 100%;

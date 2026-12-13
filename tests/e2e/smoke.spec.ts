@@ -8,11 +8,11 @@ test('log in, drag a bar, resolve with shift, undo, export xlsx', async ({ page 
 	await page.getByRole('button', { name: 'Week', exact: true }).click();
 
 	const label = (id: string) => page.locator(`#row-${id} .bar`).first().getAttribute('aria-label');
-	// "Check IEEE Latex/Word Templates" (t004) is followed by "Release CfP" (t002)
-	const bar = page.locator('#row-t004 .bar').first();
+	// "IPC finalised; send final IPC list to web-chairs" (t023) is followed by "Welcome the IPC" (t024)
+	const bar = page.locator('#row-t023 .bar').first();
 	await bar.scrollIntoViewIfNeeded();
-	expect(await label('t004')).toContain('Mon 21 Dec');
-	expect(await label('t002')).toContain('Wed 23 Dec');
+	expect(await label('t023')).toContain('Tue 9 Feb');
+	expect(await label('t024')).toContain('10–18 Feb');
 
 	// drag three days to the right (week zoom: 26 px per day)
 	const box = (await bar.boundingBox())!;
@@ -27,14 +27,14 @@ test('log in, drag a bar, resolve with shift, undo, export xlsx', async ({ page 
 	await dialog.getByText('1 · Shift everything after it').click();
 	await dialog.getByRole('button', { name: 'Apply' }).click();
 	await expect(dialog).toBeHidden();
-	await expect.poll(() => label('t004')).toContain('Thu 24 Dec');
-	await expect.poll(() => label('t002')).toContain('Sat 26 Dec');
+	await expect.poll(() => label('t023')).toContain('Fri 12 Feb');
+	await expect.poll(() => label('t024')).toContain('13–21 Feb');
 
 	// undo with the keyboard restores both
 	await page.locator('h1, .toolbar').first().click({ position: { x: 5, y: 5 } }).catch(() => {});
 	await page.keyboard.press('Control+z');
-	await expect.poll(() => label('t004')).toContain('Mon 21 Dec');
-	await expect.poll(() => label('t002')).toContain('Wed 23 Dec');
+	await expect.poll(() => label('t023')).toContain('Tue 9 Feb');
+	await expect.poll(() => label('t024')).toContain('10–18 Feb');
 
 	// export xlsx
 	await page.goto('/tasks');

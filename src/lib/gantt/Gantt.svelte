@@ -11,6 +11,8 @@
 	import type { Phase, Task } from '#lib/core/types.ts';
 	import Icon from '#lib/ui/Icon.svelte';
 	import RoleChip from '#lib/ui/RoleChip.svelte';
+	import RolePicker from '#lib/ui/RolePicker.svelte';
+	import { LABEL_MAX, LABEL_MIN } from './scale.ts';
 	import HeatmapGrid from './HeatmapGrid.svelte';
 	import { resolvePlaceholders } from '#lib/core/placeholders.ts';
 
@@ -33,7 +35,7 @@
 		children?: import('svelte').Snippet<[{ rowsY: Record<string, number> }]>;
 	} = $props();
 
-	const LW = 360;
+	const LW = $derived(view.labelWidth);
 	const PH = 34;
 	const RH = 28;
 
@@ -181,6 +183,50 @@
 	function cancelDrag(e: KeyboardEvent) {
 		if (drag && e.key === 'Escape') drag = null;
 	}
+	// ----- item column width -----
+	function setLabelWidth(w: number) {
+		view.labelWidth = Math.round(Math.min(LABEL_MAX, Math.max(LABEL_MIN, w)));
+		view.save();
+	}
+	function startResize(e: PointerEvent) {
+		if (e.button !== 0) return;
+		e.preventDefault();
+		const x0 = e.clientX;
+		const w0 = LW;
+		const move = (ev: PointerEvent) => (view.labelWidth = Math.round(Math.min(LABEL_MAX, Math.max(LABEL_MIN, w0 + ev.clientX - x0))));
+		const up = () => {
+			window.removeEventListener('pointermove', move);
+			window.removeEventListener('pointerup', up);
+			document.body.classList.remove('col-resizing');
+			view.save();
+		};
+		document.body.classList.add('col-resizing');
+		window.addEventListener('pointermove', move);
+		window.addEventListener('pointerup', up);
+	}
+
+	// ----- add an item from a phase row -----
+	/** New items start on today (or at the phase's start when today is outside it) and go through the engine for their dates. */
+	export async function addItem(phaseId: number) {
+		const row = rows.find((r) => r.kind === 'phase' && r.phase.id === phaseId) as Extract<Row, { kind: 'phase' }> | undefined;
+		const from = row?.from ?? null;
+		const to = row?.to ?? null;
+		const t = await plan.create({ title: 'New item', phaseId });
+		if (!t) return;
+		const start = from && to && (today < from || today > to) ? from : today;
+		await plan.reschedule({ type: 'set', taskId: t.id, start, end: addDays(start, 2) });
+		if (view.collapsed.includes(phaseId)) view.toggleCollapsed(phaseId);
+		view.focusTask(t.id);
+		onopen?.(t.id);
+		await tick();
+		renaming = t.id;
+		await tick();
+		// focus the title so typing names the new item (and cannot re-press the + button)
+		const box = document.querySelector<HTMLInputElement>(`#row-${CSS.escape(t.id)} input.rename`);
+		box?.focus();
+		box?.select();
+	}
+
 	async function rename(t: Task, v: string) {
 		if (renaming !== t.id) return; // Enter already saved; the blur that follows must not save again
 		renaming = null;
@@ -245,6 +291,26 @@
 				<div class="g-corner" role="columnheader">
 					<div class="ch"><span>{plural(taskRows.length, 'item')}</span><span>Days</span></div>
 					<div class="ch lane">Conferences</div>
+					<div
+						class="colresize no-print"
+						role="separator"
+						aria-orientation="vertical"
+						aria-label="Item column width"
+						aria-valuemin={LABEL_MIN}
+						aria-valuemax={LABEL_MAX}
+						aria-valuenow={LW}
+						tabindex="0"
+						title="Drag to resize the item column (double-click to reset)"
+						onpointerdown={startResize}
+						ondblclick={() => setLabelWidth(360)}
+						onkeydown={(e) => {
+							if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+								e.preventDefault();
+								e.stopPropagation();
+								setLabelWidth(LW + (e.key === 'ArrowRight' ? 20 : -20));
+							}
+						}}
+					></div>
 				</div>
 				<div class="g-scale" style:width="{scale.width}px" role="columnheader" aria-label="Dates, {scale.from} to {scale.to}">
 					{#each scale.months as m (m.x)}
@@ -307,6 +373,9 @@
 								<span class="sw"></span><span class="t">{r.phase.name}</span>
 								<span class="pbar" aria-hidden="true"><i style:width="{(r.done / r.items.length) * 100}%"></i></span>
 								<span class="prog num" aria-label="{r.done} of {r.items.length} done">{r.done} / {r.items.length}</span>
+								{#if interactive}
+									<button class="addbtn" aria-label="Add an item to {r.phase.name}" title="Add an item to {r.phase.name}" onclick={() => addItem(r.phase.id)}><Icon name="plus" size={12} /></button>
+								{/if}
 							</div>
 							<div class="g-track" style:width="{scale.width}px" role="gridcell">
 								{#if r.from && r.to}<div class="rollup" style:left="{scale.x(r.from)}px" style:width="{scale.w(r.from, r.to)}px"></div>{/if}
@@ -340,13 +409,19 @@
 								{/if}
 								{#if renaming === t.id}
 									<!-- svelte-ignore a11y_autofocus -->
-									<input class="rename" value={t.title} autofocus aria-label="Rename" onkeydown={(e) => { if (e.key === 'Enter') rename(t, e.currentTarget.value); if (e.key === 'Escape') renaming = null; }} onblur={(e) => rename(t, e.currentTarget.value)} />
+									<input class="rename" value={t.title} autofocus aria-label="Rename" onfocus={(e) => e.currentTarget.select()} onkeydown={(e) => { if (e.key === 'Enter') rename(t, e.currentTarget.value); if (e.key === 'Escape') renaming = null; }} onblur={(e) => rename(t, e.currentTarget.value)} />
 								{:else}
 									<button class="t" class:tms={t.kind === 'milestone'} class:done={t.done} onclick={() => select(t.id)} ondblclick={() => interactive && (renaming = t.id)} title="{t.title}{interactive ? ' · double-click to rename' : ''}">{t.title}</button>
 								{/if}
 								{#if t.reviewFlags.length}<span class="badge-review" title={t.reviewFlags.join('\n')}>review</span>{/if}
 								{#if stale(t)}<span class="badge-review" title="Dates changed since the message was last copied">✉ dates changed</span>{/if}
-								<span class="roles">{#each t.roles as code (code)}<RoleChip {code} />{/each}</span>
+								<span class="roles">
+									{#if interactive}
+										<RolePicker value={t.roles} label="Roles of {t.title}" onchange={(roles) => plan.patch(t.id, { roles })} />
+									{:else}
+										{#each t.roles as code (code)}<RoleChip {code} />{/each}
+									{/if}
+								</span>
 								<span class="dur num">{t.kind === 'milestone' ? '◆' : `${L}d`}</span>
 							</div>
 							<!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -764,6 +839,61 @@
 	.g-cell .roles {
 		display: flex;
 		gap: 3px;
+		flex: none;
+	}
+	.g-cell .roles :global(.rbtn) {
+		flex-wrap: nowrap;
+		min-height: 22px;
+		padding: 1px 3px;
+	}
+	.addbtn {
+		border: 1px solid transparent;
+		background: none;
+		color: var(--ink-3);
+		border-radius: 5px;
+		width: 22px;
+		height: 22px;
+		display: grid;
+		place-items: center;
+		cursor: pointer;
+		flex: none;
+	}
+	.addbtn:hover,
+	.addbtn:focus-visible {
+		border-color: var(--line-2);
+		color: var(--ink);
+		background: var(--bg);
+	}
+	.colresize {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		right: -4px;
+		width: 8px;
+		cursor: col-resize;
+		z-index: 2;
+	}
+	.colresize::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: 3px;
+		width: 2px;
+		background: transparent;
+		transition: background 0.15s ease;
+	}
+	.colresize:hover::after,
+	.colresize:focus-visible::after,
+	:global(body.col-resizing) .colresize::after {
+		background: var(--focus);
+	}
+	.colresize:focus-visible {
+		outline: none;
+	}
+	:global(body.col-resizing) {
+		cursor: col-resize;
+		user-select: none;
 	}
 	.g-cell .dur {
 		width: 30px;

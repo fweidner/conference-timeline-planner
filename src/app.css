@@ -137,7 +137,13 @@
 html,
 body {
 	margin: 0;
+}
+html {
 	height: 100%;
+}
+/* min-height, not height: a fixed body height would let the sticky top bar scroll away on long pages */
+body {
+	min-height: 100%;
 }
 body {
 	font: 14px/1.45 var(--font);

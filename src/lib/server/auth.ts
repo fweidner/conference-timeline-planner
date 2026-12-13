@@ -10,6 +10,8 @@ export type UserPrefs = {
 	alwaysShift?: boolean;
 	layers?: { weekends?: boolean; traditionsOff?: string[]; conferencesOff?: number[]; heatmap?: boolean };
 	window?: 7 | 14 | 30;
+	/** Width of the item column on the timeline, in px. */
+	labelWidth?: number;
 };
 
 export type SessionUser = {

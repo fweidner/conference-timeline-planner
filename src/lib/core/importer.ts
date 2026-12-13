@@ -3,7 +3,7 @@
  * Nothing that can't be parsed is dropped silently: it is listed as a problem.
  */
 import { fromDay, isISODate, type ISODate } from './dates.ts';
-import type { Kind, Workload } from './types.ts';
+import { toWorkload, WORKLOAD_DEFAULT, type Kind, type Workload } from './types.ts';
 
 export type Cell = string | number | boolean | Date | null;
 
@@ -187,7 +187,8 @@ export function convertRows(rows: Cell[][], mapping: Mapping, opts: { headerRow:
 		const roles = parseRoles(get(r, 'roles'), opts.roles);
 		if (roles.unknown.length) problems.push({ row: rowNo, field: 'roles', value: roles.unknown.join(', '), message: 'Unknown role, left out' });
 		const apc = String(get(r, 'workload') ?? '').trim();
-		const workload: Workload = /extrem|very\s*high/i.test(apc) ? 'very_high' : /high/i.test(apc) ? 'high' : 'normal';
+		// a level 1-5, or last year's free text ("high", "very high", "extreme")
+		const workload: Workload = /^[1-5]$/.test(apc) ? toWorkload(apc) : /extrem|very\s*high/i.test(apc) ? 5 : /high/i.test(apc) ? 4 : WORKLOAD_DEFAULT;
 		const notes = [String(get(r, 'notes') ?? '').trim(), apc ? `APC: ${apc}` : ''].filter(Boolean).join(' | ') || null;
 		items.push({
 			row: rowNo,

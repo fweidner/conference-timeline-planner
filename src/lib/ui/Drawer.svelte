@@ -3,7 +3,7 @@
 	import { view } from '#lib/gantt/view.svelte.ts';
 	import { spanDays, addDays } from '#lib/core/dates.ts';
 	import { countdown } from '#lib/core/format.ts';
-	import { WORKLOAD_LABEL, type Task, type TaskPatch } from '#lib/core/types.ts';
+	import { WORKLOAD_LABEL, WORKLOADS, type Task, type TaskPatch } from '#lib/core/types.ts';
 	import { todayLocal } from '#lib/core/dates.ts';
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
@@ -176,8 +176,8 @@
 			<div class="grid2">
 				<div class="field">
 					<label for="d-work">Workload</label>
-					<select class="input" id="d-work" value={t.workload} onchange={(e) => save({ workload: e.currentTarget.value as Task['workload'] })}>
-						{#each Object.entries(WORKLOAD_LABEL) as [k, v] (k)}<option value={k}>{v}</option>{/each}
+					<select class="input" id="d-work" value={t.workload} onchange={(e) => save({ workload: Number(e.currentTarget.value) as Task['workload'] })}>
+						{#each WORKLOADS as w (w)}<option value={w}>{WORKLOAD_LABEL[w]}</option>{/each}
 					</select>
 				</div>
 				<div class="field done">

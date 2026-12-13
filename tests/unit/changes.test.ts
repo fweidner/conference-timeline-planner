@@ -56,6 +56,7 @@ describe('version checks', () => {
 	});
 	it('rejects invalid values', () => {
 		expect(() => commit(alice, 'edit', 'x', [{ op: 'update', id: 'h001', patch: { workload: 'extreme' as never } }])).toThrow(ChangeError);
+		expect(() => commit(alice, 'edit', 'x', [{ op: 'update', id: 'h001', patch: { workload: 6 as never } }])).toThrow(ChangeError);
 		expect(() => commit(alice, 'edit', 'x', [{ op: 'update', id: 'h001', patch: { title: '  ' } }])).toThrow(ChangeError);
 	});
 });

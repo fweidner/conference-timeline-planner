@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { plan } from '#lib/client/plan.svelte.ts';
 	import { spanDays } from '#lib/core/dates.ts';
-	import { WORKLOAD_LABEL, type Task, type Workload } from '#lib/core/types.ts';
+	import { WORKLOAD_LABEL, WORKLOADS, type Task, type Workload } from '#lib/core/types.ts';
 	import Icon from '#lib/ui/Icon.svelte';
 	import RolePicker from '#lib/ui/RolePicker.svelte';
 	import EmptyPlan from '#lib/ui/EmptyPlan.svelte';
@@ -134,8 +134,8 @@
 							</td>
 							<td class="r num muted">{t.kind === 'milestone' ? '◆' : (len(t) ?? '—')}</td>
 							<td>
-								<select class="cell" value={t.workload} aria-label="Workload" onchange={(e) => plan.patch(t.id, { workload: e.currentTarget.value as Workload })}>
-									{#each Object.entries(WORKLOAD_LABEL) as [k, v] (k)}<option value={k}>{v}</option>{/each}
+								<select class="cell" value={t.workload} aria-label="Workload" onchange={(e) => plan.patch(t.id, { workload: Number(e.currentTarget.value) as Workload })}>
+									{#each WORKLOADS as w (w)}<option value={w}>{WORKLOAD_LABEL[w]}</option>{/each}
 								</select>
 							</td>
 							<td><div class="flags">

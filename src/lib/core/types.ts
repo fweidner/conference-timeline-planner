@@ -1,15 +1,26 @@
 import type { ISODate } from './dates.ts';
 
 export type Kind = 'task' | 'milestone' | 'buffer';
-export type Workload = 'normal' | 'high' | 'very_high';
+/** 1 very light · 2 light · 3 normal · 4 high · 5 very high */
+export type Workload = 1 | 2 | 3 | 4 | 5;
 export type Track = 'conference' | 'journal' | 'both';
 export type Visibility = 'public' | 'internal';
 
 export const KINDS: Kind[] = ['task', 'milestone', 'buffer'];
-export const WORKLOADS: Workload[] = ['normal', 'high', 'very_high'];
+export const WORKLOADS: Workload[] = [1, 2, 3, 4, 5];
 export const TRACKS: Track[] = ['conference', 'journal', 'both'];
-export const WORKLOAD_LABEL: Record<Workload, string> = { normal: 'Normal', high: 'High', very_high: 'Very high' };
-export const WORKLOAD_WEIGHT: Record<Workload, number> = { normal: 1, high: 2, very_high: 3 };
+export const WORKLOAD_LABEL: Record<Workload, string> = { 1: '1 · Very light', 2: '2 · Light', 3: '3 · Normal', 4: '4 · High', 5: '5 · Very high' };
+/** From this level up a task shows as a crunch on the timeline. */
+export const WORKLOAD_HIGH: Workload = 4;
+export const WORKLOAD_DEFAULT: Workload = 3;
+/** A level, or an old value ('normal' | 'high' | 'very_high' from snapshots, the change log or files); anything else is normal. */
+export function toWorkload(v: unknown): Workload {
+	const n = typeof v === 'string' && /^\s*[1-5]\s*$/.test(v) ? Number(v) : v;
+	if (typeof n === 'number' && WORKLOADS.includes(n as Workload)) return n as Workload;
+	if (v === 'very_high') return 5;
+	if (v === 'high') return 4;
+	return WORKLOAD_DEFAULT;
+}
 
 export type ChecklistItem = { text: string; done: boolean };
 export type Link = { label: string; url: string };

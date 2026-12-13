@@ -2,7 +2,6 @@
 import ExcelJS from 'exceljs';
 import type { Cell } from '../core/importer.ts';
 import type { PlanData, Task } from '../core/types.ts';
-import { WORKLOAD_LABEL } from '../core/types.ts';
 import { toCSV } from '../core/csv.ts';
 
 export type Sheet = { name: string; rows: Cell[][] };
@@ -39,9 +38,9 @@ export async function readXlsx(buf: ArrayBuffer): Promise<Sheet[]> {
 }
 
 /** Columns of last year's sheet, then the extra ones. */
-export const EXPORT_HEADERS = ['Task', 'Tasks', 'Responsible', 'Start Date', 'End Date', 'Completed', 'Comments', 'PCS', 'APC', 'Roles', 'Visibility', 'Pinned', 'Kind', 'Id', 'Locked'];
+export const EXPORT_HEADERS = ['Task', 'Tasks', 'Responsible', 'Start Date', 'End Date', 'Completed', 'Comments', 'PCS', 'Workload', 'Roles', 'Visibility', 'Pinned', 'Kind', 'Id', 'Locked'];
 
-export function exportRows(d: PlanData): (string | Date | boolean | null)[][] {
+export function exportRows(d: PlanData): (string | number | Date | boolean | null)[][] {
 	const phase = new Map(d.phases.map((p) => [p.id, p]));
 	const tasks = [...d.tasks].sort(
 		(a, b) => (phase.get(a.phaseId)?.sort ?? 0) - (phase.get(b.phaseId)?.sort ?? 0) || (a.start ?? '9').localeCompare(b.start ?? '9') || a.sort - b.sort
@@ -56,7 +55,7 @@ export function exportRows(d: PlanData): (string | Date | boolean | null)[][] {
 		t.done,
 		t.notes ?? '',
 		t.pcsNote ?? '',
-		t.workload === 'normal' ? '' : WORKLOAD_LABEL[t.workload],
+		t.workload,
 		t.roles.join(', '),
 		t.kind === 'milestone' ? (t.visibility ?? 'internal') : '',
 		t.pinned,

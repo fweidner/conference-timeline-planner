@@ -42,8 +42,8 @@ describe('xlsx import of last year’s layout (synthetic fixture)', () => {
 		expect(by('Send reminders')).toMatchObject({ phase: 'Committee', roles: ['TPC'], start: '2026-01-19', end: '2026-01-20' });
 		expect(by('Abstracts')).toMatchObject({ kind: 'milestone', roles: [], start: '2026-03-09', pcsNote: 'Phase: Submission' });
 		expect(by('Papers')).toMatchObject({ kind: 'milestone', start: '2026-03-16', end: '2026-03-16' });
-		expect(by('Assign reviewers')).toMatchObject({ roles: ['PC', 'APC'], workload: 'high', notes: 'APC: high workload APC' });
-		expect(by('Meeting with all chairs')).toMatchObject({ roles: ['TPC', 'APC', 'TVCG'], workload: 'very_high' });
+		expect(by('Assign reviewers')).toMatchObject({ roles: ['PC', 'APC'], workload: 4, notes: 'APC: high workload APC' });
+		expect(by('Meeting with all chairs')).toMatchObject({ roles: ['TPC', 'APC', 'TVCG'], workload: 5 });
 		expect(by('Some task without dates')).toMatchObject({ start: null, end: null });
 	});
 	it('lists what it could not parse instead of dropping it', async () => {
@@ -66,7 +66,7 @@ describe('export', () => {
 		holidays: [],
 		conferences: [],
 		tasks: [
-			{ id: 'm1', kind: 'milestone', title: 'Papers', phaseId: 1, start: '2027-03-15', end: '2027-03-15', notes: 'a, "b"', pcsNote: null, workload: 'normal', track: 'both', done: false, sort: 0, durationLocked: false, pinned: true, visibility: 'public', aoe: true, roles: ['TPC'], checklist: [], links: [], recurrence: null, messageTemplate: null, handoff: null, reviewFlags: [], sourceRow: null, version: 1, updatedAt: '', updatedBy: null }
+			{ id: 'm1', kind: 'milestone', title: 'Papers', phaseId: 1, start: '2027-03-15', end: '2027-03-15', notes: 'a, "b"', pcsNote: null, workload: 3, track: 'both', done: false, sort: 0, durationLocked: false, pinned: true, visibility: 'public', aoe: true, roles: ['TPC'], checklist: [], links: [], recurrence: null, messageTemplate: null, handoff: null, reviewFlags: [], sourceRow: null, version: 1, updatedAt: '', updatedBy: null }
 		]
 	};
 	it('writes last year’s columns plus roles, visibility and pinned, and re-imports', async () => {

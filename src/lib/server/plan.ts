@@ -10,6 +10,7 @@ import type {
 	Role,
 	Task
 } from '../core/types.ts';
+import { toWorkload } from '../core/types.ts';
 
 export type TaskRow = {
 	id: string;
@@ -21,7 +22,7 @@ export type TaskRow = {
 	end: string | null;
 	notes: string | null;
 	pcs_note: string | null;
-	workload: Task['workload'];
+	workload_level: number;
 	track: Task['track'];
 	done: number;
 	sort: number;
@@ -55,7 +56,7 @@ export function rowToTask(r: TaskRow): Task {
 		end: r.end,
 		notes: r.notes,
 		pcsNote: r.pcs_note,
-		workload: r.workload,
+		workload: toWorkload(r.workload_level),
 		track: r.track,
 		done: !!r.done,
 		sort: r.sort,
@@ -86,7 +87,7 @@ export const COLUMNS: Record<string, { col: string; enc: (v: unknown) => unknown
 	end: { col: 'end', enc: (v) => v ?? null },
 	notes: { col: 'notes', enc: (v) => (v ? String(v) : null) },
 	pcsNote: { col: 'pcs_note', enc: (v) => (v ? String(v) : null) },
-	workload: { col: 'workload', enc: (v) => v },
+	workload: { col: 'workload_level', enc: (v) => toWorkload(v) },
 	track: { col: 'track', enc: (v) => v },
 	done: { col: 'done', enc: (v) => (v ? 1 : 0) },
 	sort: { col: 'sort', enc: (v) => Number(v) },

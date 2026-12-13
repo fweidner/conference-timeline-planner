@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { tick } from 'svelte';
+	import { page } from '$app/state';
 	import { plan } from '#lib/client/plan.svelte.ts';
 	import { spanDays } from '#lib/core/dates.ts';
 	import { WORKLOAD_DEFAULT, WORKLOAD_LABEL, WORKLOADS, type Task, type Workload } from '#lib/core/types.ts';
@@ -8,6 +10,8 @@
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import Drawer from '#lib/ui/Drawer.svelte';
 	import { view } from '#lib/gantt/view.svelte.ts';
+	import PhaseMenu from '#lib/gantt/PhaseMenu.svelte';
+	import type { Phase } from '#lib/core/types.ts';
 
 	let { data } = $props();
 	$effect.pre(() => {
@@ -30,6 +34,30 @@
 		});
 	});
 	const total = $derived(plan.tasks.length);
+
+	// ----- phases (admins): the same actions as on the timeline -----
+	const managePhases = $derived(!!page.data.user?.isAdmin);
+	const phaseIds = $derived(plan.data?.phases.map((p) => p.id) ?? []);
+	let renamingPhase = $state<number | null>(null);
+	async function renamePhase(id: number) {
+		if (!managePhases) return;
+		renamingPhase = id;
+		await tick();
+		const box = document.querySelector<HTMLInputElement>(`#tphase-${id} input.rename`);
+		box?.scrollIntoView({ block: 'center' });
+		box?.focus();
+		box?.select();
+	}
+	async function savePhaseName(p: Phase, v: string) {
+		if (renamingPhase !== p.id) return; // Enter already saved; the blur that follows must not save again
+		renamingPhase = null;
+		const name = v.trim();
+		if (name && name !== p.name) await plan.updatePhase(p.id, { name });
+	}
+	async function newPhase() {
+		const id = await plan.addPhase('New phase');
+		if (id !== null) renamePhase(id);
+	}
 
 	function setDate(t: Task, field: 'start' | 'end', v: string) {
 		if (!v) {
@@ -63,6 +91,7 @@
 		<span class="muted num">{total} items</span>
 		<span class="spacer"></span>
 		<label class="search"><Icon name="search" /><input class="input sm" placeholder="Filter by title, id or role" bind:value={filter} aria-label="Filter tasks" /></label>
+		{#if managePhases}<button class="btn" onclick={newPhase} title="Add a phase (before Hand-offs). Rename, recolour, reorder or delete a phase from the ⋯ on its header."><Icon name="plus" /> Phase</button>{/if}
 		<a class="btn ghost" href="/import"><Icon name="up" /> Import</a>
 		<button class="btn" onclick={() => plan.undo()} disabled={!plan.undoLabel} title="Undo your last change (Ctrl+Z)"><Icon name="undo" /> Undo</button>
 	</div>
@@ -85,10 +114,19 @@
 			{#each groups as g (g.phase.id)}
 				<tbody style="--pc:var(--p{g.phase.color});--ps:var(--p{g.phase.color}s)">
 					<tr class="ph">
-						<th colspan="10" scope="rowgroup">
-							<span class="sw"></span>{g.phase.name}
+						<th colspan="10" scope="rowgroup" id="tphase-{g.phase.id}"><div class="phh">
+							<span class="sw"></span>
+							{#if renamingPhase === g.phase.id}
+								<input class="cell rename" value={g.phase.name} maxlength="80" aria-label="Phase name" onkeydown={(e) => { if (e.key === 'Enter') savePhaseName(g.phase, e.currentTarget.value); if (e.key === 'Escape') renamingPhase = null; }} onblur={(e) => savePhaseName(g.phase, e.currentTarget.value)} />
+							{:else if managePhases && !g.phase.isHandoff}
+								<!-- svelte-ignore a11y_no_static_element_interactions (keyboard: Rename in the phase menu) -->
+								<span ondblclick={() => renamePhase(g.phase.id)} title="{g.phase.name} · double-click to rename">{g.phase.name}</span>
+							{:else}
+								<span>{g.phase.name}</span>
+							{/if}
 							<span class="prog num">{g.done} / {g.items.length}</span>
-						</th>
+							{#if managePhases}<span class="pm no-print"><PhaseMenu phase={g.phase} shown={phaseIds} onrename={() => renamePhase(g.phase.id)} /></span>{/if}
+						</div></th>
 					</tr>
 					{#each g.items as t (t.id)}
 						<tr class:done={t.done} class:ms={t.kind === 'milestone'} data-task={t.id}>
@@ -238,6 +276,18 @@
 		font-size: 12.5px;
 		padding: 9px 10px;
 		border-top: 1px solid var(--line);
+	}
+	.phh {
+		display: flex;
+		align-items: center;
+		min-height: 22px;
+	}
+	.phh .rename {
+		font-weight: 600;
+		width: 320px;
+	}
+	.pm {
+		margin-left: 6px;
 	}
 	.ph .sw {
 		display: inline-block;

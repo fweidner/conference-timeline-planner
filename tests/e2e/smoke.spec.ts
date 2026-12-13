@@ -76,6 +76,36 @@ test('admins add, rename, recolour, reorder and delete phases on the timeline', 
 	await expect(header).toHaveCount(0);
 });
 
+test('admins add, rename, reorder and delete phases in the Tasks view', async ({ page }) => {
+	await login(page);
+	await page.goto('/tasks');
+
+	await page.getByRole('button', { name: 'Phase', exact: true }).click();
+	const box = page.getByRole('textbox', { name: 'Phase name' });
+	await expect(box).toBeFocused();
+	await box.fill('E2E tasks phase');
+	await box.press('Enter');
+	const header = page.locator('tr.ph', { hasText: 'E2E tasks phase' });
+	await expect(header).toBeVisible();
+
+	// rename by double-click
+	await header.getByText('E2E tasks phase').dblclick();
+	await box.fill('E2E tasks renamed');
+	await box.press('Enter');
+	const renamed = page.locator('tr.ph', { hasText: 'E2E tasks renamed' });
+	await expect(renamed).toBeVisible();
+
+	const menu = () => renamed.getByRole('button', { name: 'Phase options for E2E tasks renamed' });
+	const before = await renamed.evaluate((n) => (n as HTMLElement).offsetTop);
+	await menu().click();
+	await page.getByRole('menuitem', { name: 'Move up' }).click();
+	await expect.poll(() => renamed.evaluate((n) => (n as HTMLElement).offsetTop)).toBeLessThan(before);
+
+	await menu().click();
+	await page.getByRole('menuitem', { name: 'Delete phase' }).click();
+	await expect(renamed).toHaveCount(0);
+});
+
 test('a new item and a new phase stay visible while a role filter hides them', async ({ page }) => {
 	await login(page);
 	await page.goto('/timeline');

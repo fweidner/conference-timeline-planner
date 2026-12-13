@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { enhance } from '$app/forms';
+	import { untrack } from 'svelte';
 	import Icon from './Icon.svelte';
 	import type { SessionUser } from '#lib/server/auth.ts';
 
@@ -17,6 +18,13 @@
 		href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);
 
 	let menuOpen = $state(false);
+	const THEMES = ['system', 'light', 'dark'] as const;
+	let theme = $state<(typeof THEMES)[number]>(untrack(() => user.prefs.theme ?? 'system'));
+	function cycleTheme() {
+		theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+		document.documentElement.dataset.theme = theme;
+		fetch('/api/prefs', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ theme }) });
+	}
 	const initials = $derived((user.displayName || user.username).slice(0, 2).toUpperCase());
 </script>
 
@@ -50,6 +58,8 @@
 			<div class="pop menu" role="menu" tabindex="-1" onkeydown={(e) => e.key === 'Escape' && (menuOpen = false)}>
 				<a class="opt-l" role="menuitem" href="/account" onclick={() => (menuOpen = false)}><Icon name="user" /> Account</a>
 				<a class="opt-l" role="menuitem" href="/feeds" onclick={() => (menuOpen = false)}><Icon name="feed" /> Calendar feeds</a>
+				<a class="opt-l" role="menuitem" href="/snapshots" onclick={() => (menuOpen = false)}><Icon name="camera" /> Snapshots</a>
+				<button class="opt-l" role="menuitem" onclick={cycleTheme}><Icon name={theme === 'dark' ? 'moon' : 'sun'} /> Theme: {theme === 'system' ? 'follow system' : theme}</button>
 				<a class="opt-l" role="menuitem" href="/privacy" onclick={() => (menuOpen = false)}><Icon name="shield" /> Privacy</a>
 				<form method="POST" action="/logout" use:enhance>
 					<button class="opt-l" role="menuitem" type="submit"><Icon name="arrowl" /> Sign out</button>
@@ -168,10 +178,23 @@
 		font-size: 13px;
 	}
 	@media (max-width: 1023px) {
-		.nav a:not([aria-current='page']) {
+		.topbar {
+			gap: 10px;
+		}
+		.nav {
+			overflow-x: auto;
+			scrollbar-width: none;
+			min-width: 0;
+			flex: 1;
+		}
+		.nav a {
+			white-space: nowrap;
+		}
+		.brand > span:not(.mark),
+		.whobtn > span:not(.avatar) {
 			display: none;
 		}
-		.brand small {
+		.spacer {
 			display: none;
 		}
 	}

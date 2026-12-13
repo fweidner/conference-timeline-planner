@@ -15,7 +15,7 @@
     "create-admin": "node --experimental-strip-types --no-warnings scripts/create-admin.ts",
     "seed": "node --experimental-strip-types --no-warnings scripts/seed.ts",
     "test": "node scripts/vitest.mjs run",
-    "test:e2e": "playwright test",
+    "test:e2e": "npm run build && playwright test",
     "lint": "eslint .",
     "typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --threshold error",
     "check": "npm run typecheck && npm run lint && npm run test",
@@ -27,6 +27,7 @@
     "exceljs": "^4.4.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@fontsource-variable/inter": "^5.3.2",
     "@playwright/test": "^1.66.0",

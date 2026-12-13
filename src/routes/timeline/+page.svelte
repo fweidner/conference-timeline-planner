@@ -13,6 +13,7 @@
 	import EmptyPlan from '#lib/ui/EmptyPlan.svelte';
 	import Drawer from '#lib/ui/Drawer.svelte';
 	import PrintLegend from '#lib/gantt/PrintLegend.svelte';
+	import MobileList from '#lib/gantt/MobileList.svelte';
 	import Popover from '#lib/gantt/Popover.svelte';
 	import { addDays } from '#lib/core/dates.ts';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -62,6 +63,24 @@
 		}
 	});
 	const open = (id: string) => (view.drawerId = id);
+
+	// Compare with a snapshot: changed dates get a ghost bar at their old position.
+	const ghosts = $derived.by(() => {
+		const out: Record<string, { start: string | null; end: string | null }> = {};
+		if (!data.compare || !plan.data) return out;
+		const now = new Map(plan.data.tasks.map((t) => [t.id, t]));
+		for (const o of data.compare.tasks) {
+			const t = now.get(o.id);
+			if (t && (t.start !== o.start || t.end !== o.end)) out[o.id] = { start: o.start, end: o.end };
+		}
+		return out;
+	});
+	const compareStats = $derived.by(() => {
+		if (!data.compare || !plan.data) return null;
+		const ids = new Set(plan.data.tasks.map((t) => t.id));
+		const old = new Set(data.compare.tasks.map((t) => t.id));
+		return { moved: Object.keys(ghosts).length, added: [...ids].filter((i) => !old.has(i)).length, removed: [...old].filter((i) => !ids.has(i)).length };
+	});
 
 	/** Print / save as PDF: landscape A4 or A3, the current zoom and filters, with a legend. */
 	let printZoom = $state(1);
@@ -116,7 +135,7 @@
 {:else}
 	<div class="page" bind:clientWidth={width} style="--print-zoom:{printZoom}">
 		<PrintLegend />
-		<div class="toolbar no-print">
+		<div class="toolbar no-print" class:hidden={width < 768}>
 			<div class="seg" role="group" aria-label="View">
 				<button aria-pressed={view.mode === 'full'} onclick={() => setMode('full')}>Full</button>
 				<button aria-pressed={view.mode === 'simple'} onclick={() => setMode('simple')}>Simple</button>
@@ -145,11 +164,19 @@
 				<p class="hint">Uses the current zoom and filters. Choose “Save as PDF” in the print dialog.</p>
 			</Popover>
 		</div>
-		{#if view.mode === 'simple'}
+		{#if data.compare && compareStats}
+			<div class="compare no-print" role="status">
+				<Icon name="eye" /> Comparing with snapshot <b>“{data.compare.name}”</b> ({data.compare.createdAt.slice(0, 10)}): {compareStats.moved} moved, {compareStats.added} added, {compareStats.removed} removed. Dashed outlines show old positions.
+				<a class="btn sm" href="/timeline">Stop comparing</a>
+			</div>
+		{/if}
+		{#if width < 768}
+			<MobileList {today} />
+		{:else if view.mode === 'simple'}
 			<SimpleView {today} issueCount={issues.length} />
 		{:else}
 			<div class="body">
-				<Gantt bind:this={gantt} {scale} {today} onopen={open} {interactive} />
+				<Gantt bind:this={gantt} {scale} {today} onopen={open} {interactive} {ghosts} />
 				{#if view.drawerId}<Drawer id={view.drawerId} />{:else if view.checksOpen}<ValidationPanel {issues} />{/if}
 			</div>
 			<Tray ondragstart={interactive ? trayDrag : undefined} />
@@ -165,6 +192,19 @@
 {/if}
 
 <style>
+	.compare {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 7px 16px;
+		font-size: 12.5px;
+		background: var(--sel);
+		border-bottom: 1px solid var(--line);
+		flex: none;
+	}
+	.compare .btn {
+		margin-left: auto;
+	}
 	.dragghost {
 		position: fixed;
 		z-index: 90;
@@ -204,6 +244,9 @@
 		padding: 0 16px;
 		border-bottom: 1px solid var(--line);
 		flex: none;
+	}
+	.toolbar.hidden {
+		display: none;
 	}
 	.body {
 		display: flex;

@@ -5,6 +5,8 @@ import { str } from '#lib/server/request.ts';
 import { ChangeError } from '#lib/server/changes.ts';
 import * as admin from '#lib/server/planadmin.ts';
 import type { ConferenceType } from '#lib/core/types.ts';
+import { purgeBefore } from '#lib/server/snapshots.ts';
+import { isISODate } from '#lib/core/dates.ts';
 
 export const load: PageServerLoad = () => ({ planData: loadPlanData() });
 
@@ -84,6 +86,15 @@ export const actions: Actions = {
 				note: str(fd, 'note') || null
 			})
 		);
+	},
+	purge: async ({ request }) => {
+		const fd = await request.formData();
+		const date = str(fd, 'before');
+		const plan = loadPlanData()?.plan;
+		if (!isISODate(date)) return fail(400, { message: 'Choose a date.' });
+		if (str(fd, 'confirm') !== plan?.name) return fail(400, { message: `Type the plan name (${plan?.name}) to confirm.` });
+		const r = purgeBefore(date);
+		return { ok: true, purged: `Removed ${r.actions} change-log entries and ${r.snapshots} snapshots from before ${date}.` };
 	},
 	deleteHoliday: async ({ request, locals }) => {
 		const fd = await request.formData();

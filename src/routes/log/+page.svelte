@@ -51,6 +51,7 @@
 			<h1>Changes</h1>
 			<p class="sub">Who changed what, grouped per action. Undo reverts your own last action.</p>
 		</div>
+		<a class="btn ghost" href="/snapshots"><Icon name="camera" /> Snapshots</a>
 		<button class="btn" onclick={undo} disabled={!data.undo}><Icon name="undo" /> Undo {data.undo ? `“${data.undo.summary}”` : ''}</button>
 	</div>
 	{#each data.actions as a (a.id)}

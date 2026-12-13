@@ -59,12 +59,12 @@
 	.foot {
 		margin-top: 18px;
 		font-size: 12px;
-		color: var(--ink-3);
+		color: var(--ink-2);
 		text-align: center;
 	}
 	.legal {
 		font-size: 12px;
-		color: var(--ink-3);
+		color: var(--ink-2);
 		margin: 0;
 	}
 	.auth :global(.field) {

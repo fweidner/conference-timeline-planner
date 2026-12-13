@@ -1,0 +1,10 @@
+{
+	"extends": "$app/tsconfig",
+	"compilerOptions": {
+		"strict": true,
+		"noUncheckedIndexedAccess": false,
+		"sourceMap": true
+	},
+	"include": ["src", "scripts", "tests", "*.ts"],
+	"exclude": ["build", "node_modules"]
+}

@@ -70,6 +70,16 @@ It must look like it belongs to last year's sheet (phase-grouped rows, task name
 - **Keyboard:** arrows move the selection, Enter opens the drawer, Ctrl+Z undoes. The chart and the tables are accessible (ARIA rows, visible focus rings), and colour contrast meets WCAG AA.
 - **Responsive:** read-only on mobile (a list grouped by phase, with dates), editing from 1024 px up.
 
+### Simplified view
+
+For committee members who only need the big picture (and for showing the plan to the Steering Committee). A **Simple / Full** switch sits next to the zoom control. Each user's choice is remembered, and new accounts start in Full.
+
+- **Timeline:** one row per phase. Each row shows the phase's span as a bar, its `done / total`, and its milestones as diamonds. A top row shows the public, author-facing deadlines, each labelled with its date. The conference band and the today line stay. Single tasks, weekends, holidays, dependencies and workload markers are hidden. The whole plan fits the width without scrolling.
+- **Deadline cards:** a countdown to the next public deadlines (AoE shown).
+- **Checks:** only a count, linking to the validation panel in the Full view.
+- It is read-only. Clicking a phase row opens the Full view filtered to that phase, and clicking a milestone scrolls to it there.
+- When printed, it fits one landscape A4 page.
+
 ## 3a. Working views and collaboration
 
 - **"Next 14 days" (the landing page after login).** It is filtered by the user's roles, which can be changed in one click, and has three sections: *Overdue* (not done, end before today), *Due* (ends in the window) and *Starting* (starts in the window). Each row shows the title, role chips, dates, a countdown and the done checkbox, and opens the task drawer. Hand-offs appear with their counterpart. The window can be 7, 14 or 30 days.
@@ -185,7 +195,7 @@ The engine needs unit tests that cover:
 
 1. **Scaffold and auth:** SvelteKit, SQLite and migrations, admin CLI, invite links, request-and-approve flow, login and logout, account page with export and delete, privacy page.
 2. **Data and seed:** schema for plans, phases, roles, tasks, dependencies, layers, snapshots and the log; `npm run seed`; a plain table view of the tasks with editing.
-3. **Gantt (read):** show 2–3 visual directions first. Then the chosen design: zoom, today line, phases, milestones, layers with toggles, filters, the validation panel, and review badges.
+3. **Gantt (read):** show 2–3 visual directions first. Then the chosen design: zoom, today line, phases, milestones, layers with toggles, filters, the validation panel, review badges, and the simplified view.
 4. **Editing and rescheduling:** drag, resize, the drawer, duration lock, pinned milestones, the resolve dialog with all four options, anchor moves, the change log and undo. Engine tests.
 5. **Collaboration and working views:** version checks and the merge dialog, live updates over SSE, presence, the "Next 14 days" view, the workload heatmap, checklists, links, recurring tasks, buffers and the Hand-offs lane.
 6. **Message templates:** editor with the placeholder picker, preview, copy, change detection, export.

@@ -40,6 +40,14 @@
 		const d = new Date(iso);
 		return `${fmtDate(iso.slice(0, 10))} · ${d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
 	};
+	type Entry = (typeof data.actions)[number]['entries'][number];
+	/** On an item's history page: whether an entry is about that item (its fields, or a dependency to or from it). */
+	const about = (e: Entry): boolean => {
+		const id = data.item?.id;
+		if (!id) return true;
+		if (e.field !== '__dep') return e.taskId === id;
+		return [e.old, e.new].some((d) => !!d && ((d as { from: string }).from === id || (d as { to: string }).to === id));
+	};
 	const icon: Record<string, string> = { reschedule: 'cal', undo: 'undo', create: 'plus', delete: 'trash', seed: 'up', import: 'up', restore: 'history', deps: 'link', edit: 'edit', phase: 'layers', settings: 'edit' };
 
 	async function undo() {
@@ -53,31 +61,40 @@
 	}
 </script>
 
-<svelte:head><title>Changes · Timeline planner</title></svelte:head>
+<svelte:head><title>{data.item ? `History of ${data.item.id}` : 'Changes'} · Timeline planner</title></svelte:head>
 
 <div class="content log">
 	<div class="head">
 		<div>
-			<h1>Changes</h1>
-			<p class="sub">Who changed what, grouped per action. Undo reverts your own last action.</p>
+			{#if data.item}
+				<h1>History of {data.item.title ? `“${data.item.title}”` : 'an item'} <span class="mono muted id">{data.item.id}</span></h1>
+				<p class="sub">Changes to this item and its dependencies, newest first. <a href="/log">Show all changes</a></p>
+			{:else}
+				<h1>Changes</h1>
+				<p class="sub">Who changed what, grouped per action. Undo reverts your own last action.</p>
+			{/if}
 		</div>
 		<a class="btn ghost" href="/snapshots"><Icon name="camera" /> Snapshots</a>
 		<button class="btn" onclick={undo} disabled={!data.undo}><Icon name="undo" /> Undo {data.undo ? `“${data.undo.summary}”` : ''}</button>
 	</div>
 	{#each data.actions as a (a.id)}
+		<!-- on an item's history page its own entries show at once; the rest of the action stays folded -->
+		{@const mine = data.item ? a.entries.filter(about) : []}
+		{@const rest = a.entries.length - mine.length}
+		{@const shown = open[a.id] ? a.entries : data.item ? mine : a.entries.length === 1 ? a.entries : []}
 		<div class="item" class:undone={a.undone}>
 			<span class="ic"><Icon name={icon[a.kind] ?? 'edit'} /></span>
 			<div class="what">
 				<b>{a.user}</b>{a.userId === data.me ? ' (you)' : ''} · {a.summary}
 				{#if a.undone}<span class="tag">undone</span>{/if}
-				{#if a.entries.length > 1 && a.kind !== 'seed'}
+				{#if a.kind !== 'seed' && (data.item ? rest > 0 : a.entries.length > 1)}
 					<button class="more" aria-expanded={!!open[a.id]} onclick={() => (open = { ...open, [a.id]: !open[a.id] })}>
-						{open[a.id] ? 'Hide' : 'Show'} {a.entries.length} changes
+						{#if data.item}{open[a.id] ? 'Hide' : 'Show'} {rest} {rest === 1 ? 'change' : 'changes'} to other items{:else}{open[a.id] ? 'Hide' : 'Show'} {a.entries.length} changes{/if}
 					</button>
 				{/if}
-				{#if (open[a.id] || a.entries.length === 1) && a.kind !== 'seed'}
+				{#if shown.length && a.kind !== 'seed'}
 					<div class="sub-grid">
-						{#each a.entries as e, i (i)}
+						{#each shown as e, i (i)}
 							<span class="t">{e.title ?? e.taskId ?? ''}</span>
 							<span class="f muted">{FIELD[e.field] ?? e.field}</span>
 							<span class="o">{show(e, 'old')}</span>
@@ -90,10 +107,14 @@
 			<time class="when">{when(a.at)}</time>
 		</div>
 	{:else}
-		<div class="state"><div class="glyph"><Icon name="history" /></div><h2>No changes yet</h2><p>Edits to the plan will be listed here.</p></div>
+		{#if data.item}
+			<div class="state"><div class="glyph"><Icon name="history" /></div><h2>No changes to this item</h2><p>Its changes will be listed here. <a href="/log">Show all changes</a></p></div>
+		{:else}
+			<div class="state"><div class="glyph"><Icon name="history" /></div><h2>No changes yet</h2><p>Edits to the plan will be listed here.</p></div>
+		{/if}
 	{/each}
 	{#if data.actions.length === 100}
-		<a class="btn" href="?before={data.actions.at(-1)!.id}">Older changes</a>
+		<a class="btn" href="?{data.item ? `task=${encodeURIComponent(data.item.id)}&` : ''}before={data.actions.at(-1)!.id}">Older changes</a>
 	{/if}
 </div>
 
@@ -106,6 +127,10 @@
 		justify-content: space-between;
 		align-items: flex-start;
 		gap: 20px;
+	}
+	h1 .id {
+		font-size: 13px;
+		font-weight: 450;
 	}
 	.item {
 		display: grid;

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { freshDb } from './helpers.ts';
 import { seedPlan, type HolidayFile, type SeedFile } from '../../src/lib/server/seed.ts';
 import { createUser } from '../../src/lib/server/users.ts';
-import { ChangeError, commit, listLog, undoLast, VersionConflict } from '../../src/lib/server/changes.ts';
+import { ChangeError, commit, itemTitle, listLog, undoLast, VersionConflict } from '../../src/lib/server/changes.ts';
 import { getTask, loadPlanData } from '../../src/lib/server/plan.ts';
 import { applyReschedule } from '../../src/lib/server/reschedule.ts';
 import { deleteUser } from '../../src/lib/server/users.ts';
@@ -132,5 +132,25 @@ describe('rescheduling and undo', () => {
 		commit(alice, 'edit', 'alice edits', [{ op: 'update', id: 'h001', patch: { title: 'A' } }]);
 		deleteUser(alice);
 		expect(listLog({ limit: 1 })[0].user).toBe('deleted user');
+	});
+});
+
+describe('history of one item', () => {
+	it('lists only the actions that touch the item, its creation, deletion and dependencies', () => {
+		commit(alice, 'edit', 'edit h001', [{ op: 'update', id: 'h001', patch: { title: 'A' } }]);
+		commit(alice, 'edit', 'edit t005', [{ op: 'update', id: 't005', patch: { title: 'B' } }]);
+		commit(alice, 'deps', 'link', [{ op: 'addDep', from: 't005', to: 't086' }]);
+		commit(alice, 'delete', 'delete t086', [{ op: 'delete', id: 't086' }]);
+		expect(listLog({ taskId: 't005' }).map((a) => a.summary)).toEqual(['delete t086', 'link', 'edit t005']);
+		expect(listLog({ taskId: 't086' }).map((a) => a.summary)).toEqual(['delete t086', 'link']);
+		expect(listLog({ taskId: 'h001' }).map((a) => a.summary)).toEqual(['edit h001']);
+		expect(listLog({ taskId: 'nope' })).toEqual([]);
+	});
+	it('names a deleted item by the title the log recorded', () => {
+		const title = getTask('t086')!.title;
+		commit(alice, 'delete', 'del', [{ op: 'delete', id: 't086' }]);
+		expect(itemTitle('t086')).toBe(title);
+		expect(itemTitle('h001')).toBe(getTask('h001')!.title);
+		expect(itemTitle('nope')).toBeNull();
 	});
 });

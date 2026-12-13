@@ -466,6 +466,16 @@ export type LogAction = {
 	entries: { taskId: string | null; title: string | null; field: string; old: unknown; new: unknown }[];
 };
 
+/** An item's title for its history: the current one, or the last one the log recorded if it was deleted. */
+export function itemTitle(taskId: string): string | null {
+	const t = getRow(taskId);
+	if (t) return t.title;
+	const r = db()
+		.prepare(`SELECT COALESCE(old_value, new_value) v FROM change_entries WHERE task_id = ? AND field = '__task' ORDER BY id DESC LIMIT 1`)
+		.get(taskId) as { v: string } | undefined;
+	return r ? ((JSON.parse(r.v) as { title?: string }).title ?? null) : null;
+}
+
 export function listLog(opts: { limit?: number; before?: number; taskId?: string } = {}): LogAction[] {
 	const limit = Math.min(opts.limit ?? 50, 200);
 	const where: string[] = [];
@@ -475,8 +485,12 @@ export function listLog(opts: { limit?: number; before?: number; taskId?: string
 		args.push(opts.before);
 	}
 	if (opts.taskId) {
-		where.push('a.id IN (SELECT action_id FROM change_entries WHERE task_id = ?)');
-		args.push(opts.taskId);
+		// the item's own fields, its creation and deletion, and the dependencies to or from it (logged without a task id)
+		where.push(
+			`a.id IN (SELECT action_id FROM change_entries WHERE task_id = ?
+         OR (field = '__dep' AND ? IN (json_extract(old_value, '$.from'), json_extract(old_value, '$.to'), json_extract(new_value, '$.from'), json_extract(new_value, '$.to'))))`
+		);
+		args.push(opts.taskId, opts.taskId);
 	}
 	const actions = db()
 		.prepare(

@@ -47,7 +47,7 @@ This follows Anthropic's published model guidance; it has not been measured on t
   - Repro: delete t087, then add a new item: it gets t087 again, and both items share one history.
   - Fix: allocate ids from a monotonic counter (for example in `app_settings`), never from the current maximum. This keeps the audit trail trustworthy.
 
-- [ ] **6. "History of this item" shows the whole log**
+- [x] **6. "History of this item" shows the whole log** (F_18: `/log?task=…` lists the item's own changes and its dependencies, under "History of …", with "Show all changes")
   - `/log?task=t087` is not filtered; [routes/log](../src/routes/log) never reads `task`.
   - Fix: filter the entries by `task` in `+page.server.ts`, show a "History of …" heading, and add a "Show all" link.
 

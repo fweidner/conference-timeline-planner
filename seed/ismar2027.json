@@ -40,24 +40,20 @@
   }
  ],
  "phases": [
-  "Call for Proposals",
-  "Configure PCS",
-  "Form IPC",
-  "Communication",
-  "Prepare PCS",
-  "Open PCS",
-  "Early reject",
-  "Review",
-  "Rebuttal",
-  "Camera-ready",
-  "Conference",
-  "Hand-offs"
+  "Prepare",
+  "Call for Papers",
+  "Submission",
+  "Review - Early Reject",
+  "Review - Review",
+  "Review - Rebuttal",
+  "Review - Camera-Ready",
+  "Hand-Off"
  ],
  "tasks": [
   {
    "id": "h001",
    "source_row": null,
-   "phase": "Hand-offs",
+   "phase": "Hand-Off",
    "title": "Public deadline list to web chairs for the CfP page",
    "roles": [],
    "start": "2026-12-22",
@@ -91,7 +87,7 @@
   {
    "id": "t002",
    "source_row": 2,
-   "phase": "Call for Proposals",
+   "phase": "Call for Papers",
    "title": "Check IEEE templates and release the CfP",
    "roles": [
     "PC"
@@ -121,7 +117,7 @@
   {
    "id": "t005",
    "source_row": 5,
-   "phase": "Configure PCS",
+   "phase": "Prepare",
    "title": "Get PCS access, check phases and request changes from PCS support",
    "roles": [
     "PC"
@@ -149,7 +145,7 @@
   {
    "id": "t003",
    "source_row": 3,
-   "phase": "Call for Proposals",
+   "phase": "Call for Papers",
    "title": "Begin circulating the CFP",
    "roles": [
     "PC"
@@ -179,7 +175,7 @@
   {
    "id": "t008",
    "source_row": 8,
-   "phase": "Form IPC",
+   "phase": "Prepare",
    "title": "Compile the IPC list (~150) and add members to PCS",
    "roles": [
     "PC"
@@ -207,7 +203,7 @@
   {
    "id": "t010",
    "source_row": 10,
-   "phase": "Call for Proposals",
+   "phase": "Call for Papers",
    "title": "Update and Release Author Guidelines",
    "roles": [
     "PC"
@@ -235,7 +231,7 @@
   {
    "id": "t011",
    "source_row": 11,
-   "phase": "Communication",
+   "phase": "Prepare",
    "title": "Send formal IPC invitations; invite reviewers in PCS",
    "roles": [
     "PC"
@@ -265,7 +261,7 @@
   {
    "id": "t013",
    "source_row": 13,
-   "phase": "Prepare PCS",
+   "phase": "Prepare",
    "title": "Prepare PCS: submission and review forms, reviewer guidelines",
    "roles": [
     "PC"
@@ -293,7 +289,7 @@
   {
    "id": "t017",
    "source_row": 17,
-   "phase": "Communication",
+   "phase": "Prepare",
    "title": "Remind invited IPC members (informal, then personal)",
    "roles": [
     "PC"
@@ -321,7 +317,7 @@
   {
    "id": "t018",
    "source_row": 18,
-   "phase": "Open PCS",
+   "phase": "Submission",
    "title": "Open PCS submission system and add links to the CfP",
    "roles": [
     "PC"
@@ -351,7 +347,7 @@
   {
    "id": "t020",
    "source_row": 20,
-   "phase": "Early reject",
+   "phase": "Submission",
    "title": "Submission of Abstracts/Papers",
    "roles": [],
    "start": "2027-02-01",
@@ -379,7 +375,7 @@
   {
    "id": "m900",
    "source_row": null,
-   "phase": "Form IPC",
+   "phase": "Prepare",
    "title": "IPC invitation response deadline",
    "roles": [],
    "start": "2027-02-08",
@@ -411,7 +407,7 @@
   {
    "id": "t023",
    "source_row": 23,
-   "phase": "Form IPC",
+   "phase": "Prepare",
    "title": "IPC Finialized; send final IPC list to web-chairs",
    "roles": [
     "TPC"
@@ -445,7 +441,7 @@
   {
    "id": "t024",
    "source_row": 24,
-   "phase": "Communication",
+   "phase": "Prepare",
    "title": "Welcome the IPC: instructions, sample papers, reminders",
    "roles": [
     "PC"
@@ -475,7 +471,7 @@
   {
    "id": "t026",
    "source_row": 26,
-   "phase": "Early reject",
+   "phase": "Review - Early Reject",
    "title": "Draft the desk reject policies",
    "roles": [
     "PC"
@@ -503,7 +499,7 @@
   {
    "id": "n002",
    "source_row": null,
-   "phase": "Early reject",
+   "phase": "Submission",
    "title": "Agree conflict-of-interest handling for chairs' and APCs' own submissions",
    "roles": [
     "TPC",
@@ -534,7 +530,7 @@
   {
    "id": "t027",
    "source_row": 27,
-   "phase": "Early reject",
+   "phase": "Submission",
    "title": "Abstract Submission",
    "roles": [],
    "start": "2027-03-08",
@@ -564,7 +560,7 @@
   {
    "id": "t030",
    "source_row": 30,
-   "phase": "Configure PCS",
+   "phase": "Submission",
    "title": "Advance PCS to bidding, compute bidding scores, newsletter to IPC",
    "roles": [
     "PC"
@@ -594,7 +590,7 @@
   {
    "id": "t031",
    "source_row": 31,
-   "phase": "Form IPC",
+   "phase": "Submission",
    "title": "IPC bidding and conflict declarations (chairs too)",
    "roles": [
     "PC"
@@ -624,7 +620,7 @@
   {
    "id": "t034",
    "source_row": 34,
-   "phase": "Early reject",
+   "phase": "Submission",
    "title": "Paper Submission",
    "roles": [],
    "start": "2027-03-15",
@@ -652,7 +648,7 @@
   {
    "id": "n003",
    "source_row": null,
-   "phase": "Early reject",
+   "phase": "Review - Early Reject",
    "title": "Similarity / plagiarism and dual-submission screening",
    "roles": [
     "APC"
@@ -684,7 +680,7 @@
   {
    "id": "t036",
    "source_row": 36,
-   "phase": "Early reject",
+   "phase": "Review - Early Reject",
    "title": "Remove incomplete submissions and assign papers to APCs",
    "roles": [
     "PC"
@@ -715,7 +711,7 @@
   {
    "id": "t037",
    "source_row": 37,
-   "phase": "Early reject",
+   "phase": "Review - Early Reject",
    "title": "APC Desk Reject Recommendations",
    "roles": [
     "APC"
@@ -745,7 +741,7 @@
   {
    "id": "t038",
    "source_row": 38,
-   "phase": "Early reject",
+   "phase": "Review - Early Reject",
    "title": "Decide desk-reject requests",
    "roles": [
     "PC"
@@ -776,7 +772,7 @@
   {
    "id": "t040",
    "source_row": 40,
-   "phase": "Early reject",
+   "phase": "Review - Early Reject",
    "title": "Decision Phase1 (Desk Rejects)",
    "roles": [],
    "start": "2027-03-22",
@@ -806,7 +802,7 @@
   {
    "id": "t041",
    "source_row": 41,
-   "phase": "Configure PCS",
+   "phase": "Review - Early Reject",
    "title": "Label desk rejects, assign papers to IPC, advance to reviewing",
    "roles": [
     "PC"
@@ -836,7 +832,7 @@
   {
    "id": "t044",
    "source_row": 44,
-   "phase": "Early reject",
+   "phase": "Review - Early Reject",
    "title": "2AC reviewing (with reminders); further desk-reject requests",
    "roles": [
     "PC",
@@ -867,7 +863,7 @@
   {
    "id": "t046",
    "source_row": 46,
-   "phase": "Early reject",
+   "phase": "Review - Early Reject",
    "title": "2AC Reviews Due",
    "roles": [],
    "start": "2027-04-06",
@@ -897,7 +893,7 @@
   {
    "id": "t048",
    "source_row": 48,
-   "phase": "Early reject",
+   "phase": "Review - Early Reject",
    "title": "1AC reviewing (with reminders); flag early rejects",
    "roles": [
     "PC",
@@ -928,7 +924,7 @@
   {
    "id": "t049",
    "source_row": 49,
-   "phase": "Early reject",
+   "phase": "Review - Early Reject",
    "title": "Handle early reject requests",
    "roles": [
     "APC",
@@ -959,7 +955,7 @@
   {
    "id": "t051",
    "source_row": 51,
-   "phase": "Early reject",
+   "phase": "Review - Early Reject",
    "title": "Decision Phase2 (Early Rejects)",
    "roles": [],
    "start": "2027-04-15",
@@ -989,7 +985,7 @@
   {
    "id": "t054",
    "source_row": 54,
-   "phase": "Review",
+   "phase": "Review - Review",
    "title": "External reviewer assignments by 1ACs and 2ACs (with newsletters)",
    "roles": [
     "PC"
@@ -1019,7 +1015,7 @@
   {
    "id": "t055",
    "source_row": 55,
-   "phase": "Review",
+   "phase": "Review - Review",
    "title": "External reviews (with reminder)",
    "roles": [
     "PC",
@@ -1050,7 +1046,7 @@
   {
    "id": "t050",
    "source_row": 50,
-   "phase": "Configure PCS",
+   "phase": "Review - Early Reject",
    "title": "Label early rejects in PCS; notify desk- and early-rejected authors",
    "roles": [
     "PC"
@@ -1080,7 +1076,7 @@
   {
    "id": "t058",
    "source_row": 58,
-   "phase": "Review",
+   "phase": "Review - Review",
    "title": "Reviews Due",
    "roles": [],
    "start": "2027-05-16",
@@ -1110,7 +1106,7 @@
   {
    "id": "t060",
    "source_row": 60,
-   "phase": "Communication",
+   "phase": "Review - Review",
    "title": "Chase incomplete or insufficient reviews",
    "roles": [
     "APC"
@@ -1140,7 +1136,7 @@
   {
    "id": "t062",
    "source_row": 62,
-   "phase": "Rebuttal",
+   "phase": "Review - Rebuttal",
    "title": "Rebuttal phase (advance PCS to rebuttal)",
    "roles": [
     "PC"
@@ -1170,7 +1166,7 @@
   {
    "id": "t063",
    "source_row": 63,
-   "phase": "Rebuttal",
+   "phase": "Review - Rebuttal",
    "title": "Rebuttal Due",
    "roles": [],
    "start": "2027-05-30",
@@ -1200,7 +1196,7 @@
   {
    "id": "t065",
    "source_row": 65,
-   "phase": "Rebuttal",
+   "phase": "Review - Rebuttal",
    "title": "Discussion (advance PCS to discussion)",
    "roles": [
     "PC"
@@ -1230,7 +1226,7 @@
   {
    "id": "t066",
    "source_row": 66,
-   "phase": "Rebuttal",
+   "phase": "Review - Rebuttal",
    "title": "Recommendations - Discussion Finished and Meta-Reviews Due",
    "roles": [],
    "start": "2027-06-06",
@@ -1260,7 +1256,7 @@
   {
    "id": "t068",
    "source_row": 68,
-   "phase": "Rebuttal",
+   "phase": "Review - Rebuttal",
    "title": "Quality-check reviews and meta-reviews; chase missing recommendations",
    "roles": [
     "APC",
@@ -1291,7 +1287,7 @@
   {
    "id": "t073",
    "source_row": 73,
-   "phase": "Rebuttal",
+   "phase": "Review - Rebuttal",
    "title": "PC meeting, 3 days (advance PCS; emergency reviews by APCs)",
    "roles": [
     "PC",
@@ -1323,7 +1319,7 @@
   {
    "id": "n004",
    "source_row": null,
-   "phase": "Rebuttal",
+   "phase": "Review - Rebuttal",
    "title": "Collect best-paper nominations",
    "roles": [
     "PC"
@@ -1353,7 +1349,7 @@
   {
    "id": "t074",
    "source_row": 74,
-   "phase": "Rebuttal",
+   "phase": "Review - Rebuttal",
    "title": "PC Meeting Finalization (Prepare PDFs + Anonymized Reviews for TVCG Approval)",
    "roles": [
     "TPC",
@@ -1384,7 +1380,7 @@
   {
    "id": "t075",
    "source_row": 75,
-   "phase": "Rebuttal",
+   "phase": "Review - Rebuttal",
    "title": "TVCG Approval",
    "roles": [
     "TVCG",
@@ -1415,7 +1411,7 @@
   {
    "id": "t076",
    "source_row": 76,
-   "phase": "Rebuttal",
+   "phase": "Review - Rebuttal",
    "title": "Final Decision (Overall Conference)",
    "roles": [],
    "start": "2027-06-21",
@@ -1443,7 +1439,7 @@
   {
    "id": "t077",
    "source_row": 77,
-   "phase": "Rebuttal",
+   "phase": "Review - Rebuttal",
    "title": "Final Notification (Including TVCG)",
    "roles": [],
    "start": "2027-07-04",
@@ -1474,7 +1470,7 @@
   {
    "id": "t078",
    "source_row": 78,
-   "phase": "Communication",
+   "phase": "Review - Rebuttal",
    "title": "Send out Final Decision",
    "roles": [
     "PC"
@@ -1504,7 +1500,7 @@
   {
    "id": "h002",
    "source_row": null,
-   "phase": "Hand-offs",
+   "phase": "Hand-Off",
    "title": "Accepted papers list to program chairs",
    "roles": [],
    "start": "2027-07-05",
@@ -1540,7 +1536,7 @@
   {
    "id": "t079",
    "source_row": 79,
-   "phase": "Communication",
+   "phase": "Review - Camera-Ready",
    "title": "Advance PCS to camera-ready; send instructions; thank reviewers",
    "roles": [
     "PC"
@@ -1570,7 +1566,7 @@
   {
    "id": "t082",
    "source_row": 82,
-   "phase": "Camera-ready",
+   "phase": "Review - Camera-Ready",
    "title": "AUT: Authors prepare camera ready version",
    "roles": [],
    "start": "2027-07-06",
@@ -1598,7 +1594,7 @@
   {
    "id": "t083",
    "source_row": 83,
-   "phase": "Camera-ready",
+   "phase": "Review - Camera-Ready",
    "title": "Camera Ready Version",
    "roles": [],
    "start": "2027-07-20",
@@ -1628,7 +1624,7 @@
   {
    "id": "t084",
    "source_row": 84,
-   "phase": "Camera-ready",
+   "phase": "Review - Camera-Ready",
    "title": "Final quality check of camera-ready versions (1ACs, chairs)",
    "roles": [
     "APC",
@@ -1661,7 +1657,7 @@
   {
    "id": "h003",
    "source_row": null,
-   "phase": "Hand-offs",
+   "phase": "Hand-Off",
    "title": "Camera-ready files to publication chair / CPS",
    "roles": [],
    "start": "2027-07-26",
@@ -1695,37 +1691,9 @@
    "offset_end": 133
   },
   {
-   "id": "m901",
-   "source_row": null,
-   "phase": "Conference",
-   "title": "ISMAR 2027 conference",
-   "roles": [],
-   "start": "2027-10-11",
-   "end": "2027-10-15",
-   "done": false,
-   "depends_on": [],
-   "notes": null,
-   "pcs_note": null,
-   "workload": 3,
-   "track": "both",
-   "review_flags": [
-    "Starts the day Yom Kippur ends (sundown 10 Oct to nightfall 11 Oct 2027)."
-   ],
-   "kind": "task",
-   "offset_start": 210,
-   "offset_end": 214,
-   "pinned": false,
-   "duration_locked": false,
-   "handoff": null,
-   "message_template": null,
-   "checklist": [],
-   "links": [],
-   "recurrence": null
-  },
-  {
    "id": "h005",
    "source_row": null,
-   "phase": "Hand-offs",
+   "phase": "Hand-Off",
    "title": "Hand over plan and lessons learned to 2028 papers chairs",
    "roles": [
     "TPC"
@@ -1759,7 +1727,7 @@
   {
    "id": "h004",
    "source_row": null,
-   "phase": "Hand-offs",
+   "phase": "Hand-Off",
    "title": "Author registration deadline (from registration chair)",
    "roles": [],
    "start": null,
@@ -1793,7 +1761,7 @@
   {
    "id": "b001",
    "source_row": null,
-   "phase": "Review",
+   "phase": "Review - Review",
    "title": "Buffer: late and emergency reviews",
    "roles": [
     "PC",
@@ -1824,7 +1792,7 @@
   {
    "id": "t086",
    "source_row": 86,
-   "phase": "Camera-ready",
+   "phase": "Review - Camera-Ready",
    "title": "CPS upload deadline",
    "roles": [],
    "start": null,

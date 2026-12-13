@@ -98,15 +98,22 @@ Merging t007 also dropped the external contact's name from the seed.
 
 Milestones (deadlines and hand-off dates) carry no roles, workload or message: they concern everyone and stay visible under every role filter (owner's decision, 13 Dec 2026). Roles were reassigned to match. TPC keeps the items that face the SC, TVCG or other chairs: the conflict-of-interest policy, the TVCG items, the IPC list for the web chairs and the hand-offs. APC takes the screening, the desk-reject recommendations, the chasing and the quality checks, together with PC where a decision follows. The IPC's own review periods are PC and APC, as they are monitored and chased. The authors' periods and the conference itself have no role. Everything else is PC.
 
-## Review phases (13 Dec 2026)
+## Phases (13 Dec 2026)
 
-At the owner's request, the "Review Process" phase is split into four:
-- **Early reject**: submissions and the abstract and paper deadlines, desk-reject policy and decisions, the first review round (2ACs, then 1ACs) and the early-reject decision.
-- **Review**: external reviewer assignments, external reviews, the reviews deadline and the buffer for late reviews.
-- **Rebuttal**: rebuttal, discussion and meta-reviews, quality checks, the PC meeting, best-paper nominations, TVCG approval and the final decision and notification.
-- **Camera-ready**: authors' camera-ready versions, the camera-ready deadline, the final quality check and the CPS upload.
+At the owner's request, the plan has eight phases. Items keep their dates.
 
-No dates changed.
+| Phase | Items |
+| --- | --- |
+| Prepare | PCS set-up and forms, building the IPC: list, invitations, reminders, response deadline, final list, welcome |
+| Call for Papers | release and circulate the CfP, author guidelines |
+| Submission | open PCS, submission window, abstract and paper deadlines, conflict-of-interest handling, bidding and conflicts |
+| Review - Early Reject | desk-reject policy, screening, desk rejects, 2AC and 1AC reviewing, early rejects (decisions, labelling in PCS, notifying authors) |
+| Review - Review | external reviewer assignments, external reviews, chasing, the reviews deadline, the buffer for late reviews |
+| Review - Rebuttal | rebuttal, discussion and meta-reviews, quality checks, PC meeting, best papers, TVCG approval, final decision and notification |
+| Review - Camera-Ready | camera-ready instructions, authors' versions, deadline, final check, CPS upload |
+| Hand-Off | hand-offs to and from other chairs |
+
+The "ISMAR 2027 conference" item was removed. The plan's conference dates (11-15 Oct 2027) already show it in the Conferences lane.
 
 ## Deadlines on a weekend
 

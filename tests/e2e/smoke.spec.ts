@@ -44,3 +44,34 @@ test('log in, drag a bar, resolve with shift, undo, export xlsx', async ({ page 
 	const { readFileSync } = await import('node:fs');
 	expect(readFileSync(path!).subarray(0, 2).toString()).toBe('PK'); // a zip container
 });
+
+test('admins add, rename, recolour, reorder and delete phases on the timeline', async ({ page }) => {
+	await login(page);
+	await page.goto('/timeline');
+	await page.getByRole('button', { name: 'Full', exact: true }).click();
+
+	// + Phase adds an empty phase and opens its name for editing
+	await page.getByRole('button', { name: 'Phase', exact: true }).click();
+	const box = page.getByRole('textbox', { name: 'Phase name' });
+	await expect(box).toBeFocused();
+	await box.fill('E2E phase');
+	await box.press('Enter');
+	const header = page.locator('.g-phase', { hasText: 'E2E phase' });
+	await expect(header).toBeVisible();
+	await expect(header).toContainText('empty');
+
+	// recolour and move up from the ⋯ menu
+	const menu = () => header.getByRole('button', { name: 'Phase options for E2E phase' });
+	await menu().click();
+	await page.getByRole('menuitemradio', { name: 'Colour 2' }).click();
+	await menu().click();
+	await expect(page.getByRole('menuitemradio', { name: 'Colour 2' })).toHaveAttribute('aria-checked', 'true');
+	const before = await header.evaluate((n) => (n as HTMLElement).offsetTop);
+	await page.getByRole('menuitem', { name: 'Move up' }).click();
+	await expect.poll(() => header.evaluate((n) => (n as HTMLElement).offsetTop)).toBeLessThan(before);
+
+	// an empty phase can be deleted
+	await menu().click();
+	await page.getByRole('menuitem', { name: 'Delete phase' }).click();
+	await expect(header).toHaveCount(0);
+});

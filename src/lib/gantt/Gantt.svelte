@@ -3,7 +3,9 @@
 	import { plan } from '#lib/client/plan.svelte.ts';
 	import { view } from './view.svelte.ts';
 	import type { Scale } from './scale.ts';
-	import { matches } from '#lib/core/filters.ts';
+	import { activeFilterCount, matches } from '#lib/core/filters.ts';
+	import { page } from '$app/state';
+	import PhaseMenu from './PhaseMenu.svelte';
 	import { occurrences } from '#lib/core/recurrence.ts';
 	import { addDays, spanDays, toDay, type ISODate } from '#lib/core/dates.ts';
 	import { applyEdit, type Edit } from '#lib/core/engine.ts';
@@ -40,6 +42,9 @@
 	const RH = 28;
 
 	const data = $derived(plan.data!);
+	/** Admins manage phases right here; while nothing is filtered, empty phases show so items can be added to them. */
+	const managePhases = $derived(interactive && !!page.data.user?.isAdmin);
+	const showEmpty = $derived(managePhases && activeFilterCount(view.filters) === 0);
 	type Row = { kind: 'phase'; phase: Phase; items: Task[]; done: number; y: number; from: ISODate | null; to: ISODate | null } | { kind: 'task'; task: Task; phase: Phase; y: number };
 
 	const rows = $derived.by((): Row[] => {
@@ -49,10 +54,10 @@
 			const items = data.tasks
 				.filter((t) => t.phaseId === p.id && t.start && matches(t, view.filters, today))
 				.sort((a, b) => a.start!.localeCompare(b.start!) || Number(a.kind === 'milestone') - Number(b.kind === 'milestone') || a.sort - b.sort);
-			if (!items.length) continue;
+			if (!items.length && !showEmpty) continue;
 			const starts = items.map((t) => t.start!).sort();
 			const ends = items.map((t) => lastEnd(t)).sort();
-			out.push({ kind: 'phase', phase: p, items, done: items.filter((t) => t.done).length, y, from: starts[0], to: ends[ends.length - 1] });
+			out.push({ kind: 'phase', phase: p, items, done: items.filter((t) => t.done).length, y, from: starts[0] ?? null, to: ends[ends.length - 1] ?? null });
 			y += PH;
 			if (view.collapsed.includes(p.id)) continue;
 			for (const t of items) {
@@ -227,6 +232,26 @@
 		box?.select();
 	}
 
+	// ----- rename a phase (admins) -----
+	let renamingPhase = $state<number | null>(null);
+	/** Opens the phase name for editing and scrolls its header into view. */
+	export async function renamePhase(id: number) {
+		if (!managePhases) return;
+		renamingPhase = id;
+		await tick();
+		const row = rows.find((r) => r.kind === 'phase' && r.phase.id === id);
+		if (row && scroller) scroller.scrollTo({ top: Math.max(0, row.y - scroller.clientHeight / 3), behavior: reduced() ? 'auto' : 'smooth' });
+		const box = document.querySelector<HTMLInputElement>(`#phase-${id} input.rename`);
+		box?.focus();
+		box?.select();
+	}
+	async function savePhaseName(p: Phase, v: string) {
+		if (renamingPhase !== p.id) return; // Enter already saved; the blur that follows must not save again
+		renamingPhase = null;
+		const name = v.trim();
+		if (name && name !== p.name) await plan.updatePhase(p.id, { name });
+	}
+
 	async function rename(t: Task, v: string) {
 		if (renaming !== t.id) return; // Enter already saved; the blur that follows must not save again
 		renaming = null;
@@ -365,16 +390,27 @@
 				{#each rows as r (r.kind === 'phase' ? 'p' + r.phase.id : r.task.id)}
 					{#if r.kind === 'phase'}
 						{@const coll = view.collapsed.includes(r.phase.id)}
-						<div class="g-phase" role="row" aria-expanded={!coll} aria-level="1" style:top="{r.y}px" style="--pc:var(--p{r.phase.color});--ps:var(--p{r.phase.color}s)">
+						<div class="g-phase" id="phase-{r.phase.id}" role="row" aria-expanded={!coll} aria-level="1" style:top="{r.y}px" style="--pc:var(--p{r.phase.color});--ps:var(--p{r.phase.color}s)">
 							<div class="g-cell" role="rowheader">
 								<button class="chev" aria-label="{coll ? 'Expand' : 'Collapse'} {r.phase.name}" onclick={() => view.toggleCollapsed(r.phase.id)}>
 									<Icon name={coll ? 'chevr' : 'chev'} size={12} />
 								</button>
-								<span class="sw"></span><span class="t">{r.phase.name}</span>
-								<span class="pbar" aria-hidden="true"><i style:width="{(r.done / r.items.length) * 100}%"></i></span>
+								<span class="sw"></span>
+								{#if renamingPhase === r.phase.id}
+									<!-- svelte-ignore a11y_autofocus -->
+									<input class="rename" value={r.phase.name} maxlength="80" autofocus aria-label="Phase name" onfocus={(e) => e.currentTarget.select()} onkeydown={(e) => { if (e.key === 'Enter') savePhaseName(r.phase, e.currentTarget.value); if (e.key === 'Escape') renamingPhase = null; }} onblur={(e) => savePhaseName(r.phase, e.currentTarget.value)} />
+								{:else if managePhases && !r.phase.isHandoff}
+									<!-- svelte-ignore a11y_no_static_element_interactions (keyboard: Rename in the phase menu) -->
+									<span class="t" ondblclick={() => renamePhase(r.phase.id)} title="{r.phase.name} · double-click to rename">{r.phase.name}</span>
+								{:else}
+									<span class="t">{r.phase.name}</span>
+								{/if}
+								{#if !r.items.length}<span class="empty">empty</span>{/if}
+								<span class="pbar" aria-hidden="true"><i style:width="{r.items.length ? (r.done / r.items.length) * 100 : 0}%"></i></span>
 								<span class="prog num" aria-label="{r.done} of {r.items.length} done">{r.done} / {r.items.length}</span>
 								{#if interactive}
 									<button class="addbtn" aria-label="Add an item to {r.phase.name}" title="Add an item to {r.phase.name}" onclick={() => addItem(r.phase.id)}><Icon name="plus" size={12} /></button>
+									{#if managePhases}<PhaseMenu phase={r.phase} onrename={() => renamePhase(r.phase.id)} />{/if}
 								{/if}
 							</div>
 							<div class="g-track" style:width="{scale.width}px" role="gridcell">
@@ -909,6 +945,17 @@
 		flex: 1;
 		overflow: hidden;
 		text-overflow: ellipsis;
+	}
+	.g-phase .rename {
+		flex: 1;
+		min-width: 0;
+		font-weight: 600;
+	}
+	.g-phase .empty {
+		font-weight: 450;
+		font-size: 11px;
+		color: var(--ink-3);
+		font-style: italic;
 	}
 	.chev {
 		border: 0;

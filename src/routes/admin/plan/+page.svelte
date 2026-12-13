@@ -1,15 +1,13 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import Icon from '#lib/ui/Icon.svelte';
-	import { fmtRange, plural } from '#lib/core/format.ts';
-	import { PHASE_COLORS } from '#lib/core/types.ts';
+	import { fmtRange } from '#lib/core/format.ts';
 	import EmptyPlan from '#lib/ui/EmptyPlan.svelte';
 
 	let { data, form } = $props();
 	const d = $derived(data.planData);
 	const milestones = $derived(d ? d.tasks.filter((t) => t.kind === 'milestone' && t.start) : []);
 	const keep = () => async ({ update }: { update: (o?: { reset?: boolean }) => Promise<void> }) => update({ reset: false });
-	let colorFor = $state<number | null>(null);
 	const typeLabel = { submission: 'Submission deadline', notification: 'Notification', conference: 'Conference dates' };
 </script>
 
@@ -20,7 +18,7 @@
 	{#if !d}
 		<EmptyPlan />
 	{:else}
-		<p class="sub">The plan's name, its anchor, the conference dates, the phases, and the calendar layers everyone sees.</p>
+		<p class="sub">The plan's name, its anchor, the conference dates, and the calendar layers everyone sees. Phases are managed on the timeline: use + Phase, or the ⋯ on a phase's row.</p>
 		{#if form?.message}<div class="notice err" role="alert">{form.message}</div>{/if}
 
 		<h2>Plan</h2>
@@ -37,45 +35,6 @@
 			<div class="actions"><button class="btn primary">Save</button></div>
 		</form>
 		<p class="hint">Everything is planned relative to the anchor. To move it, edit its date on the timeline: you'll be offered to shift the whole plan.</p>
-
-		<h2>Phases</h2>
-		<div class="card phases">
-			{#each d.phases as p, i (p.id)}
-				<div class="ph" style="--pc:var(--p{p.color});--ps:var(--p{p.color}s)">
-					<button class="sw" aria-label="Colour of {p.name}" onclick={() => (colorFor = colorFor === p.id ? null : p.id)}></button>
-					{#if colorFor === p.id}
-						<form class="palette" method="POST" action="?/updatePhase" use:enhance={() => async ({ update }) => { colorFor = null; await update(); }}>
-							<input type="hidden" name="id" value={p.id} />
-							{#each Array(PHASE_COLORS) as _, c (c)}
-								<button name="color" value={c} style="background:var(--p{c})" aria-label="Colour {c + 1}" class:on={c === p.color}></button>
-							{/each}
-						</form>
-					{/if}
-					<form class="nm" method="POST" action="?/updatePhase" use:enhance={keep}>
-						<input type="hidden" name="id" value={p.id} />
-						<input class="input sm" name="name" value={p.name} aria-label="Phase name" onchange={(e) => e.currentTarget.form?.requestSubmit()} disabled={p.isHandoff} />
-					</form>
-					<span class="muted num small">{plural(d.tasks.filter((t) => t.phaseId === p.id).length, 'item')}</span>
-					{#if p.isHandoff}
-						<span class="tag">always last</span>
-					{:else}
-						<form method="POST" action="?/movePhase" use:enhance class="mv">
-							<input type="hidden" name="id" value={p.id} />
-							<button class="btn sm ghost" name="dir" value="up" disabled={i === 0} aria-label="Move {p.name} up">↑</button>
-							<button class="btn sm ghost" name="dir" value="down" disabled={i >= d.phases.filter((x) => !x.isHandoff).length - 1} aria-label="Move {p.name} down">↓</button>
-						</form>
-						<form method="POST" action="?/deletePhase" use:enhance>
-							<input type="hidden" name="id" value={p.id} />
-							<button class="btn sm ghost danger" aria-label="Delete {p.name}"><Icon name="trash" /></button>
-						</form>
-					{/if}
-				</div>
-			{/each}
-			<form class="ph add" method="POST" action="?/addPhase" use:enhance>
-				<Icon name="plus" /><input class="input sm" name="name" placeholder="New phase" aria-label="New phase name" required />
-				<button class="btn sm">Add</button>
-			</form>
-		</div>
 
 		<h2>Other conferences</h2>
 		<p class="hint">Entered by hand: nothing is fetched automatically. Public deadlines within 3 days of another conference's submission deadline show up in Checks.</p>
@@ -152,64 +111,6 @@
 		grid-template-columns: 2fr 2fr 1fr 1fr auto;
 		gap: 12px;
 		align-items: end;
-	}
-	.phases {
-		padding: 6px 10px;
-	}
-	.ph {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		padding: 5px 0;
-		border-bottom: 1px solid var(--line);
-		position: relative;
-	}
-	.ph:last-child {
-		border-bottom: 0;
-	}
-	.sw {
-		width: 18px;
-		height: 18px;
-		border-radius: 5px;
-		background: var(--pc);
-		border: 1px solid var(--ps);
-		cursor: pointer;
-		flex: none;
-	}
-	.palette {
-		position: absolute;
-		left: 0;
-		top: 32px;
-		z-index: 10;
-		display: flex;
-		gap: 4px;
-		padding: 6px;
-		background: var(--bg);
-		border-radius: 8px;
-		box-shadow: var(--shadow);
-	}
-	.palette button {
-		width: 20px;
-		height: 20px;
-		border-radius: 5px;
-		border: 1px solid var(--line-2);
-		cursor: pointer;
-	}
-	.palette button.on {
-		outline: 2px solid var(--ink);
-		outline-offset: 1px;
-	}
-	.nm {
-		flex: 1;
-	}
-	.mv {
-		display: flex;
-	}
-	.add {
-		color: var(--ink-3);
-	}
-	.add input {
-		max-width: 280px;
 	}
 	.addrow {
 		display: grid;

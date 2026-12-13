@@ -17,6 +17,7 @@
 	import Popover from '#lib/gantt/Popover.svelte';
 	import { addDays } from '#lib/core/dates.ts';
 	import Icon from '#lib/ui/Icon.svelte';
+	import { page } from '$app/state';
 
 	let { data } = $props();
 	$effect.pre(() => {
@@ -67,6 +68,12 @@
 		const sel = view.selected ? plan.task(view.selected) : null;
 		const phaseId = sel?.phaseId ?? plan.data?.phases.find((p) => !p.isHandoff)?.id;
 		if (phaseId !== undefined) gantt?.addItem(phaseId);
+	}
+
+	/** Admins: add a phase (before Hand-offs) and start naming it in place. */
+	async function newPhase() {
+		const id = await plan.addPhase('New phase');
+		if (id !== null) gantt?.renamePhase(id);
 	}
 
 	// Compare with a snapshot: changed dates get a ghost bar at their old position.
@@ -162,6 +169,9 @@
 			{/if}
 			{#if view.mode === 'full' && interactive}
 				<button class="btn" onclick={newItem} title="Add an item (to the phase of the selected item, or the first phase)"><Icon name="plus" /> Item</button>
+				{#if page.data.user?.isAdmin}
+					<button class="btn" onclick={newPhase} title="Add a phase (before Hand-offs). Rename, recolour, reorder or delete a phase from the ⋯ on its row."><Icon name="plus" /> Phase</button>
+				{/if}
 			{/if}
 			<button class="btn ghost" onclick={() => plan.undo()} disabled={!plan.undoLabel} title="Undo your last change (Ctrl+Z)"><Icon name="undo" /> Undo</button>
 			<Popover label="Print or import" width={240} align="right">

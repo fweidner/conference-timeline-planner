@@ -47,8 +47,11 @@ export function addPhase(userId: number, name: string): number {
 }
 
 export function updatePhase(userId: number, id: number, f: { name?: string; color?: number }): void {
+	const ph = db().prepare('SELECT is_handoff FROM phases WHERE id = ?').get(id) as { is_handoff: number } | undefined;
+	if (!ph) throw new ChangeError('That phase no longer exists.', 'not-found');
 	if (f.name !== undefined) {
 		need(f.name.trim().length > 0, 'A phase needs a name.');
+		need(!ph.is_handoff, 'The Hand-offs lane cannot be renamed.');
 		db().prepare('UPDATE phases SET name = ? WHERE id = ?').run(f.name.trim(), id);
 	}
 	if (f.color !== undefined) {

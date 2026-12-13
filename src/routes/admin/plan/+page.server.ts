@@ -33,27 +33,6 @@ export const actions: Actions = {
 			})
 		);
 	},
-	addPhase: async ({ request, locals }) => {
-		const fd = await request.formData();
-		return run(() => admin.addPhase(locals.user!.id, str(fd, 'name')));
-	},
-	updatePhase: async ({ request, locals }) => {
-		const fd = await request.formData();
-		return run(() =>
-			admin.updatePhase(locals.user!.id, Number(str(fd, 'id')), {
-				name: fd.has('name') ? str(fd, 'name') : undefined,
-				color: fd.has('color') ? Number(str(fd, 'color')) : undefined
-			})
-		);
-	},
-	movePhase: async ({ request, locals }) => {
-		const fd = await request.formData();
-		return run(() => admin.movePhase(locals.user!.id, Number(str(fd, 'id')), str(fd, 'dir') === 'up' ? -1 : 1));
-	},
-	deletePhase: async ({ request, locals }) => {
-		const fd = await request.formData();
-		return run(() => admin.deletePhase(locals.user!.id, Number(str(fd, 'id'))));
-	},
 	saveConference: async ({ request, locals }) => {
 		const fd = await request.formData();
 		return run(() =>

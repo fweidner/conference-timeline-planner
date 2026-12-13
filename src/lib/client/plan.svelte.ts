@@ -107,6 +107,42 @@ class PlanStore {
 		}
 	}
 
+	// ----- phases (admins) -----
+
+	/** Adds a phase at the end (before Hand-offs). Returns its id. */
+	async addPhase(name: string): Promise<number | null> {
+		try {
+			const r = await api<{ id: number }>('POST', '/api/phases', { name });
+			await this.reload();
+			return r.id;
+		} catch (e) {
+			this.fail(e);
+			return null;
+		}
+	}
+
+	async updatePhase(id: number, patch: { name?: string; color?: number; move?: 'up' | 'down' }): Promise<boolean> {
+		try {
+			await api('PATCH', `/api/phases/${id}`, patch);
+			await this.reload();
+			return true;
+		} catch (e) {
+			this.fail(e);
+			return false;
+		}
+	}
+
+	async deletePhase(id: number): Promise<boolean> {
+		try {
+			await api('DELETE', `/api/phases/${id}`);
+			await this.reload();
+			return true;
+		} catch (e) {
+			this.fail(e);
+			return false;
+		}
+	}
+
 	async dep(action: 'add' | 'remove' | 'lag', from: string, to: string, lag = 0): Promise<boolean> {
 		try {
 			await api('POST', '/api/deps', { action, from, to, lag });

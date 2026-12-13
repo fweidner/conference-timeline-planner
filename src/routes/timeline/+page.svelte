@@ -12,6 +12,8 @@
 	import Tray from '#lib/gantt/Tray.svelte';
 	import EmptyPlan from '#lib/ui/EmptyPlan.svelte';
 	import Drawer from '#lib/ui/Drawer.svelte';
+	import PrintLegend from '#lib/gantt/PrintLegend.svelte';
+	import Popover from '#lib/gantt/Popover.svelte';
 	import { addDays } from '#lib/core/dates.ts';
 	import Icon from '#lib/ui/Icon.svelte';
 
@@ -60,6 +62,21 @@
 		}
 	});
 	const open = (id: string) => (view.drawerId = id);
+
+	/** Print / save as PDF: landscape A4 or A3, the current zoom and filters, with a legend. */
+	let printZoom = $state(1);
+	let pageSize = $state<'A4' | 'A3' | null>(null);
+	function printAs(size: 'A4' | 'A3') {
+		// printable width at 96 dpi, landscape, 8 mm margins
+		const widthPx = ((size === 'A3' ? 420 : 297) - 16) * (96 / 25.4);
+		const chart = document.querySelector('.g-inner') as HTMLElement | null;
+		printZoom = view.mode === 'simple' || !chart ? 1 : Math.min(1, widthPx / chart.scrollWidth);
+		pageSize = size;
+		setTimeout(() => {
+			print();
+			pageSize = null;
+		}, 50);
+	}
 	const interactive = $derived(width >= 1024);
 
 	// Drag an unscheduled item from the tray onto the chart.
@@ -91,13 +108,14 @@
 
 <svelte:head>
 	<title>Timeline · {plan.data?.plan.name ?? 'Timeline planner'}</title>
-	{#if view.mode === 'simple'}<style>@page { size: A4 landscape; margin: 10mm; }</style>{/if}
+	{#if pageSize}{@html `<style>@page { size: ${pageSize} landscape; margin: 8mm; }</style>`}{:else if view.mode === 'simple'}<style>@page { size: A4 landscape; margin: 10mm; }</style>{/if}
 </svelte:head>
 
 {#if !plan.data}
 	<EmptyPlan />
 {:else}
-	<div class="page" bind:clientWidth={width}>
+	<div class="page" bind:clientWidth={width} style="--print-zoom:{printZoom}">
+		<PrintLegend />
 		<div class="toolbar no-print">
 			<div class="seg" role="group" aria-label="View">
 				<button aria-pressed={view.mode === 'full'} onclick={() => setMode('full')}>Full</button>
@@ -119,7 +137,13 @@
 				</button>
 			{/if}
 			<button class="btn ghost" onclick={() => plan.undo()} disabled={!plan.undoLabel} title="Undo your last change (Ctrl+Z)"><Icon name="undo" /> Undo</button>
-			<button class="btn ghost" onclick={() => print()} title="Print or save as PDF"><Icon name="print" /></button>
+			<Popover label="Print or save as PDF" width={200} align="right">
+				{#snippet button()}<Icon name="print" /> PDF{/snippet}
+				<h3>Print, landscape</h3>
+				<button class="opt-l pbtn" onclick={() => printAs('A4')}>A4 <span class="meta">fits the width</span></button>
+				<button class="opt-l pbtn" onclick={() => printAs('A3')}>A3 <span class="meta">larger</span></button>
+				<p class="hint">Uses the current zoom and filters. Choose “Save as PDF” in the print dialog.</p>
+			</Popover>
 		</div>
 		{#if view.mode === 'simple'}
 			<SimpleView {today} issueCount={issues.length} />
@@ -195,9 +219,39 @@
 		flex: 1;
 		min-height: 0;
 	}
+	.pbtn {
+		width: 100%;
+		border: 0;
+		background: none;
+		text-align: left;
+	}
 	@media print {
 		.page {
 			height: auto;
+			display: block;
+		}
+		.body {
+			display: block;
+		}
+		.body :global(aside),
+		.body :global(.tray) {
+			display: none !important;
+		}
+		.body :global(.gantt) {
+			zoom: var(--print-zoom);
+		}
+		.body :global(.g-scroll) {
+			overflow: visible !important;
+			height: auto !important;
+		}
+		.body :global(.g-head),
+		.body :global(.g-cell),
+		.body :global(.g-corner) {
+			position: static !important;
+		}
+		.body :global(.g-row),
+		.body :global(.g-phase) {
+			break-inside: avoid;
 		}
 	}
 </style>

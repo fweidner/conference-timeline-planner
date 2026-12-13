@@ -14,8 +14,8 @@ export const load: PageServerLoad = ({ params }) => {
 export const actions: Actions = {
 	default: async (event) => {
 		const ip = clientAddress(event);
-		if (signupByAddress.blocked(ip)) return fail(429, { username: '', displayName: '', message: 'Too many attempts. Try again later.' });
-		signupByAddress.hit(ip);
+		if (ip && signupByAddress.blocked(ip)) return fail(429, { username: '', displayName: '', message: 'Too many attempts. Try again later.' });
+		if (ip) signupByAddress.hit(ip);
 		const fd = await event.request.formData();
 		const username = str(fd, 'username').trim();
 		const displayName = str(fd, 'display_name');

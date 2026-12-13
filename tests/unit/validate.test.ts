@@ -78,3 +78,24 @@ describe('recurrence', () => {
 		]);
 	});
 });
+
+import { moveOccurrence } from '../../src/lib/core/recurrence.ts';
+describe('editing one occurrence', () => {
+	const s = { id: 'nl', start: '2027-04-05', end: '2027-04-05', recurrence: { everyWeeks: 1, until: '2027-05-03' } };
+	const occ = (x: { start: string; end: string; recurrence: Parameters<typeof occurrences>[2] }) => occurrences(x.start, x.end, x.recurrence).map((o) => o.start);
+	it('this one: removes it from the series and makes a single task', () => {
+		const r = moveOccurrence(s, '2027-04-19', 1, 'one');
+		expect(occ(r.series)).toEqual(['2027-04-05', '2027-04-12', '2027-04-26', '2027-05-03']);
+		expect(r.split).toEqual({ start: '2027-04-20', end: '2027-04-20', recurrence: null });
+	});
+	it('this and following: splits the series', () => {
+		const r = moveOccurrence(s, '2027-04-19', 1, 'following');
+		expect(occ(r.series)).toEqual(['2027-04-05', '2027-04-12']);
+		expect(occ(r.split!)).toEqual(['2027-04-20', '2027-04-27', '2027-05-04']);
+	});
+	it('all: moves the whole series', () => {
+		const r = moveOccurrence(s, '2027-04-19', -1, 'all');
+		expect(occ(r.series)).toEqual(['2027-04-04', '2027-04-11', '2027-04-18', '2027-04-25', '2027-05-02']);
+		expect(r.split).toBeNull();
+	});
+});

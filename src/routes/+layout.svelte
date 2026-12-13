@@ -5,14 +5,17 @@
 	import Toasts from '#lib/ui/Toasts.svelte';
 	import ResolveDialog from '#lib/ui/ResolveDialog.svelte';
 	import MergeDialog from '#lib/ui/MergeDialog.svelte';
+	import OccurrenceDialog from '#lib/ui/OccurrenceDialog.svelte';
 	import { plan } from '#lib/client/plan.svelte.ts';
 	import { page } from '$app/state';
+	import { live } from '#lib/client/live.svelte.ts';
 
 	let { data, children } = $props();
 
 	$effect(() => {
 		plan.alwaysShift = !!data.user?.prefs.alwaysShift;
 		plan.lastOption = data.user?.prefs.resolveOption ?? null;
+		if (data.user) live.connect(data.user.id);
 	});
 
 	function onkeydown(e: KeyboardEvent) {
@@ -36,3 +39,4 @@
 <Toasts />
 {#if plan.resolving}<ResolveDialog />{/if}
 {#if plan.merging}<MergeDialog />{/if}
+{#if plan.occurrenceEdit}<OccurrenceDialog />{/if}

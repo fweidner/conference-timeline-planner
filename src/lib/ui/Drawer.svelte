@@ -10,11 +10,24 @@
 	import Icon from './Icon.svelte';
 	import RolePicker from './RolePicker.svelte';
 	import TaskPicker from './TaskPicker.svelte';
+	import { announcePresence, live } from '#lib/client/live.svelte.ts';
 
 	let { id, extra }: { id: string; extra?: Snippet<[Task]> } = $props();
 	const t = $derived(plan.task(id));
 	const today = todayLocal();
 	const save = (patch: TaskPatch, summary?: string) => plan.patch(id, patch, summary);
+
+	// presence: who else has this task open (memory only on the server)
+	$effect(() => {
+		const current = id;
+		announcePresence(current);
+		const beat = setInterval(() => announcePresence(current), 30_000);
+		return () => {
+			clearInterval(beat);
+			announcePresence(null);
+		};
+	});
+	const others = $derived(live.others(id));
 	const close = () => (view.drawerId = null);
 
 	let notesPreview = $state(false);
@@ -79,6 +92,9 @@
 			<a class="btn sm ghost" href="/log?task={t.id}" title="History of this item"><Icon name="history" /></a>
 			<button class="btn sm ghost" aria-label="Close" onclick={close}><Icon name="x" /></button>
 		</div>
+		{#if others.length}
+			<div class="presence" role="status"><span class="dot"></span>{others.map((o) => o.name).join(', ')} {others.length === 1 ? 'is' : 'are'} also viewing this task</div>
+		{/if}
 		<div class="body">
 			{@render extra?.(t)}
 			<input class="input title" value={t.title} aria-label="Title" onchange={(e) => e.currentTarget.value.trim() && save({ title: e.currentTarget.value.trim() })} />
@@ -314,6 +330,23 @@
 		padding: 0 8px 0 18px;
 		border-bottom: 1px solid var(--line);
 		flex: none;
+	}
+	.presence {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 6px 18px;
+		font-size: 12px;
+		color: var(--ink-2);
+		background: var(--surface);
+		border-bottom: 1px solid var(--line);
+	}
+	.presence .dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--ok);
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent);
 	}
 	.sw {
 		width: 10px;

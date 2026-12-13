@@ -18,6 +18,8 @@ class ViewState {
 	drawerId = $state<string | null>(null);
 	/** Task to scroll to once the chart has rendered. */
 	scrollTo = $state<string | null>(null);
+	/** Date to scroll to once the chart has rendered (heatmap clicks). */
+	focusDate = $state<string | null>(null);
 	private timer: ReturnType<typeof setTimeout> | undefined;
 	private loaded = false;
 

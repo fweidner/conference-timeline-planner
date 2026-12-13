@@ -3,6 +3,7 @@ import { db, now } from './db.ts';
 import { currentPlan } from './plan.ts';
 import { isISODate } from '../core/dates.ts';
 import { ChangeError } from './changes.ts';
+import { publish } from './events.ts';
 import { PHASE_COLORS, type ConferenceType } from '../core/types.ts';
 
 function logAdmin(userId: number, summary: string): void {
@@ -11,6 +12,7 @@ function logAdmin(userId: number, summary: string): void {
 	db().prepare(`INSERT INTO change_actions (plan_id, user_id, at, kind, summary, undone_at) VALUES (?, ?, ?, 'edit', ?, ?)`)
 		// settings changes are logged for transparency but are not undoable with Ctrl+Z
 		.run(p.id, userId, now(), summary, now());
+	publish({ type: 'plan', by: userId });
 }
 
 const need = (b: boolean, m: string) => {

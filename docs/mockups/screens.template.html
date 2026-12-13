@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conference Timeline Planner · screen mockups</title>
+<style>
+/* ---------- tokens ---------- */
+:root{
+  --font: "Inter var","Inter","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+  --bg:#ffffff; --surface:#f7f7f5; --sunk:#f1f1ee; --ink:#1d1d1f; --ink-2:#56575c; --ink-3:#8b8c91;
+  --line:#ececea; --line-2:#dddddb; --sel:#eef3ff; --focus:#2f5fd0; --today:#c2410c; --warn:#a15c00; --err:#b42318; --ok:#2f7d4f;
+  --hol:rgba(214,170,60,.13); --hol-h:rgba(190,140,30,.22); --wknd:rgba(0,0,0,.025); --conf:rgba(232,140,100,.14);
+  --crunch:#d97a2b; --shadow:0 12px 32px rgba(20,20,30,.14),0 2px 6px rgba(20,20,30,.08);
+  /* phases: muted pastels (bar) and a deeper tone (swatch, text accents) */
+  --p0:hsl(265 45% 86%); --p0s:hsl(265 30% 52%);
+  --p1:hsl(205 45% 83%); --p1s:hsl(205 40% 42%);
+  --p2:hsl(150 30% 81%); --p2s:hsl(150 30% 36%);
+  --p3:hsl(38 70% 83%);  --p3s:hsl(32 55% 42%);
+  --p4:hsl(345 45% 86%); --p4s:hsl(345 35% 48%);
+  --p5:hsl(185 32% 79%); --p5s:hsl(185 40% 33%);
+  --p6:hsl(75 26% 78%);  --p6s:hsl(75 30% 32%);
+  --p7:hsl(18 70% 84%);  --p7s:hsl(18 55% 45%);
+  /* roles: Okabe–Ito, colour-blind safe; always paired with the text code */
+  --rTPC:#0072B2; --rAPC:#E69F00; --rPC:#009E73; --rTVCG:#CC79A7; --rSC:#56B4E9;
+  --canvas:#e9e9e5;
+}
+[data-theme="dark"]{
+  --bg:#161618; --surface:#1d1d20; --sunk:#232327; --ink:#ececef; --ink-2:#a9aab0; --ink-3:#77787e;
+  --line:#2a2a2e; --line-2:#37373c; --sel:#1f2a44; --focus:#7aa2ff; --today:#ff8a5c; --warn:#e0a54a; --err:#ff7b6e; --ok:#6cc58f;
+  --hol:rgba(214,170,60,.10); --hol-h:rgba(214,170,60,.18); --wknd:rgba(255,255,255,.025); --conf:rgba(232,140,100,.12);
+  --shadow:0 12px 32px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.4);
+  --p0:hsl(265 22% 40%); --p0s:hsl(265 50% 76%);
+  --p1:hsl(205 25% 37%); --p1s:hsl(205 55% 74%);
+  --p2:hsl(150 18% 33%); --p2s:hsl(150 35% 68%);
+  --p3:hsl(38 30% 37%);  --p3s:hsl(38 65% 70%);
+  --p4:hsl(345 20% 39%); --p4s:hsl(345 55% 78%);
+  --p5:hsl(185 22% 33%); --p5s:hsl(185 40% 68%);
+  --p6:hsl(75 16% 33%);  --p6s:hsl(75 35% 68%);
+  --p7:hsl(18 30% 39%);  --p7s:hsl(18 65% 74%);
+  --canvas:#0d0d0e;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:14px/1.45 var(--font);color:var(--ink);background:var(--canvas);font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased}
+.num,time,.dur{font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- presentation page ---------- */
+.page{max-width:1360px;margin:0 auto;padding:48px 40px 120px}
+.intro{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;margin-bottom:40px;color:var(--ink)}
+.intro h1{font-size:30px;letter-spacing:-.02em;margin:0 0 8px;font-weight:650}
+.intro p{color:var(--ink-2);margin:0 0 10px;max-width:62ch}
+.toc{columns:2;font-size:13px;margin:0;padding:0;list-style:none}
+.toc li{margin:0 0 4px}.toc a{color:var(--ink-2);text-decoration:none}.toc a:hover{color:var(--ink)}
+.toc b{display:inline-block;width:26px;color:var(--ink-3);font-weight:500}
+.themebtn{margin-top:12px}
+section.screen{margin:64px 0 0}
+.screen-h{display:flex;align-items:baseline;gap:14px;margin:0 0 6px}
+.screen-h .no{font-size:13px;color:var(--ink-3)}
+.screen-h h2{font-size:20px;margin:0;letter-spacing:-.01em;font-weight:620}
+.screen-h .ms{font-size:12px;color:var(--ink-3);margin-left:auto}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 28px;font-size:12.5px;color:var(--ink-2);margin:0 0 16px;padding:0;list-style:none}
+.notes li{padding-left:16px;position:relative}.notes li:before{content:"";position:absolute;left:2px;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--ink-3)}
+.frame{background:var(--bg);border-radius:10px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 0 0 1px rgba(0,0,0,.06);overflow:hidden;position:relative}
+.row-frames{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+
+/* ---------- app chrome ---------- */
+.topbar{display:flex;align-items:center;height:48px;padding:0 16px;border-bottom:1px solid var(--line);gap:20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:620;letter-spacing:-.01em}
+.brand .mark{width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,var(--p0) 0 50%,var(--p6) 50%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.brand small{font-weight:450;color:var(--ink-3)}
+.nav{display:flex;gap:2px}.nav a{padding:6px 10px;border-radius:6px;color:var(--ink-2);text-decoration:none;font-size:13.5px}
+.nav a.on{color:var(--ink);background:var(--sunk);font-weight:550}
+.spacer{flex:1}
+.who{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.avatar{width:24px;height:24px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line-2)}
+.toolbar{display:flex;align-items:center;gap:8px;height:46px;padding:0 16px;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;background:var(--sunk);border-radius:6px;padding:2px}
+.seg button{border:0;background:none;padding:3px 10px;border-radius:4px;font-size:12.5px;color:var(--ink-2);cursor:pointer}
+.seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px var(--line-2);font-weight:550}
+.btn{border:1px solid var(--line-2);background:var(--bg);border-radius:6px;padding:4px 10px;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink);white-space:nowrap;transition:background .15s ease}
+.btn:hover{background:var(--surface)}
+.btn.ghost{border-color:transparent;color:var(--ink-2)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.danger{color:var(--err)}
+.btn.sm{padding:2px 8px;font-size:12px}
+.btn .count{background:var(--ink);color:var(--bg);border-radius:9px;padding:0 6px;font-size:11px;line-height:17px}
+.btn .count.warn{background:var(--warn);color:#fff}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px dashed var(--line-2);border-radius:6px;padding:3px 9px;font-size:12.5px;color:var(--ink-2);white-space:nowrap}
+.chip.set{border-style:solid;color:var(--ink);background:var(--surface)}
+.vsep{width:1px;height:22px;background:var(--line)}
+.kbd{font-size:11px;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:4px;padding:0 4px;color:var(--ink-3)}
+.role{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;letter-spacing:.02em;color:var(--ink-2);border:1px solid var(--line);border-radius:4px;padding:0 4px;line-height:15px}
+.role i{width:6px;height:6px;border-radius:50%;background:var(--r);display:block}
+.badge-review{font-size:10px;color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);border-radius:4px;padding:0 4px;line-height:14px;font-weight:550}
+.cb{display:inline-block;vertical-align:middle;width:13px;height:13px;border:1.5px solid var(--line-2);border-radius:3px;flex:none;background:var(--bg)}
+.cb.on{background:var(--ink);border-color:var(--ink);position:relative}
+.cb.on:after{content:"";position:absolute;left:3px;top:0;width:3px;height:7px;border:solid var(--bg);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+svg.ic{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- gantt ---------- */
+.app-body{display:flex;position:relative}
+.gantt{flex:1;min-width:0;font-size:12px;position:relative}
+.g-scroll{overflow:auto;position:relative}
+.g-inner{position:relative}
+.g-head{position:sticky;top:0;z-index:6;display:flex;background:var(--bg);border-bottom:1px solid var(--line-2)}
+.g-corner{position:sticky;left:0;z-index:7;width:var(--lw);flex:none;background:var(--bg);border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-end}
+.g-corner .ch{display:flex;align-items:center;padding:0 12px;height:22px;font-size:11px;color:var(--ink-3);gap:6px}
+.g-corner .ch.lane{border-top:1px solid var(--line);height:22px}
+.g-scale{position:relative;flex:none}
+.g-m{position:absolute;top:0;height:22px;line-height:22px;padding-left:6px;font-size:11.5px;font-weight:600;color:var(--ink-2);border-left:1px solid var(--line-2);white-space:nowrap}
+.g-m small{font-weight:450;color:var(--ink-3)}
+.g-w{position:absolute;top:22px;height:18px;line-height:18px;padding-left:4px;font-size:10.5px;color:var(--ink-3);border-left:1px solid var(--line);white-space:nowrap}
+.g-lane{position:absolute;left:0;right:0;top:40px;height:22px;border-top:1px solid var(--line)}
+.lane-item{position:absolute;top:3px;height:16px;border-radius:4px;font-size:10.5px;line-height:16px;padding:0 5px;white-space:nowrap;color:var(--ink-2)}
+.lane-item.conf{background:var(--p7);color:var(--ink);font-weight:600}
+.lane-item.other{border:1px solid var(--line-2);background:var(--bg)}
+.lane-item.other:before{content:"";display:inline-block;width:5px;height:5px;background:var(--ink-3);transform:rotate(45deg);margin-right:5px;vertical-align:1px}
+.head-flag{position:absolute;top:3px;font-size:10px;font-weight:600;padding:0 5px;border-radius:3px;line-height:15px;white-space:nowrap;transform:translateX(-50%)}
+.head-flag.today{background:var(--today);color:#fff}
+.head-flag.anchor{background:var(--ink);color:var(--bg)}
+.g-body{position:relative}
+.g-layers{position:absolute;top:0;bottom:0;pointer-events:none;z-index:0}
+.l-wknd{position:absolute;top:0;bottom:0;background:var(--wknd)}
+.l-mline{position:absolute;top:0;bottom:0;border-left:1px solid var(--line)}
+.l-hol{position:absolute;top:0;bottom:0;background:var(--hol)}
+.l-hol.approx{background:repeating-linear-gradient(135deg,var(--hol-h) 0 1px,transparent 1px 6px)}
+.l-hol.hover{background:var(--hol-h);outline:1px solid rgba(190,140,30,.35)}
+.l-conf{position:absolute;top:0;bottom:0;background:var(--conf)}
+.l-today{position:absolute;top:0;bottom:0;border-left:1.5px solid var(--today);z-index:4}
+.l-anchor{position:absolute;top:0;bottom:0;border-left:1px dashed var(--ink-3);z-index:1}
+.g-row{display:flex;height:28px;position:relative}
+.g-row:hover .g-cell,.g-row:hover{background:var(--surface)}
+.g-row.sel,.g-row.sel .g-cell{background:var(--sel)}
+.g-row.sel .g-cell{box-shadow:inset 2px 0 0 var(--focus)}
+.g-cell{position:sticky;left:0;z-index:3;width:var(--lw);flex:none;background:var(--bg);border-right:1px solid var(--line);display:flex;align-items:center;gap:7px;padding:0 10px 0 28px;white-space:nowrap}
+.g-cell .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.g-cell .t.tms{font-weight:560}
+.g-cell .roles{display:flex;gap:3px}
+.g-cell .dur{width:30px;text-align:right;color:var(--ink-3);font-size:11px}
+.g-track{position:relative;flex:none;height:100%;z-index:2}
+.g-phase{height:34px;display:flex;position:relative;border-top:1px solid var(--line)}
+.g-phase .g-cell{padding-left:10px;background:var(--surface);font-weight:600;gap:8px}
+.g-phase .sw{width:10px;height:10px;border-radius:3px;background:var(--ps)}
+.g-phase .chev{width:12px;color:var(--ink-3);font-size:10px}
+.g-phase .prog{font-weight:450;color:var(--ink-3);font-size:11px}
+.g-phase .pbar{width:42px;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.g-phase .pbar i{display:block;height:100%;background:var(--ps)}
+.g-phase .g-track{background:color-mix(in srgb,var(--surface) 55%,transparent)}
+.rollup{position:absolute;top:15px;height:4px;border-radius:2px;background:var(--pc);opacity:.9}
+.bar{position:absolute;top:7px;height:14px;border-radius:4px;background:var(--pc);box-shadow:inset 0 0 0 1px rgba(0,0,0,.07);transition:left .15s ease,width .15s ease}
+.bar.pill{border-radius:7px}
+.bar.done{opacity:.45}
+.bar .lock{position:absolute;right:3px;top:1.5px;width:11px;height:11px;color:rgba(0,0,0,.55)}
+[data-theme="dark"] .bar .lock{color:rgba(255,255,255,.7)}
+.bar.sel{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--focus)}
+.bar .handle{position:absolute;top:2px;bottom:2px;width:3px;border-radius:2px;background:rgba(0,0,0,.35)}
+.bar.ghost{background:none;box-shadow:inset 0 0 0 1.5px var(--ink-3);opacity:.6;border-style:dashed}
+.ghostbar{position:absolute;top:7px;height:14px;border-radius:4px;border:1.5px dashed var(--ink-3);opacity:.7}
+.crunch{position:absolute;top:23px;height:3px;border-radius:1px;background:repeating-linear-gradient(135deg,var(--crunch) 0 2px,transparent 2px 4px)}
+.ms{position:absolute;top:8px;width:11px;height:11px;transform:rotate(45deg);border-radius:2px}
+.ms.pub{background:var(--ink)}
+.ms.int{background:var(--bg);box-shadow:inset 0 0 0 1.6px var(--ink)}
+.ms.sel{outline:2px solid var(--focus);outline-offset:2px}
+.pin{position:absolute;top:1px;width:9px;height:9px;color:var(--ink)}
+.pin svg{width:9px;height:9px;display:block}
+.aoe{position:absolute;top:-1px;font-size:8.5px;font-weight:700;letter-spacing:.03em;color:var(--ink-2);background:var(--bg);border:1px solid var(--line-2);border-radius:3px;padding:0 2px;line-height:11px}
+.lbl{position:absolute;top:6px;font-size:11.5px;color:var(--ink-2);white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis;line-height:16px}
+.lbl.strong{color:var(--ink);font-weight:560}
+.flame{display:inline-block;width:9px;height:11px;color:var(--crunch);vertical-align:-1px;margin-right:3px}
+.check{position:absolute;left:3px;top:1px;font-size:10px;color:var(--ink)}
+.tip{position:absolute;z-index:20;background:var(--ink);color:var(--bg);font-size:11.5px;line-height:1.45;padding:7px 10px;border-radius:6px;box-shadow:var(--shadow);white-space:nowrap}
+.tip b{font-weight:600}.tip .m{opacity:.7}
+.deps{position:absolute;left:0;top:0;pointer-events:none;z-index:3;overflow:visible}
+.deps path{fill:none;stroke:var(--focus);stroke-width:1.3;opacity:.75}
+.deps circle{fill:var(--focus)}
+
+/* ---------- side panels ---------- */
+.side{width:310px;flex:none;border-left:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column}
+.side-h{display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-bottom:1px solid var(--line);font-weight:600;font-size:13px}
+.side-h .x{margin-left:auto;color:var(--ink-3);font-weight:400}
+.vgroup{border-bottom:1px solid var(--line);padding:10px 14px}
+.vgroup h4{margin:0 0 6px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:7px}
+.vgroup h4 .n{margin-left:auto;color:var(--ink-3);font-weight:450}
+.vgroup h4 .dot{width:7px;height:7px;border-radius:50%;background:var(--warn)}
+.vgroup h4 .dot.err{background:var(--err)}.vgroup h4 .dot.ok{background:var(--ok)}.vgroup h4 .dot.info{background:var(--ink-3)}
+.vitem{display:flex;gap:8px;font-size:12px;padding:4px 6px;margin:0 -6px;border-radius:5px;color:var(--ink-2);cursor:pointer}
+.vitem:hover{background:var(--surface);color:var(--ink)}
+.vitem .d{color:var(--ink-3);flex:none;width:52px}
+.vitem .w{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vitem .muted{flex:0 1 auto!important;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.more{font-size:11.5px;color:var(--ink-3);padding:2px 0 0}
+.tray{border-top:1px solid var(--line-2);display:flex;align-items:center;gap:10px;padding:8px 16px;font-size:12px;color:var(--ink-3);background:var(--surface)}
+.tray .item{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border:1px solid var(--line-2);background:var(--bg);border-radius:6px;color:var(--ink);cursor:grab}
+.tray .item .grip{color:var(--ink-3);letter-spacing:-2px}
+
+/* drawer */
+.drawer{width:380px;flex:none;border-left:1px solid var(--line);background:var(--bg);box-shadow:-8px 0 24px rgba(0,0,0,.05);display:flex;flex-direction:column}
+.drawer .body{padding:14px 18px 18px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field>label,.flabel{font-size:11.5px;color:var(--ink-3);font-weight:500}
+.input{border:1px solid var(--line-2);border-radius:6px;padding:6px 9px;background:var(--bg);font-size:13px;min-height:32px;display:flex;align-items:center;gap:6px}
+.input.title{font-size:16px;font-weight:600;border-color:transparent;padding:4px 0;letter-spacing:-.01em}
+.input .suffix{margin-left:auto;color:var(--ink-3);font-size:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lockrow{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2)}
+.toggle{width:28px;height:16px;border-radius:8px;background:var(--line-2);position:relative;flex:none}
+.toggle:after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.toggle.on{background:var(--ink)}.toggle.on:after{left:14px}
+.hint{font-size:11.5px;color:var(--ink-3);display:flex;gap:6px;align-items:flex-start}
+.md{border:1px solid var(--line-2);border-radius:6px;padding:8px 10px;font-size:12.5px;min-height:64px;color:var(--ink-2)}
+.deplist{display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+.deplist div{display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid var(--line);border-radius:6px}
+.deplist .k{font-size:11px;color:var(--ink-3);width:62px}
+.deplist .lag{margin-left:auto;color:var(--ink-3);font-size:11.5px}
+.flag{border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);background:color-mix(in srgb,var(--warn) 7%,transparent);border-radius:6px;padding:8px 10px;font-size:12px;color:var(--ink-2);display:flex;gap:8px}
+.drawer-foot{margin-top:auto;border-top:1px solid var(--line);padding:10px 18px;display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--ink-3)}
+
+/* dialog */
+.scrim{position:absolute;inset:0;background:rgba(20,20,24,.32);z-index:30;display:grid;place-items:center}
+[data-theme="dark"] .scrim{background:rgba(0,0,0,.55)}
+.dialog{width:1060px;background:var(--bg);border-radius:10px;box-shadow:var(--shadow);overflow:hidden}
+.dialog-h{padding:18px 22px 12px;border-bottom:1px solid var(--line)}
+.dialog-h h3{margin:0 0 4px;font-size:17px;letter-spacing:-.01em}
+.dialog-h p{margin:0;color:var(--ink-2);font-size:13px}
+.dialog-b{display:grid;grid-template-columns:1fr 470px}
+.mini{padding:14px 18px;border-right:1px solid var(--line);font-size:11.5px}
+.mini-row{display:flex;height:22px;align-items:center}
+.mini-row .n{width:170px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2);padding-right:8px}
+.mini-row .n.ch{color:var(--ink);font-weight:550}
+.mini-row .tr{position:relative;flex:1;height:100%}
+.mini .bar{top:5px;height:12px}
+.mini .ghostbar{top:5px;height:12px}
+.mini .ms{top:6px;width:9px;height:9px}
+.mini-scale{display:flex;margin-left:170px;position:relative;height:18px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.mini-scale span{position:absolute;font-size:10.5px;color:var(--ink-3);border-left:1px solid var(--line);padding-left:4px;height:18px}
+.mini .pinline{position:absolute;top:0;bottom:0;border-left:1.5px solid var(--err);z-index:3}
+.opts{padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.opt{border:1px solid var(--line-2);border-radius:7px;padding:9px 11px;display:flex;gap:10px;font-size:12.5px;color:var(--ink-2)}
+.opt .ot{color:var(--ink);font-weight:600;display:block;font-size:13px}
+.opt b{color:var(--ink);font-weight:600}
+.opt .radio{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line-2);flex:none;margin-top:2px}
+.opt.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt.on .radio{border:4px solid var(--ink)}
+.opt.off{opacity:.55}
+.warnbox{border-radius:6px;background:color-mix(in srgb,var(--err) 8%,transparent);color:var(--ink);padding:8px 10px;font-size:12px;margin-top:6px;display:flex;gap:8px}
+.take{margin-top:8px;border:1px solid var(--line);border-radius:6px;font-size:12px}
+.take-r{display:grid;grid-template-columns:1fr 50px 64px 70px;gap:6px;align-items:center;padding:5px 8px;border-top:1px solid var(--line)}
+.take-r:first-child{border-top:0;color:var(--ink-3);font-size:11px}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line-2);border-radius:5px;font-size:12px}
+.stepper span{padding:0 6px;color:var(--ink-3)}.stepper b{padding:0 4px;min-width:18px;text-align:center;font-weight:600}
+.take-foot{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-top:1px solid var(--line);background:var(--surface);font-size:11.5px}
+.dialog-f{display:flex;align-items:center;gap:8px;padding:12px 22px;border-top:1px solid var(--line);background:var(--surface);font-size:12px;color:var(--ink-3)}
+.mini.play .bar.after{animation:slide 1.2s ease .3s both}
+@keyframes slide{from{transform:translateX(var(--from))}to{transform:none}}
+
+/* popovers */
+.pop{position:absolute;z-index:25;background:var(--bg);border-radius:8px;box-shadow:var(--shadow);border:1px solid var(--line);padding:10px;font-size:12.5px}
+.pop h5{margin:6px 4px 6px;font-size:11px;color:var(--ink-3);font-weight:550;text-transform:uppercase;letter-spacing:.05em}
+.pop .opt-l{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:5px}
+.pop .opt-l:hover{background:var(--surface)}
+.pop .opt-l .meta{margin-left:auto;color:var(--ink-3);font-size:11px}
+.sw-h{width:14px;height:10px;border-radius:2px;background:var(--hol-h)}
+.sw-h.approx{background:repeating-linear-gradient(135deg,rgba(190,140,30,.5) 0 1px,transparent 1px 4px)}
+
+/* tables & forms (admin, import, account) */
+.pagewrap{display:flex;min-height:560px}
+.sidenav{width:210px;border-right:1px solid var(--line);padding:16px 10px;display:flex;flex-direction:column;gap:2px;font-size:13px;background:var(--surface)}
+.sidenav a{padding:6px 10px;border-radius:6px;color:var(--ink-2);text-decoration:none}
+.sidenav a.on{background:var(--bg);color:var(--ink);font-weight:550;box-shadow:0 0 0 1px var(--line)}
+.sidenav .grp{font-size:11px;color:var(--ink-3);padding:14px 10px 4px;text-transform:uppercase;letter-spacing:.05em}
+.content{flex:1;padding:24px 32px;min-width:0}
+.content h3{margin:0 0 4px;font-size:18px;letter-spacing:-.01em}
+.content .sub{color:var(--ink-2);margin:0 0 18px;font-size:13px}
+.content h4{font-size:13px;margin:24px 0 8px}
+table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+table.t th{text-align:left;font-weight:500;color:var(--ink-3);font-size:11.5px;padding:6px 10px;border-bottom:1px solid var(--line-2)}
+table.t td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t tr:hover td{background:var(--surface)}
+.muted{color:var(--ink-3)}
+.tag{display:inline-block;font-size:11px;border-radius:10px;padding:1px 8px;background:var(--sunk);color:var(--ink-2)}
+.tag.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.tag.warn{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.tag.err{background:color-mix(in srgb,var(--err) 12%,transparent);color:var(--err)}
+.card{border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.mono{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:12px}
+.steps{display:flex;gap:0;margin:0 0 20px;font-size:12.5px}
+.steps div{display:flex;align-items:center;gap:8px;color:var(--ink-3);padding-right:28px}
+.steps i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;border:1px solid var(--line-2)}
+.steps .done i{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps .on{color:var(--ink);font-weight:550}.steps .on i{border:1.5px solid var(--ink)}
+.select{border:1px solid var(--line-2);border-radius:6px;padding:4px 8px;display:inline-flex;align-items:center;gap:8px;min-width:190px;font-size:12.5px;background:var(--bg)}
+.select:after{content:"";margin-left:auto;border:4px solid transparent;border-top-color:var(--ink-3);margin-top:4px}
+.select.none{color:var(--ink-3)}
+.arrow{color:var(--ink-3);text-align:center}
+.auth{width:360px;padding:32px 32px 28px}
+.auth h3{margin:14px 0 4px;font-size:19px;letter-spacing:-.01em}
+.auth p{margin:0 0 18px;color:var(--ink-2);font-size:13px}
+.auth .field{margin-bottom:12px}
+.auth .btn.primary{width:100%;justify-content:center;padding:8px}
+.auth .foot{margin-top:16px;font-size:12px;color:var(--ink-3);text-align:center}
+.notice{border-radius:6px;background:var(--surface);padding:10px 12px;font-size:12px;color:var(--ink-2);display:flex;gap:8px}
+
+/* log */
+.log-item{display:grid;grid-template-columns:26px 1fr auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.log-item .when{font-size:11.5px;color:var(--ink-3);text-align:right}
+.log-item .what{color:var(--ink)}
+.log-item .what .m{color:var(--ink-3)}
+.log-sub{grid-column:2/4;margin-top:8px;border-left:2px solid var(--line);padding-left:12px;font-size:12px;display:grid;grid-template-columns:1fr 70px 16px 70px;gap:3px 10px;color:var(--ink-2)}
+.log-sub .o{color:var(--ink-3);text-decoration:line-through;text-decoration-color:var(--line-2)}
+
+/* mobile */
+.phone{width:375px;height:760px;border-radius:36px;padding:10px;background:#111;box-shadow:0 0 0 1px rgba(0,0,0,.2),0 20px 40px rgba(0,0,0,.18)}
+.phone .screen-in{color:var(--ink);background:var(--bg);border-radius:28px;height:100%;overflow:hidden;display:flex;flex-direction:column}
+.m-top{padding:44px 18px 10px;border-bottom:1px solid var(--line)}
+.m-top h3{margin:0;font-size:20px;letter-spacing:-.02em}
+.m-top p{margin:2px 0 10px;color:var(--ink-3);font-size:12px}
+.m-list{overflow:auto;flex:1}
+.m-ph{position:sticky;top:0;background:var(--surface);padding:7px 18px;font-size:12px;font-weight:600;display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+.m-it{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:9px 18px;border-bottom:1px solid var(--line);font-size:13px}
+.m-it .d{font-size:11.5px;color:var(--ink-3);line-height:1.3}
+.m-it .tt{display:flex;flex-direction:column;gap:3px}
+.m-it .tt .r{display:flex;gap:3px}
+.m-it.mms .tt>span:first-child{font-weight:600}
+.m-next{margin:12px 18px;border-radius:10px;background:var(--sunk);padding:12px 14px;font-size:12.5px}
+.m-next b{display:block;font-size:15px;margin:2px 0}
+
+/* states */
+.state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;gap:10px;min-height:300px}
+.state h4{margin:8px 0 0;font-size:16px}
+.state p{margin:0;color:var(--ink-2);font-size:13px;max-width:40ch}
+.skel{height:12px;border-radius:4px;background:linear-gradient(90deg,var(--sunk),var(--surface),var(--sunk));background-size:200% 100%;animation:sh 1.4s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+/* simplified view */
+.s-wrap{display:block}
+.s-main{padding:20px 24px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.s-tl{position:relative;border:1px solid var(--line);border-radius:8px;padding:0 0 6px}
+.s-row{display:flex;align-items:center;border-top:1px solid var(--line);position:relative}
+.s-row .nm{width:190px;flex:none;padding:0 12px;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:550}
+.s-row .nm .prog{margin-left:auto;font-weight:450;color:var(--ink-3);font-size:11px}
+.s-row .tr{position:relative;flex:none;height:100%}
+.s-row:hover{background:var(--surface);cursor:pointer}
+.s-span{position:absolute;top:50%;height:12px;margin-top:-6px;border-radius:6px;background:var(--pc)}
+.s-span i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--ps);opacity:.55}
+.s-tl .ms{top:50%;margin-top:-5px;width:10px;height:10px}
+.s-dl{position:absolute;font-size:11px;line-height:1.25;white-space:nowrap;color:var(--ink);transform:translateX(-50%);text-align:center}
+.s-dl small{display:block;color:var(--ink-3)}
+.s-dl:after{content:"";position:absolute;left:50%;width:1px;height:8px;background:var(--line-2)}
+.s-dl.up{bottom:calc(50% + 9px)}.s-dl.up:after{top:100%}
+.s-dl.down{top:calc(50% + 9px)}.s-dl.down:after{bottom:100%}
+.s-month{position:absolute;top:0;height:26px;line-height:26px;font-size:11px;color:var(--ink-3);padding-left:5px;border-left:1px solid var(--line)}
+.s-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.s-card{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--ink-2)}
+.s-card b{display:block;color:var(--ink);font-size:13px;margin:2px 0 6px;font-weight:600;line-height:1.3}
+.s-card .big{font-size:22px;font-weight:650;color:var(--ink);letter-spacing:-.02em}
+.s-card.next{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink-2);align-items:center}
+.legend .it{display:flex;align-items:center;gap:6px;position:relative}
+.legend .it .bar,.legend .it .ms{position:relative;top:0}
+</style>
+</head>
+<body>
+<div class="page" id="page"></div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const TODAY = '2026-12-13';
+
+/* ---------- helpers ---------- */
+const D = s => Date.UTC(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10)) / 864e5;
+const S = n => new Date(n*864e5).toISOString().slice(0,10);
+const DOW = n => new Date(n*864e5).getUTCDay();
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const fmt = (s, opt={}) => { const n=D(s), d=new Date(n*864e5); return `${opt.noWd?'':WD[d.getUTCDay()]+' '}${d.getUTCDate()} ${MON[d.getUTCMonth()]}${opt.y?' '+d.getUTCFullYear():''}`; };
+const fmtShort = s => { const d=new Date(D(s)*864e5); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
+const len = t => t.start ? D(t.end)-D(t.start)+1 : null;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const isoWeek = n => { const d=new Date(n*864e5); const day=(d.getUTCDay()+6)%7; d.setUTCDate(d.getUTCDate()-day+3); const y=d.getUTCFullYear(); const j=new Date(Date.UTC(y,0,4)); return 1+Math.round(((d-j)/864e5-3+((j.getUTCDay()+6)%7))/7); };
+const PHASES = DATA.phases;
+const pIdx = name => PHASES.indexOf(name);
+const byId = Object.fromEntries(DATA.tasks.map(t => [t.id, t]));
+const succ = {}; DATA.tasks.forEach(t => (t.depends_on||[]).forEach(p => (succ[p] ||= []).push(t.id)));
+const ICON = {
+  lock:'<svg class="ic" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>',
+  unlock:'<svg class="ic" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 4.9-.7"/></svg>',
+  pin:'<svg viewBox="0 0 16 16" fill="currentColor"><path d="M9.8 1.5l4.7 4.7-1.6.4-2.4 2.4.3 3-1.4 1.4-2.6-2.6-3.3 3.3-.7-.7 3.3-3.3L3.5 7.5l1.4-1.4 3 .3 2.4-2.4z"/></svg>',
+  flame:'<svg class="flame" viewBox="0 0 10 12" fill="currentColor"><path d="M5 0c.4 2-1.8 3-2.6 4.8C1.6 6.6 2 9 3.4 10.2 2.9 8.8 3.6 7.7 4.4 7c-.1 1.4.7 2.2 1.4 2.6.2-.9.9-1.3 1.2-2.2.8 1.1.8 2.1.3 2.9C9.6 9.4 10 6.8 8.7 4.9 8.3 6 7.7 6.4 7.2 6.6 7.8 4.2 6.6 1.4 5 0z"/></svg>',
+  chev:'<svg class="ic" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg>',
+  cal:'<svg class="ic" viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg>',
+  layers:'<svg class="ic" viewBox="0 0 16 16"><path d="M8 2l6 3.2-6 3.2-6-3.2z"/><path d="M2 8.2l6 3.2 6-3.2"/><path d="M2 11l6 3.2 6-3.2" opacity=".5"/></svg>',
+  filter:'<svg class="ic" viewBox="0 0 16 16"><path d="M2.5 3.5h11l-4.2 5v4l-2.6 1v-5z"/></svg>',
+  check:'<svg class="ic" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>',
+  alert:'<svg class="ic" viewBox="0 0 16 16"><path d="M8 2l6.5 11.5h-13z"/><path d="M8 6.5v3M8 11.5v.2"/></svg>',
+  undo:'<svg class="ic" viewBox="0 0 16 16"><path d="M5 4L2 7l3 3"/><path d="M2.5 7H10a3.5 3.5 0 0 1 0 7H8"/></svg>',
+  dl:'<svg class="ic" viewBox="0 0 16 16"><path d="M8 2.5v8M4.5 7.5L8 11l3.5-3.5M3 13.5h10"/></svg>',
+  x:'<svg class="ic" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
+  search:'<svg class="ic" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>',
+  copy:'<svg class="ic" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5"/></svg>',
+  plus:'<svg class="ic" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>',
+  shield:'<svg class="ic" viewBox="0 0 16 16"><path d="M8 1.8l5 2v4c0 3.2-2.2 5.3-5 6.4-2.8-1.1-5-3.2-5-6.4v-4z"/></svg>',
+  info:'<svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 7.3v3.7M8 5v.2"/></svg>',
+  grip:'<svg class="ic" viewBox="0 0 16 16" fill="currentColor" stroke="none"><circle cx="6" cy="4" r="1"/><circle cx="10" cy="4" r="1"/><circle cx="6" cy="8" r="1"/><circle cx="10" cy="8" r="1"/><circle cx="6" cy="12" r="1"/><circle cx="10" cy="12" r="1"/></svg>',
+  sun:'<svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg>',
+};
+const roleChip = r => `<span class="role" style="--r:var(--r${r})"><i></i>${r}</span>`;
+const pvar = name => { const i=pIdx(name); return `--pc:var(--p${i});--ps:var(--p${i}s)`; };
+
+/* Placeholder "other conferences" layer: entered by hand in the real tool. These are made up. */
+const OTHER = [
+  { name:'Example Conf A · paper deadline', type:'submission', start:'2027-03-12', end:'2027-03-12', note:'placeholder' },
+  { name:'Example Conf B · notification', type:'notification', start:'2027-06-24', end:'2027-06-24' },
+  { name:'Example Conf C', type:'conference', start:'2027-09-06', end:'2027-09-09' },
+];
+
+/* ---------- validation (computed live from the seed, as the real panel will be) ---------- */
+function validate(enabledTraditions){
+  const res = { order:[], deps:[], weekend:[], holiday:[], clash:[], norole:[], unsched:[] };
+  for (const t of DATA.tasks){
+    if (!t.start){ res.unsched.push({t}); continue; }
+    if (D(t.start) > D(t.end)) res.order.push({t});
+    for (const p of t.depends_on||[]){ const pt=byId[p]; if (pt?.end && D(t.start) < D(pt.end)) res.deps.push({t, why:`starts before “${pt.title}” ends`}); }
+    if (t.kind==='milestone' || len(t) <= 2){
+      for (let n=D(t.start); n<=D(t.end); n++){ const w=DOW(n); if (w===0||w===6){ res.weekend.push({t, why:`${WD[w]} ${fmtShort(S(n))}`}); break; } }
+      for (const h of DATA.holidays){
+        if (enabledTraditions && !enabledTraditions.includes(h.tradition)) continue;
+        if (D(t.start) <= D(h.end) && D(t.end) >= D(h.start)) { res.holiday.push({t, why:h.name + (h.approximate?' (approx.)':'')}); break; }
+      }
+    }
+    if (t.kind==='milestone' && t.visibility==='public'){
+      for (const o of OTHER) if (o.type==='submission' && Math.abs(D(o.start)-D(t.start)) <= 3) res.clash.push({t, why:`${D(t.start)-D(o.start)>0?'+':''}${D(t.start)-D(o.start)} d from ${o.name}`});
+    }
+    if (!t.roles?.length) res.norole.push({t});
+  }
+  return res;
+}
+
+/* ---------- gantt renderer ---------- */
+function gantt(o){
+  const px = o.px, from = D(o.from), to = D(o.to), days = to-from+1, W = days*px, lw = o.lw||340;
+  const X = s => (D(s)-from)*px;
+  const tasks = DATA.tasks.filter(t => t.start && (!o.filter || o.filter(t)));
+  const groups = PHASES.map(p => ({p, items: tasks.filter(t=>t.phase===p).sort((a,b)=>D(a.start)-D(b.start) || (a.kind==='milestone')-(b.kind==='milestone'))})).filter(g=>g.items.length);
+  const ghosts = o.ghosts||{};
+  let head='', layers='', rows='', y=0; const ypos={};
+
+  // header: months, weeks, lane
+  for (let n=from; n<=to; n++){
+    const d=new Date(n*864e5);
+    if (d.getUTCDate()===1 || n===from){
+      const nextM = Date.UTC(d.getUTCFullYear(), d.getUTCMonth()+1, 1)/864e5;
+      const w = (Math.min(nextM, to+1)-n)*px;
+      head += `<div class="g-m" style="left:${(n-from)*px}px;width:${w}px">${MON[d.getUTCMonth()]}${(d.getUTCMonth()===0||n===from)?` <small>${d.getUTCFullYear()}</small>`:''}</div>`;
+      if (n!==from) layers += `<div class="l-mline" style="left:${(n-from)*px}px"></div>`;
+    }
+    if (d.getUTCDay()===1){
+      const lbl = px>=12 ? `W${isoWeek(n)} · ${d.getUTCDate()}` : (px>=5 ? `${d.getUTCDate()}` : '');
+      head += `<div class="g-w" style="left:${(n-from)*px}px;width:${7*px}px">${lbl}</div>`;
+    }
+    if (o.weekends!==false && d.getUTCDay()===6) layers += `<div class="l-wknd" style="left:${(n-from)*px}px;width:${2*px}px"></div>`;
+  }
+  let lane = '';
+  const cf = DATA.conference.dates;
+  if (D(cf.start)<=to && D(cf.end)>=from){
+    lane += `<div class="lane-item conf" style="left:${X(cf.start)}px;min-width:${(D(cf.end)-D(cf.start)+1)*px}px">${DATA.conference.name}</div>`;
+    layers += `<div class="l-conf" style="left:${X(cf.start)}px;width:${(D(cf.end)-D(cf.start)+1)*px}px"></div>`;
+  }
+  for (const c of OTHER){ if (o.others===false) break; if (D(c.start)>to || D(c.end)<from) continue; lane += `<div class="lane-item other" style="left:${X(c.start)-3}px">${esc(c.name)}</div>`; }
+  for (const h of DATA.holidays){
+    if (o.holidays===false || (o.traditionsOff||[]).includes(h.tradition)) continue;
+    if (D(h.start)>to || D(h.end)<from) continue;
+    const l = Math.max(D(h.start),from), r = Math.min(D(h.end),to);
+    layers += `<div class="l-hol ${h.approximate?'approx':''} ${o.hoverHoliday===h.name?'hover':''}" style="left:${(l-from)*px}px;width:${(r-l+1)*px}px" title="${esc(h.name)}"></div>`;
+  }
+  const tn = D(TODAY);
+  if (tn>=from && tn<=to){ layers += `<div class="l-today" style="left:${(tn-from)*px+px/2}px"></div>`; head += `<div class="head-flag today" style="left:${(tn-from)*px+px/2}px;top:24px">Today</div>`; }
+  const an = DATA.conference.anchor.date;
+  if (D(an)>=from && D(an)<=to){ layers += `<div class="l-anchor" style="left:${X(an)+px/2}px"></div>`; head += `<div class="head-flag anchor" style="left:${X(an)+px/2}px;top:24px">Anchor · ${fmtShort(an)}</div>`; }
+
+  // rows
+  for (const g of groups){
+    const coll = (o.collapsed||[]).includes(g.p);
+    const done = g.items.filter(t=>t.done).length;
+    const mn = Math.min(...g.items.map(t=>D(t.start))), mx = Math.max(...g.items.map(t=>D(t.end)));
+    rows += `<div class="g-phase" role="row" aria-expanded="${!coll}" style="${pvar(g.p)}">
+      <div class="g-cell"><span class="chev">${coll?'▸':'▾'}</span><span class="sw"></span><span class="t">${esc(g.p)}</span><span class="pbar"><i style="width:${done/g.items.length*100}%"></i></span><span class="prog num">${done} / ${g.items.length}</span></div>
+      <div class="g-track" style="width:${W}px"><div class="rollup" style="left:${(mn-from)*px}px;width:${(mx-mn+1)*px}px"></div></div></div>`;
+    y += 35;
+    if (coll) continue;
+    for (const t of g.items){
+      ypos[t.id] = y + 14;
+      const sel = o.selected===t.id;
+      const L = len(t), x = X(t.start), w = L*px;
+      let track = '';
+      if (ghosts[t.id]){ const gs=ghosts[t.id]; track += `<div class="ghostbar" style="left:${X(gs.start)}px;width:${(D(gs.end)-D(gs.start)+1)*px}px"></div>`; }
+      if (t.kind==='milestone'){
+        track += `<div class="ms ${t.visibility==='public'?'pub':'int'} ${sel?'sel':''}" style="left:${x+px/2-5.5}px" aria-label="${esc(t.title)}"></div>`;
+        if (t.pinned) track += `<span class="pin" style="left:${x+px/2+4}px">${ICON.pin}</span>`;
+        if (t.aoe) track += `<span class="aoe" style="left:${x+px/2-22}px">AoE</span>`;
+      } else {
+        const pill = L===1;
+        const bw = pill ? Math.max(px, 9) : w;
+        const bx = pill ? x + px/2 - bw/2 : x;
+        track += `<div class="bar ${pill?'pill':''} ${t.done?'done':''} ${sel?'sel':''}" style="left:${bx}px;width:${bw}px">${t.duration_locked && w>16?`<span class="lock">${ICON.lock}</span>`:''}${sel&&!pill?'<span class="handle" style="left:2px"></span><span class="handle" style="right:2px"></span>':''}</div>`;
+        if (t.workload==='high'||t.workload==='very_high') track += `<div class="crunch" style="left:${x}px;width:${Math.max(w,6)}px"></div>`;
+      }
+      const labelRight = x + w + 250 < W;
+      const lx = labelRight ? x + Math.max(w, t.kind==='milestone'?px:9) + (t.pinned?14:6) : x - 236;
+      const flame = (t.workload==='high'||t.workload==='very_high') ? ICON.flame : '';
+      track += `<div class="lbl ${t.kind==='milestone'&&t.visibility==='public'?'strong':''}" style="left:${lx}px;${labelRight?'':'text-align:right;width:230px'}">${flame}${esc(t.title)}</div>`;
+      if (o.tips && o.tips[t.id]) track += o.tips[t.id](x, w);
+      rows += `<div class="g-row ${sel?'sel':''}" role="row" style="${pvar(t.phase)}">
+        <div class="g-cell"><span class="cb ${t.done?'on':''}"></span><span class="t ${t.kind==='milestone'?'tms':''}">${esc(t.title)}</span>${t.review_flags?.length?'<span class="badge-review">review</span>':''}<span class="roles">${(t.roles||[]).map(roleChip).join('')}</span><span class="dur">${t.kind==='milestone'?'◆':L+'d'}</span></div>
+        <div class="g-track" style="width:${W}px">${track}</div></div>`;
+      y += 28;
+    }
+  }
+  // dependencies for the selected task only
+  let deps = '';
+  if (o.selected && ypos[o.selected]){
+    const t = byId[o.selected];
+    const path = (a, b) => {
+      if (ypos[a.id]===undefined || ypos[b.id]===undefined) return '';
+      const x1 = (D(a.end)-from+1)*px, y1 = ypos[a.id], x2 = (D(b.start)-from)*px, y2 = ypos[b.id];
+      const mid = Math.max(x1+6, Math.min(x2-6, x1+8));
+      return `<path d="M${x1} ${y1} H${mid} V${y2} H${x2}"/><circle cx="${x2}" cy="${y2}" r="2.2"/>`;
+    };
+    (t.depends_on||[]).forEach(p => deps += path(byId[p], t));
+    (succ[t.id]||[]).forEach(s => deps += path(t, byId[s]));
+  }
+  return `<div class="gantt" style="--lw:${lw}px" role="treegrid" aria-label="Timeline">
+    <div class="g-scroll" style="height:${o.height||680}px" data-scroll-to="${o.scrollTo||''}" data-scroll-left="${o.scrollLeft!=null?o.scrollLeft:''}">
+      <div class="g-inner" style="width:${lw+W}px">
+        <div class="g-head">
+          <div class="g-corner"><div class="ch" style="justify-content:space-between"><span>Task · ${tasks.length} items</span><span>Days</span></div><div class="ch lane">Conferences</div></div>
+          <div class="g-scale" style="width:${W}px;height:62px">${head}<div class="g-lane">${lane}</div></div>
+        </div>
+        <div class="g-body">
+          <div class="g-layers" style="left:${lw}px;width:${W}px">${layers}</div>
+          ${rows}
+          <svg class="deps" style="left:${lw}px" width="${W}" height="${y}">${deps}</svg>
+        </div>
+      </div>
+    </div></div>`;
+}
+
+/* ---------- shared chrome ---------- */
+const topbar = (on='Timeline', user='otter') => `<div class="topbar">
+  <div class="brand"><span class="mark"></span>${DATA.conference.name} <small>organising timeline</small></div>
+  <nav class="nav">${['Timeline','Table','Change log','Snapshots','Feeds'].map(n=>`<a href="#" class="${n===on?'on':''}">${n}</a>`).join('')}</nav>
+  <div class="spacer"></div>
+  <button class="btn ghost sm">${ICON.search} Find task <span class="kbd">/</span></button>
+  <button class="btn ghost sm" title="Undo (Ctrl+Z)">${ICON.undo}</button>
+  <div class="who"><span class="avatar">${user.slice(0,2).toUpperCase()}</span>${user} · <span class="muted">admin</span></div>
+</div>`;
+const toolbar = (zoom, checks, extra='', filtered=false) => `<div class="toolbar">
+  <div class="seg">${['Week','Month','Quarter','Fit plan'].map(z=>`<button class="${z===zoom?'on':''}">${z}</button>`).join('')}</div>
+  <button class="btn sm">Today</button>
+  <span class="vsep"></span>
+  ${filtered?`<span class="chip set">${ICON.filter} Roles: TPC, APC ×</span>`:`<span class="chip">${ICON.filter} Roles</span>`}
+  <span class="chip">Phase</span><span class="chip">Track</span><span class="chip">Public / internal</span>
+  <span class="chip">Hide done</span><span class="chip">Overdue · this week</span>
+  <div class="spacer"></div>
+  ${extra}
+  <button class="btn sm">${ICON.layers} Layers</button>
+  <button class="btn sm">${ICON.alert} Checks <span class="count warn">${checks}</span></button>
+  <button class="btn sm">${ICON.dl} Export</button>
+</div>`;
+
+function validationPanel(v){
+  const grp = (title, list, cls, why=true, limit=4) => {
+    const n = list.length;
+    let h = `<div class="vgroup"><h4><span class="dot ${cls}"></span>${title}<span class="n num">${n}</span></h4>`;
+    if (!n) return h + `<div class="more">${ICON.check} None</div></div>`;
+    list.slice(0,limit).forEach(({t, why:w}) => h += `<div class="vitem"><span class="d num">${t.start?fmtShort(t.start):'—'}</span><span class="w">${esc(t.title)}</span>${why&&w?`<span class="muted" style="flex:none">${esc(w)}</span>`:''}</div>`);
+    if (n>limit) h += `<div class="more">+ ${n-limit} more</div>`;
+    return h + '</div>';
+  };
+  const total = Object.values(v).reduce((a,l)=>a+l.length,0);
+  return `<aside class="side" aria-label="Checks">
+    <div class="side-h">${ICON.alert} Checks <span class="tag warn num">${total}</span><span class="x">${ICON.x}</span></div>
+    <div style="overflow:auto;flex:1">
+    ${grp('Near another conference’s deadline', v.clash, 'err')}
+    ${grp('Dependency violated', v.deps, 'err')}
+    ${grp('Start after end', v.order, 'err')}
+    ${grp('On a holiday (enabled layers)', v.holiday, '', true, 4)}
+    ${grp('Short item on a weekend', v.weekend, '', true, 3)}
+    ${grp('No role', v.norole, 'info', false, 3)}
+    ${grp('Unscheduled', v.unsched, 'info', false)}
+    </div></aside>`;
+}
+
+/* ---------- screens ---------- */
+const screens = [];
+const add = (id, title, ms, notes, html, after) => screens.push({id, title, ms, notes, html, after});
+
+/* 1. Gantt overview */
+{
+  const v = validate();
+  const unsched = DATA.tasks.filter(t=>!t.start);
+  const anchor = DATA.conference.anchor;
+  const inDays = D(anchor.date) - D(TODAY);
+  const tips = { [anchor.id]: (x) => `<div class="tip" style="left:${x+16}px;top:-6px"><b>Paper Submission</b> · public, pinned<br><span class="m">Mon 15 Mar 2027 · 23:59 AoE (UTC−12)</span><br>in ${inDays} days</div>` };
+  add('overview', 'Timeline · whole plan', 'Milestone 3',
+    ['Phase groups with done / total and a thin roll-up bar. Rows: done box, title, role chips (dot + code, never colour alone), length in days.',
+     'Fit-plan zoom. Pastel phase bars; single-day tasks are pills; diamonds: filled = public, outlined = internal; pin and “AoE” tags on the five author deadlines.',
+     'Layers: weekends, holiday bands (hatched = approximate date), conference band, other-conference lane, today line, dashed anchor guide.',
+     'Flame + striped underlay marks high workload, so the PC-meeting crunch reads at a glance.',
+     'Checks panel is computed live from the seed (counts are real). Clicking an item scrolls to it.',
+     'Unscheduled tray under the chart: drag “CPS upload deadline” onto a date.'],
+    `${topbar()}${toolbar('Fit plan', Object.values(v).reduce((a,l)=>a+l.length,0))}
+     <div class="app-body">${gantt({from:'2026-12-07', to:'2027-10-24', px:2.05, height:720, tips, scrollTo:'', lw:300})}${validationPanel(v)}</div>
+     <div class="tray"><b style="color:var(--ink-2);font-weight:600">Unscheduled ${unsched.length}</b>${unsched.map(t=>`<span class="item"><span class="grip">${ICON.grip}</span><span class="ms int" style="position:relative;top:0;width:8px;height:8px"></span>${esc(t.title)}</span>`).join('')}<span>Drag onto the chart to give it a date.</span></div>
+     <div class="legend">
+       <span class="it"><span class="bar" style="width:28px;${pvar('Review Process')}"></span>Task</span>
+       <span class="it"><span class="bar pill" style="width:9px;${pvar('Communication')}"></span>One day</span>
+       <span class="it"><span class="bar done" style="width:28px;${pvar('Form IPC')}"></span>Done (45%)</span>
+       <span class="it"><span class="ms pub" style="width:9px;height:9px"></span>Public deadline</span>
+       <span class="it"><span class="ms int" style="width:9px;height:9px"></span>Internal milestone</span>
+       <span class="it"><span style="width:28px;height:3px;background:repeating-linear-gradient(135deg,var(--crunch) 0 2px,transparent 2px 4px)"></span>High workload</span>
+       <span class="it"><span style="width:16px;height:12px;background:var(--hol-h)"></span>Holiday</span>
+       <span class="it"><span class="sw-h approx" style="width:16px;height:12px"></span>Approximate date</span>
+       <span class="it"><span style="width:1px;height:12px;border-left:1.5px solid var(--today)"></span>Today</span>
+       <span class="it"><span style="width:1px;height:12px;border-left:1px dashed var(--ink-3)"></span>Anchor</span>
+       <span class="spacer"></span><span class="muted">Data: seed/ismar2027.json · today = ${fmt(TODAY,{y:1})}</span>
+     </div>`);
+}
+
+/* 1b. Simplified view */
+{
+  const from = D('2026-12-07'), to = D('2027-10-24'), W = 1030, px = W/(to-from+1);
+  const X = s => (D(s)-from)*px;
+  const tn = D(TODAY);
+  const sched = DATA.tasks.filter(t=>t.start);
+  const pub = sched.filter(t=>t.kind==='milestone' && t.visibility==='public').sort((a,b)=>D(a.start)-D(b.start));
+  let months = '';
+  for (let n=from; n<=to; n++){ const d=new Date(n*864e5); if (d.getUTCDate()===1) months += `<div class="s-month" style="left:${(n-from)*px}px">${MON[d.getUTCMonth()]}</div>`; }
+  const cf = DATA.conference.dates;
+  const overlay = `<div class="l-conf" style="left:${X(cf.start)}px;width:${(D(cf.end)-D(cf.start)+1)*px}px"></div><div class="l-today" style="left:${(tn-from)*px}px"></div>`;
+  const dlRow = `<div class="s-row" style="height:92px;border-top:0"><div class="nm">Author deadlines</div><div class="tr" style="width:${W}px">
+    ${pub.map((t,i)=>`<div class="ms pub" style="left:${X(t.start)+px/2-5}px"></div><div class="s-dl ${i%2?'down':'up'}" style="left:${X(t.start)+px/2}px">${esc(t.title.replace(' (Including TVCG)',''))}<small>${fmtShort(t.start)} · AoE</small></div>`).join('')}
+    <div class="s-dl down" style="left:${X(cf.start)+px*2.5}px;font-weight:600">${DATA.conference.name}<small>${fmtShort(cf.start)}–${fmtShort(cf.end)}</small></div>
+  </div></div>`;
+  const phaseRows = PHASES.map(p=>{
+    const it = sched.filter(t=>t.phase===p); if (!it.length) return '';
+    const mn = Math.min(...it.map(t=>D(t.start))), mx = Math.max(...it.map(t=>D(t.end)));
+    const done = it.filter(t=>t.done).length;
+    const ms = it.filter(t=>t.kind==='milestone');
+    return `<div class="s-row" style="height:34px;${pvar(p)}"><div class="nm"><span class="sw" style="width:9px;height:9px;border-radius:3px;background:var(--ps);flex:none"></span>${esc(p)}<span class="prog num">${done} / ${it.length}</span></div>
+      <div class="tr" style="width:${W}px"><div class="s-span" style="left:${(mn-from)*px}px;width:${Math.max((mx-mn+1)*px,8)}px"><i style="width:${done/it.length*100}%"></i></div>
+      ${ms.map(m=>`<div class="ms ${m.visibility==='public'?'pub':'int'}" style="left:${X(m.start)+px/2-5}px" title="${esc(m.title)}"></div>`).join('')}</div></div>`;
+  }).join('');
+  const nextPub = pub.find(t=>D(t.start)>=tn);
+  const checks = Object.values(validate()).reduce((a,l)=>a+l.length,0);
+  add('simple', 'Simplified view', 'Milestone 3',
+    ['For members who only need the big picture, and for showing the plan to the Steering Committee. A Simple / Full switch sits next to zoom, remembered per user.',
+     'One row per phase: its span, done / total, and its milestones (filled = public, outlined = internal). A top row labels the five author deadlines. The whole plan fits without scrolling.',
+     'No single tasks, weekends, holidays, dependencies or workload markers. Checks shrink to a count that links to the Full view.',
+     'Clicking a phase opens the Full view filtered to it; clicking a diamond scrolls to that milestone. Read-only.',
+     'Prints on one A4 landscape page.'],
+    `${topbar()}
+     <div class="toolbar"><div class="seg"><button class="on">Simple</button><button>Full</button></div><div class="spacer"></div><button class="btn sm ghost">${ICON.alert} ${checks} checks · open in Full view</button><button class="btn sm">${ICON.dl} Print</button></div>
+     <div class="s-wrap">
+       <div class="s-main">
+         <div><h3 style="margin:0;font-size:18px;letter-spacing:-.01em">${DATA.conference.name} at a glance</h3><p class="muted" style="margin:2px 0 0;font-size:12.5px">${fmt(sched.map(t=>t.start).sort()[0],{y:1})} → ${fmt(cf.end,{y:1})} · ${sched.length} items in ${PHASES.length} phases · anchor: paper deadline ${fmt(DATA.conference.anchor.date)}</p></div>
+         <div class="s-tl">
+           <div style="position:relative;height:26px;margin-left:190px;width:${W}px">${months}</div>
+           <div style="position:absolute;top:0;bottom:0;left:190px;width:${W}px;pointer-events:none">${overlay}<div class="head-flag today" style="left:${(tn-from)*px}px;top:5px">Today</div></div>
+           ${dlRow}${phaseRows}
+         </div>
+         <div><div class="flabel" style="margin-bottom:6px">Author deadlines</div><div class="s-cards">${pub.map(t=>`<div class="s-card ${t===nextPub?'next':''}">${t===nextPub?'Next up':'&nbsp;'}<b>${esc(t.title)}</b><span class="big num">${D(t.start)-tn}</span> days<div class="num" style="margin-top:4px">${fmt(t.start,{y:1})} · 23:59 AoE</div></div>`).join('')}</div></div>
+       </div>
+     </div>`);
+}
+
+/* 2. Week zoom + drawer */
+{
+  const sel = 't037';
+  const t = byId[sel];
+  add('drawer', 'Week zoom · task selected, drawer open', 'Milestones 3–4',
+    ['Week zoom with ISO week numbers. The selected row gets a focus stripe; its bar shows resize handles and its dependency connectors (only on hover or selection).',
+     'Drawer edits every field. Start/end with the duration lock right next to them, so its effect is obvious before you change a date.',
+     'Any date change here goes through the engine and may open the Resolve dialog (screen 3); nothing is applied silently.',
+     'Roles are labels, not people. The notes editor carries the privacy hint from §8.',
+     'Keyboard: ↑/↓ move the selection, Enter opens the drawer, Esc closes it, Ctrl+Z undoes.',
+     'Hovered Easter band shows its label; hatched bands (Eid) are approximate.'],
+    `${topbar()}${toolbar('Week', 31)}
+     <div class="app-body">${gantt({from:'2027-02-22', to:'2027-05-02', px:15, height:600, selected:sel, hoverHoliday:'Easter (Good Friday to Easter Monday)', scrollTo:sel, scrollLeft:120,
+       tips:{t045:(x)=>`<div class="tip" style="left:${x-60}px;top:-34px"><b>Easter</b> (Good Friday to Easter Monday)<br><span class="m">Christian · Fri 26 – Mon 29 Mar</span></div>`}})}
+     <aside class="drawer" aria-label="Task details">
+       <div class="side-h"><span class="sw" style="width:10px;height:10px;border-radius:3px;background:var(--p6s)"></span><span style="font-weight:500;color:var(--ink-2)">Review Process</span><span class="x">${ICON.x}</span></div>
+       <div class="body">
+         <div class="input title">${esc(t.title)}</div>
+         <div class="seg" style="align-self:flex-start"><button class="on">Task</button><button>Milestone</button></div>
+         <div class="grid2">
+           <div class="field"><label>Start</label><div class="input">${ICON.cal}<time>${fmt(t.start,{y:1})}</time></div></div>
+           <div class="field"><label>End (inclusive)</label><div class="input">${ICON.cal}<time>${fmt(t.end,{y:1})}</time></div></div>
+         </div>
+         <div class="lockrow"><span class="toggle"></span>${ICON.unlock} Duration not locked · <span class="num">${len(t)} days</span></div><div class="hint" style="margin-top:-8px">${ICON.info} Changing the start keeps the end; turn the lock on to keep the length instead.</div>
+         <div class="field"><label>Roles</label><div class="input" style="flex-wrap:wrap;gap:5px">${['APC'].map(roleChip).join('')}<span class="muted" style="font-size:12px">+ add role</span></div></div>
+         <div class="grid2">
+           <div class="field"><label>Workload</label><div class="seg"><button>Normal</button><button class="on">High</button><button>Very high</button></div></div>
+           <div class="field"><label>Track</label><div class="seg"><button>Conf.</button><button>Journal</button><button class="on">Both</button></div></div>
+         </div>
+         <div class="field"><label>Dependencies · finish-to-start</label>
+           <div class="deplist">
+             ${(t.depends_on||[]).map(p=>`<div><span class="k">After</span>${esc(byId[p].title)}<span class="lag">lag 0 d</span></div>`).join('')}
+             ${(succ[t.id]||[]).map(s=>`<div><span class="k">Before</span>${esc(byId[s].title)}<span class="lag">lag 0 d</span></div>`).join('')}
+             <span class="muted" style="font-size:12px">+ add dependency</span>
+           </div></div>
+         <div class="field"><label>Notes · markdown</label><div class="md">Each APC flags out-of-scope and anonymity violations. Use the desk-reject policy from 19 Feb.</div>
+           <div class="hint">${ICON.shield} Avoid personal data about people outside the committee.</div></div>
+         <div class="field"><label>PCS note</label><div class="input muted">Phase: “Desk reject recommendations”</div></div>
+         <label class="lockrow"><span class="cb"></span> Done</label>
+       </div>
+       <div class="drawer-foot">Last changed by tpc-chair-1 · 2 days ago<span class="spacer"></span><button class="btn sm danger">Delete</button></div>
+     </aside></div>`);
+}
+
+/* 3. Resolve dialog */
+{
+  const moved = 't048', delta = 3;
+  // downstream walk, stop at pinned milestones (as the engine will)
+  const chain = []; const seen = new Set(); const q = [...(succ[moved]||[])]; let blocked = null;
+  while (q.length){ const id=q.shift(); if (seen.has(id)) continue; seen.add(id); const t=byId[id]; if (t.pinned){ blocked=t; continue; } chain.push(t); (succ[id]||[]).forEach(s=>q.push(s)); }
+  const rowsT = [byId[moved], ...chain.sort((a,b)=>D(a.start)-D(b.start)), blocked].filter(Boolean);
+  const from = D('2027-04-04'), to = D('2027-06-03'), px = 380/(to-from+1);
+  const X = s => (D(s)-from)*px;
+  const shift = s => S(D(s)+delta);
+  // after the cut-off at the pinned milestone, the stretch is resolved by taking 3 days from the longest unlocked task on the path
+  const take = 't060';
+  let scale='';
+  for (let n=from;n<=to;n++){ const d=new Date(n*864e5); if (d.getUTCDay()===1 && (n-from)%14<7) scale += `<span style="left:${(n-from)*px}px">${fmtShort(S(n))}</span>`; }
+  const pathIds = new Set(['t049','t051','t055','t058','t060','t061','t062']);
+  const mini = rowsT.map(t=>{
+    const isPin = t.pinned;
+    const isMoved = t.id===moved;
+    let ns = isPin ? t.start : shift(t.start), ne = isPin ? t.end : shift(t.end);
+    if (t.id===take){ ns = shift(t.start); ne = t.end; }
+    if (['t061','t062'].includes(t.id)){ ns = t.start; ne = t.end; }
+    const before = `<div class="ghostbar" style="left:${X(t.start)}px;width:${(len(t))*px}px;${t.kind==='milestone'?'display:none':''}"></div>`;
+    const L = D(ne)-D(ns)+1;
+    const fromShift = (D(t.start)-D(ns))*px;
+    const after = t.kind==='milestone'
+      ? `<div class="ms ${t.visibility==='public'?'pub':'int'} after bar" style="left:${X(ns)+px/2-4.5}px;width:9px;height:9px;top:6px;background:${t.visibility==='public'?'var(--ink)':'var(--bg)'};box-shadow:inset 0 0 0 1.5px var(--ink);--from:${fromShift}px;border-radius:2px;transform:rotate(45deg)"></div>`
+      : `<div class="bar after ${L===1?'pill':''}" style="${pvar(t.phase)};left:${X(ns)}px;width:${Math.max(L*px,6)}px;--from:${fromShift}px;${t.id===take?'box-shadow:inset 0 0 0 1.5px var(--warn)':''}"></div>`;
+    const tag = isMoved ? `<span class="muted"> · moved +${delta} d</span>` : t.id===take ? `<span style="color:var(--warn)"> · −3 d</span>` : isPin ? ' · pinned' : '';
+    return `<div class="mini-row"><div class="n ${isMoved||isPin?'ch':''}" title="${esc(t.title)}">${esc(t.title)}</div><div class="tr">${before}${after}</div></div>`;
+  }).join('');
+  const pinX = X(blocked.start)+px/2;
+  add('resolve', 'Resolve change dialog', 'Milestone 4',
+    ['Opened because a bar was dragged: “1AC Reviewing” moved 3 days later and its successors now start too early.',
+     'Left: mini-timeline, dashed = before, solid = proposed. Bars animate from old to new position (off under reduced motion). Red line = pinned deadline.',
+     'Option 1 hits the pinned “Rebuttal Due”: the dialog says so and switches that stretch to option 3, with the engine’s suggestion pre-filled (longest unlocked task).',
+     'Option 2 is greyed with its reason when not possible; option 4 says exactly what will be left violated.',
+     'Remembers the last choice but always asks. One change-log entry, one undo step.',
+     'The same dialog handles moving the anchor, with “shift the whole plan” preselected and pinned milestones listed separately.'],
+    `${topbar()}${toolbar('Week', 31)}
+     <div class="app-body" style="height:800px;overflow:hidden">${gantt({from:'2027-03-29', to:'2027-06-06', px:15, height:800, selected:moved, scrollTo:moved})}
+     <div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rd-h">
+       <div class="dialog-h"><h3 id="rd-h">Resolve change</h3><p>You moved <b>1AC Reviewing, highlighting for ER</b> 3 days later (<time>Wed 7 Apr → Sat 10 Apr</time>). ${chain.length} tasks depend on it.</p></div>
+       <div class="dialog-b">
+         <div class="mini play" id="mini">
+           <div class="mini-scale">${scale}</div>
+           <div style="position:relative">${mini}<div class="pinline" style="left:${170+pinX}px"></div></div>
+           <div style="display:flex;gap:14px;margin-top:10px;color:var(--ink-3);align-items:center"><span><span class="ghostbar" style="position:relative;display:inline-block;width:20px;height:9px;top:1px"></span> before</span><span><span class="bar" style="position:relative;display:inline-block;width:20px;height:9px;top:1px;${pvar('Review Process')}"></span> after</span><span style="color:var(--err)">│ pinned</span><button class="btn sm ghost" style="margin-left:auto" onclick="const m=document.getElementById('mini');m.classList.remove('play');void m.offsetWidth;m.classList.add('play')">Replay</button></div>
+         </div>
+         <div class="opts" role="radiogroup">
+           <div class="opt on"><span class="radio"></span><div><span class="ot">Shift everything after it</span>Move ${chain.length} downstream tasks by +3 days, keeping their lengths.
+             <div class="warnbox">${ICON.alert}<div>That would push <b>Rebuttal phase</b> (locked) past the pinned <b>Rebuttal Due · Sun 30 May</b>. From <i>Reviews Due</i> to Rebuttal Due, 3 days must be taken back:</div></div>
+             <div class="take">
+               <div class="take-r"><span>Task</span><span>Length</span><span>Can give</span><span>Take</span></div>
+               <div class="take-r"><span>Nudge reviewers with incomplete reviews</span><span class="num">7 d</span><span class="num">6</span><span class="stepper"><span>−</span><b>3</b><span>+</span></span></div>
+               <div class="take-r"><span>Handle early reject requests</span><span class="num">2 d</span><span class="num">1</span><span class="stepper"><span>−</span><b>0</b><span>+</span></span></div>
+               <div class="take-r" style="color:var(--ink-3)"><span>PCS advance rebuttal phase</span><span class="num">1 d</span><span class="num">0</span><span>—</span></div>
+               <div class="take-r" style="color:var(--ink-3)"><span>${ICON.lock} Reviews by External Reviewers</span><span class="num">32 d</span><span>locked</span><span>—</span></div>
+               <div class="take-foot"><button class="btn sm ghost">Distribute evenly</button><span><b class="num" style="color:var(--ok)">0</b> of 3 days unassigned</span></div>
+             </div></div></div>
+           <div class="opt off"><span class="radio"></span><div><span class="ot">Absorb in this task</span>Keep the end on Tue 13 Apr; it becomes 4 days. <span class="muted">Not chosen: reviewing time shrinks.</span></div></div>
+           <div class="opt"><span class="radio"></span><div><span class="ot">Take days from specific tasks</span>Pick which downstream tasks give or receive days.</div></div>
+           <div class="opt"><span class="radio"></span><div><span class="ot">Only this task</span>Leaves 1 violation: “Handle early reject requests” starts before this ends.</div></div>
+         </div>
+       </div>
+       <div class="dialog-f"><span class="cb"></span> Always shift without asking <span class="muted">(setting)</span><span class="spacer"></span><button class="btn">Cancel</button><button class="btn primary">Apply · 1 undo step</button></div>
+     </div></div></div>`);
+}
+
+/* 4. Layers + filters popovers */
+{
+  const trads = [...new Set(DATA.holidays.map(h=>h.tradition))];
+  const off = ['Christian (Orthodox)'];
+  const v = validate(trads.filter(t=>!off.includes(t)));
+  const tot = Object.values(v).reduce((a,l)=>a+l.length,0);
+  add('layers', 'Layers and filters', 'Milestone 3',
+    ['Layer panel: weekends, one toggle per holiday tradition, one per other conference. Turning a tradition off also removes its holiday checks (the count drops live).',
+     'Other conferences are typed in by hand (name, type, dates, optional URL). Nothing is fetched. The three shown are placeholders.',
+     'Role filter is multi-select; a user’s own roles set the default. Active filters become solid chips with ×.'],
+    `${topbar()}${toolbar('Month', tot, '', true)}
+     <div class="app-body" style="height:470px;overflow:hidden">${gantt({from:'2027-01-25', to:'2027-06-20', px:4.2, height:470, traditionsOff:off, filter:t=>(t.roles||[]).some(r=>['TPC','APC'].includes(r))})}
+     <div class="pop" style="left:330px;top:4px;width:240px">
+       <h5>Roles</h5>
+       ${DATA.roles.map(r=>`<div class="opt-l"><span class="cb ${['TPC','APC'].includes(r.code)?'on':''}"></span>${roleChip(r.code)}<span style="font-size:12px">${esc(r.name)}</span></div>`).join('')}
+       <div class="hint" style="margin:8px 4px 2px">${ICON.info} Your roles (TPC) are the default.</div>
+     </div>
+     <div class="pop" style="right:150px;top:4px;width:300px">
+       <h5>Calendar</h5>
+       <div class="opt-l"><span class="toggle on"></span>Weekends</div>
+       <h5>Holidays</h5>
+       ${trads.map(t=>{const hs=DATA.holidays.filter(h=>h.tradition===t);return `<div class="opt-l"><span class="toggle ${off.includes(t)?'':'on'}"></span>${esc(t)}<span class="meta">${hs.length} · ${hs.some(h=>h.approximate)?'<span class="sw-h approx" style="display:inline-block;width:10px;height:8px"></span> approx.':''}</span></div>`}).join('')}
+       <h5>Other conferences</h5>
+       ${OTHER.map(o=>`<div class="opt-l"><span class="toggle on"></span>${esc(o.name)}<span class="meta">${fmtShort(o.start)}</span></div>`).join('')}
+       <div class="opt-l" style="color:var(--ink-2)">${ICON.plus} Add conference date</div>
+     </div></div>`);
+}
+
+/* 5. Snapshot compare */
+{
+  const ghosts = { t049:{start:'2027-04-12',end:'2027-04-13'}, t051:{start:'2027-04-13',end:'2027-04-13'}, t050:{start:'2027-04-14',end:'2027-04-15'}, t052:{start:'2027-04-16',end:'2027-04-16'}, t053:{start:'2027-04-16',end:'2027-04-16'} };
+  add('snapshot', 'Snapshot compare', 'Milestone 7',
+    ['Compare any snapshot with now: changed rows keep a dashed ghost bar at the old position, and a summary bar lists what moved.',
+     'Restoring first takes a snapshot of the current state, so a restore can itself be undone.',
+     'The ghost dates here are illustrative, not from a real snapshot.'],
+    `${topbar('Snapshots')}
+     <div class="toolbar"><b style="font-size:13px">Comparing with “Before reject-notice fix”</b><span class="muted" style="font-size:12px">· tpc-chair-1 · 12 Dec 2026, 16:40</span><span class="spacer"></span><span class="tag warn">5 dates changed</span><span class="chip set">Only changed rows ×</span><button class="btn sm">Restore this snapshot</button><button class="btn sm primary">Done</button></div>
+     ${gantt({from:'2027-03-29', to:'2027-05-09', px:16, height:330, ghosts, filter:t=>ghosts[t.id]||['t048','t054'].includes(t.id)})}`);
+}
+
+/* 6. Change log */
+add('log', 'Change log and undo', 'Milestone 4',
+  ['One entry per user action. A reschedule that moved 12 tasks is one line and expands to field, old, new.',
+   'Undo applies to your own last action only. Deleted accounts show as “deleted user”.',
+   'Users and dates here are made-up examples.'],
+  `${topbar('Change log')}
+   <div class="content" style="max-width:860px">
+     <h3>Change log</h3><p class="sub">Every edit, grouped by action. Older entries can be purged after the conference (Admin › Plan).</p>
+     <div class="log-item"><span class="avatar">OT</span><div><div class="what"><b>otter</b> moved <b>1AC Reviewing</b> +3 days · <span class="m">Shift everything after it, 3 days taken from “Nudge reviewers”</span></div>
+       <div class="log-sub">
+         ${['1AC Reviewing, highlighting for ER|7 Apr|10 Apr','Handle early reject requests|14 Apr|17 Apr','Decision Phase2 (Early Rejects)|15 Apr|18 Apr','Reviews by External Reviewers|15 Apr|18 Apr','Reviews Due|16 May|19 May','Nudge Reviewers … (end)|23 May|23 May'].map(r=>{const [a,b,c]=r.split('|');return `<span>${a}</span><span class="o num">${b}</span><span class="muted">→</span><span class="num">${c}</span>`}).join('')}
+         <span class="muted">+ 6 more</span><span></span><span></span><span></span>
+       </div></div>
+       <div class="when">2 min ago<br><button class="btn sm" style="margin-top:6px">${ICON.undo} Undo</button></div></div>
+     <div class="log-item"><span class="avatar">T1</span><div class="what"><b>tpc-chair-1</b> dismissed review flag on <b>1 AC checks revised version</b> <span class="m">▸ 1 change</span></div><div class="when">yesterday 17:02</div></div>
+     <div class="log-item"><span class="avatar">T1</span><div class="what"><b>tpc-chair-1</b> took snapshot <b>Before reject-notice fix</b></div><div class="when">12 Dec, 16:40</div></div>
+     <div class="log-item"><span class="avatar" style="opacity:.6">–</span><div class="what"><span class="muted">deleted user</span> changed roles on <b>Draft the desk reject policies</b> <span class="m">▸ 1 change</span></div><div class="when">10 Dec, 09:15</div></div>
+     <div class="log-item"><span class="avatar">OT</span><div class="what"><b>otter</b> ran the seed <span class="m">▸ 84 items, 13 holidays</span></div><div class="when">9 Dec, 11:02</div></div>
+   </div>`);
+
+/* 7. Import mapping */
+add('import', 'Import · column mapping', 'Milestone 5',
+  ['Last year’s columns are recognised and pre-mapped; every choice can be changed.',
+   'Nothing is dropped: rows that can’t be parsed are listed with what the importer did, and import is blocked until each is acknowledged.',
+   'Titles starting with “Deadline:” become milestones. Excel serial dates are converted. Sample values below are synthetic.'],
+  `${topbar('Table')}
+   <div class="content">
+     <div class="steps"><div class="done"><i>✓</i>Upload</div><div class="on"><i>2</i>Map columns</div><div><i>3</i>Review</div><div><i>4</i>Import</div></div>
+     <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:28px">
+       <div>
+         <h3 style="font-size:15px">timeline-2026.xlsx · sheet “Timeline”</h3><p class="sub">86 rows read. Columns matched to last year’s layout. <span class="muted">(Counts and samples are illustrative.)</span></p>
+         <table class="t"><tr><th>Column in file</th><th>Sample</th><th></th><th>Becomes</th></tr>
+         ${[['Task','Review Process','Phase'],['Tasks','Deadline: Rebuttal Due','Title (→ milestone)'],['Responsible','PCC, APC','Roles · PCC → TPC'],['Start Date','46160 (serial)','Start'],['End Date','24/05/2026','End'],['Completed','TRUE','Done'],['Comments','check with TVCG','Notes'],['PCS','advance phase','PCS note'],['APC','x','Roles · adds APC'],['Column J','',null]].map(([a,b,c])=>`<tr><td><b style="font-weight:550">${a}</b></td><td class="muted mono">${b||'—'}</td><td class="arrow">→</td><td><span class="select ${c?'':'none'}">${c||'Ignore'}</span></td></tr>`).join('')}
+         </table>
+       </div>
+       <div>
+         <h4 style="margin-top:0">Preview</h4>
+         <div class="card" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
+           <div><b style="font-size:22px" class="num">78</b><div class="muted" style="font-size:12px">tasks</div></div>
+           <div><b style="font-size:22px" class="num">6</b><div class="muted" style="font-size:12px">milestones</div></div>
+           <div><b style="font-size:22px;color:var(--warn)" class="num">3</b><div class="muted" style="font-size:12px">need a look</div></div>
+         </div>
+         <h4>Couldn’t parse</h4>
+         <table class="t"><tr><th>Row</th><th>Problem</th><th>What happens</th><th></th></tr>
+           <tr><td class="num">2</td><td>Start is <span class="mono">####</span></td><td>Uses End as a 1-day task</td><td><span class="cb on"></span></td></tr>
+           <tr><td class="num">86</td><td>No dates</td><td>Goes to Unscheduled</td><td><span class="cb"></span></td></tr>
+           <tr><td class="num">21</td><td>Role “AUT” unknown</td><td>No role (flagged)</td><td><span class="cb"></span></td></tr>
+         </table>
+         <div style="display:flex;gap:8px;margin-top:18px;justify-content:flex-end"><button class="btn">Back</button><button class="btn primary" disabled style="opacity:.5">Review 84 items →</button></div>
+         <p class="hint" style="margin-top:8px">${ICON.info} Acknowledge every row above to continue.</p>
+       </div>
+     </div>
+   </div>`);
+
+/* 8. Feeds (account) */
+add('feeds', 'Account · calendar feeds and my data', 'Milestones 1 & 6',
+  ['Each feed has its own unguessable token in the path; it is shown once, masked afterwards, and never logged. Regenerate breaks the old URL.',
+   'Filters: roles, public / internal / both, milestones only or with tasks. AoE deadlines carry “AoE” in the event title.',
+   'Account self-service: change password, download my data (JSON), delete account (log entries become “deleted user”).'],
+  `${topbar('Feeds')}
+   <div class="pagewrap">
+     <nav class="sidenav"><div class="grp">Account</div><a href="#">Profile</a><a href="#">Password</a><a href="#" class="on">Calendar feeds</a><a href="#">My data</a><div class="grp">Admin</div><a href="#">Users &amp; invites</a><a href="#">Plan settings</a><a href="#">Privacy notice</a></nav>
+     <div class="content">
+       <div style="display:flex;align-items:flex-start"><div><h3>Calendar feeds</h3><p class="sub">Subscribe from Outlook, Google or Apple Calendar. Events update in place.</p></div><span class="spacer"></span><button class="btn primary">${ICON.plus} New feed</button></div>
+       <table class="t">
+         <tr><th>Name</th><th>Includes</th><th>URL</th><th></th></tr>
+         <tr><td><b style="font-weight:550">My TPC work</b></td><td>${roleChip('TPC')} · public + internal · milestones + tasks</td><td class="mono muted">…/ical/••••••••••••/feed.ics <button class="btn sm ghost">${ICON.copy}</button></td><td style="text-align:right;white-space:nowrap"><button class="btn sm">Regenerate</button> <button class="btn sm danger">Revoke</button></td></tr>
+         <tr><td><b style="font-weight:550">Author deadlines</b></td><td>all roles · public · milestones only</td><td class="mono muted">…/ical/••••••••••••/feed.ics <button class="btn sm ghost">${ICON.copy}</button></td><td style="text-align:right;white-space:nowrap"><button class="btn sm">Regenerate</button> <button class="btn sm danger">Revoke</button></td></tr>
+       </table>
+       <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:24px;margin-top:24px">
+         <div class="card"><b style="font-size:13px">New feed</b>
+           <div class="field" style="margin-top:10px"><label>Name</label><div class="input">APC + PC milestones</div></div>
+           <div class="field" style="margin-top:10px"><label>Roles</label><div class="input" style="gap:5px">${['APC','PC'].map(roleChip).join('')}<span class="muted" style="font-size:12px">+ add</span></div></div>
+           <div class="grid2" style="margin-top:10px"><div class="field"><label>Visibility</label><div class="seg"><button>Public</button><button>Internal</button><button class="on">Both</button></div></div>
+           <div class="field"><label>Content</label><div class="seg"><button class="on">Milestones</button><button>+ tasks</button></div></div></div>
+           <div style="margin-top:12px;display:flex;gap:8px"><button class="btn primary">Create feed</button><span class="muted" style="font-size:12px;align-self:center">14 events match</span></div>
+         </div>
+         <div style="display:flex;flex-direction:column;gap:12px">
+           <div class="card"><b style="font-size:13px">Public feed</b> <span class="tag">admin</span><p class="muted" style="font-size:12px;margin:6px 0 8px">Public milestones only. No roles, no notes. For the conference website.</p><div class="mono muted" style="font-size:11.5px">…/ical/public/••••••••/deadlines.ics</div></div>
+           <div class="card"><b style="font-size:13px">My data</b><p class="muted" style="font-size:12px;margin:6px 0 10px">Username, display name, roles, feeds and your change-log entries.</p><button class="btn sm">${ICON.dl} Download JSON</button> <button class="btn sm danger">Delete my account…</button></div>
+         </div>
+       </div>
+     </div></div>`);
+
+/* 9. Admin */
+add('admin', 'Admin · users, invites, access requests', 'Milestone 1',
+  ['No email, no real names: a username and an optional display name. “Admin” is a flag on top of editor.',
+   'Invite links are one-time, expire after 7 days and can be revoked. The link is shown once after creating it.',
+   'Access requests appear only when the admin turns them on. Pending accounts see nothing and are removed after 30 days.'],
+  `${topbar('Timeline')}
+   <div class="pagewrap">
+     <nav class="sidenav"><div class="grp">Account</div><a href="#">Profile</a><a href="#">Password</a><a href="#">Calendar feeds</a><a href="#">My data</a><div class="grp">Admin</div><a href="#" class="on">Users &amp; invites</a><a href="#">Plan settings</a><a href="#">Privacy notice</a></nav>
+     <div class="content">
+       <h3>Users &amp; invites</h3><p class="sub">Everyone active can edit. Roles here only set each person’s default filter.</p>
+       <table class="t"><tr><th>Username</th><th>Display name</th><th>Default roles</th><th>Admin</th><th>Joined</th><th></th></tr>
+         ${[['otter','',['TPC'],1,'9 Dec 2026'],['tpc-chair-1','TPC 1',['TPC'],1,'9 Dec 2026'],['apc-north','',['APC'],0,'10 Dec 2026'],['tvcg-liaison','',['TVCG'],0,'11 Dec 2026']].map(([u,d,r,a,j])=>`<tr><td><b style="font-weight:550">${u}</b></td><td class="${d?'':'muted'}">${d||'—'}</td><td>${r.map(roleChip).join(' ')}</td><td><span class="toggle ${a?'on':''}" style="display:inline-block"></span></td><td class="muted num">${j}</td><td style="text-align:right"><button class="btn sm ghost">Remove…</button></td></tr>`).join('')}
+       </table>
+       <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+         <div><h4>Invite links</h4>
+           <div class="card" style="display:flex;flex-direction:column;gap:8px">
+             <div style="display:flex;align-items:center;gap:8px;font-size:12.5px"><span class="mono muted">…/invite/••••••••</span><span class="tag ok">unused</span><span class="muted">expires in 6 days</span><span class="spacer"></span><button class="btn sm danger">Revoke</button></div>
+             <div style="display:flex;align-items:center;gap:8px;font-size:12.5px"><span class="mono muted">…/invite/••••••••</span><span class="tag">used by apc-north</span><span class="spacer"></span></div>
+             <button class="btn sm" style="align-self:flex-start">${ICON.plus} Create invite link</button>
+           </div></div>
+         <div><h4 style="display:flex;align-items:center;gap:8px">Access requests <span class="spacer"></span><span style="font-weight:400;font-size:12px;color:var(--ink-2);display:flex;gap:6px;align-items:center"><span class="toggle on"></span>Allow requests</span></h4>
+           <div class="card" style="display:flex;flex-direction:column;gap:8px;font-size:12.5px">
+             <div style="display:flex;align-items:center;gap:8px"><b style="font-weight:550">pc-volunteer</b><span class="muted">“I’m on the IPC, 2AC.”</span><span class="spacer"></span><span class="muted">3 d</span><button class="btn sm">Reject</button><button class="btn sm primary">Approve</button></div>
+             <div class="hint">${ICON.info} Requests not handled within 30 days are deleted.</div>
+           </div></div>
+       </div>
+     </div></div>`);
+
+/* 10. Auth */
+add('auth', 'Sign in, accept invite, request access', 'Milestone 1',
+  ['Plain, centred cards; no third-party fonts or scripts. The only cookie is the session cookie, so no banner.',
+   'Accepting an invite activates the account immediately. Display name is optional and says so.',
+   'Errors are specific but don’t reveal whether a username exists; rate-limited after repeated attempts.'],
+  `<div class="row-frames" style="padding:24px;background:var(--surface);gap:20px">
+    <div class="frame auth"><div class="brand"><span class="mark"></span>${DATA.conference.name}</div><h3>Sign in</h3><p>Organising timeline for the committee.</p>
+      <div class="field"><label>Username</label><div class="input">otter</div></div>
+      <div class="field"><label>Password</label><div class="input">••••••••••••</div></div>
+      <div class="notice" style="margin-bottom:12px;color:var(--err);background:color-mix(in srgb,var(--err) 8%,transparent)">${ICON.alert} Username or password is wrong. 3 tries left before a short pause.</div>
+      <button class="btn primary">Sign in</button><div class="foot">No account? <a href="#">Request access</a> · <a href="#">Privacy</a></div></div>
+    <div class="frame auth"><div class="brand"><span class="mark"></span>${DATA.conference.name}</div><h3>You’re invited</h3><p>Pick a username and password. No email address needed.</p>
+      <div class="field"><label>Username</label><div class="input">apc-north<span class="suffix" style="color:var(--ok)">available</span></div></div>
+      <div class="field"><label>Display name <span class="muted">(optional)</span></label><div class="input muted">Shown to the committee</div><div class="hint">A pseudonym is fine. Don’t enter anything you don’t want stored.</div></div>
+      <div class="field"><label>Password</label><div class="input">••••••••••••••<span class="suffix">strong</span></div></div>
+      <button class="btn primary">Create account</button><div class="foot">Link expires 19 Dec 2026</div></div>
+    <div class="frame auth"><div class="brand"><span class="mark"></span>${DATA.conference.name}</div><h3>Request access</h3><p>An admin will approve or reject your request.</p>
+      <div class="field"><label>Username</label><div class="input">pc-volunteer</div></div>
+      <div class="field"><label>Password</label><div class="input">••••••••••••</div></div>
+      <div class="field"><label>Note to the admin <span class="muted">(optional)</span></label><div class="md" style="min-height:48px">I’m on the IPC, 2AC.</div></div>
+      <button class="btn primary">Send request</button>
+      <div class="notice" style="margin-top:14px">${ICON.info} Pending requests are deleted after 30 days if nobody approves them.</div></div>
+  </div>`);
+
+/* 11. Mobile */
+{
+  const upcoming = DATA.tasks.filter(t=>t.start && D(t.end)>=D(TODAY)).sort((a,b)=>D(a.start)-D(b.start));
+  const next = upcoming.find(t=>t.kind==='milestone' && t.visibility==='public');
+  const list = PHASES.slice(0,4).map(p=>{
+    const items = DATA.tasks.filter(t=>t.phase===p && t.start).sort((a,b)=>D(a.start)-D(b.start)).slice(0,5);
+    return `<div class="m-ph" style="${pvar(p)}"><span class="sw" style="width:9px;height:9px;border-radius:3px;background:var(--ps)"></span>${esc(p)}</div>` +
+      items.map(t=>`<div class="m-it ${t.kind==='milestone'?'mms':''}"><span class="d num">${fmtShort(t.start)}${len(t)>1?`<br>– ${fmtShort(t.end)}`:''}</span><span class="tt"><span>${t.kind==='milestone'?'◆ ':''}${esc(t.title)}</span><span class="r">${(t.roles||[]).map(roleChip).join('')}</span></span></div>`).join('');
+  }).join('');
+  add('mobile', 'Phone · read-only list', 'Milestone 7',
+    ['Below 1024 px the chart becomes a list grouped by phase, with dates. No editing on phones.',
+     'A “next public deadline” card on top, with the countdown.',
+     'Same role filter as desktop; dark mode follows the OS.'],
+    `<div class="row-frames" style="padding:28px;background:var(--surface);gap:40px;justify-content:center">
+      <div class="phone"><div class="screen-in">
+        <div class="m-top"><h3>${DATA.conference.name}</h3><p>Read-only on small screens · editing from 1024 px</p><div style="display:flex;gap:6px"><span class="chip set">${ICON.filter} TPC</span><span class="chip">Hide done</span></div></div>
+        <div class="m-next">Next public deadline<b>${esc(next.title)}</b><span class="muted">${fmt(next.start,{y:1})} · AoE · in ${D(next.start)-D(TODAY)} days</span></div>
+        <div class="m-list">${list}</div></div></div>
+      <div class="phone" data-theme="dark" style="background:#000"><div class="screen-in">
+        <div class="m-top"><h3>${DATA.conference.name}</h3><p>Dark theme follows the OS</p><div style="display:flex;gap:6px"><span class="chip set">${ICON.filter} TPC</span><span class="chip">Hide done</span></div></div>
+        <div class="m-next">Next public deadline<b>${esc(next.title)}</b><span class="muted">${fmt(next.start,{y:1})} · AoE · in ${D(next.start)-D(TODAY)} days</span></div>
+        <div class="m-list">${list}</div></div></div>
+    </div>`);
+}
+
+/* 12. Empty / loading / error */
+add('states', 'Empty, loading and error states', 'Milestone 7',
+  ['Empty plan offers the three real ways in: import last year’s sheet, load the seed, or add a first task.',
+   'Loading shows the shape of the chart, not a spinner.',
+   'A save conflict says what happened and offers a safe choice; nothing is lost silently.'],
+  `<div class="row-frames" style="padding:24px;background:var(--surface);gap:20px;flex-wrap:nowrap">
+    <div class="frame" style="flex:1"><div class="state">
+      <svg width="120" height="64" viewBox="0 0 120 64"><g opacity=".9"><rect x="6" y="10" width="40" height="8" rx="3" fill="var(--p0)"/><rect x="30" y="26" width="52" height="8" rx="3" fill="var(--p3)"/><rect x="60" y="42" width="30" height="8" rx="3" fill="var(--p6)"/><rect x="100" y="41" width="9" height="9" rx="2" transform="rotate(45 104.5 45.5)" fill="var(--ink)"/></g></svg>
+      <h4>No tasks yet</h4><p>Start from last year’s spreadsheet, the validated 2027 draft, or a blank plan.</p>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn primary">Import xlsx / CSV</button><button class="btn">Load 2027 draft</button><button class="btn ghost">Add a task</button></div></div></div>
+    <div class="frame" style="flex:1"><div style="padding:20px;display:flex;flex-direction:column;gap:12px">
+      ${[0.3,0.5,0.2,0.65,0.4,0.25,0.55,0.35].map((w,i)=>`<div style="display:flex;gap:16px;align-items:center"><div class="skel" style="width:${120+((i*37)%60)}px"></div><div style="flex:1;position:relative;height:12px"><div class="skel" style="position:absolute;left:${(i*11)%50}%;width:${w*50}%"></div></div></div>`).join('')}
+      <p class="muted" style="font-size:12px;text-align:center;margin:8px 0 0">Loading timeline…</p></div></div>
+    <div class="frame" style="flex:1"><div class="state">
+      <div style="color:var(--err)">${ICON.alert}</div>
+      <h4>Couldn’t save “Rebuttal phase”</h4><p>tpc-chair-1 changed this task while you were editing. Your version is kept below.</p>
+      <div class="card" style="font-size:12px;text-align:left;width:100%;max-width:320px;margin-top:6px"><div style="display:flex;justify-content:space-between"><span class="muted">Theirs</span><span class="num">24 – 30 May</span></div><div style="display:flex;justify-content:space-between;margin-top:4px"><span class="muted">Yours</span><span class="num">25 – 31 May</span></div></div>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn">Keep theirs</button><button class="btn primary">Apply mine…</button></div></div></div>
+  </div>`);
+
+/* ---------- page ---------- */
+const page = document.getElementById('page');
+page.innerHTML = `<div class="intro">
+  <div><h1>Conference Timeline Planner · screens</h1>
+  <p>Wireframes for the main screens in <code>docs/PROMPT.md</code>, drawn with the real 2027 seed (84 items, 13 holidays). The Gantt, its layers and the checks panel are computed from <code>seed/ismar2027.json</code> and <code>seed/holidays.json</code>, so dates, counts and collisions are true to the data.</p>
+  <p>One visual language throughout (calm, white, colour from phases and roles). The 2–3 alternative visual directions required before milestone 3 are a separate step.</p>
+  <p class="muted" style="font-size:12.5px">Made-up content is labelled: other-conference dates, usernames, the log and snapshot entries, notes text. The one external person’s name in the seed is replaced here. Font: system UI stack; the app will self-host Inter.</p>
+  <button class="btn themebtn" id="themeBtn">${ICON.sun} Switch light / dark</button></div>
+  <ol class="toc">${screens.map((s,i)=>`<li><a href="#${s.id}"><b>${String(i+1).padStart(2,'0')}</b>${s.title}</a></li>`).join('')}</ol>
+</div>` + screens.map((s,i)=>`<section class="screen" id="${s.id}">
+  <div class="screen-h"><span class="no">${String(i+1).padStart(2,'0')}</span><h2>${s.title}</h2><span class="ms">${s.ms}</span></div>
+  <ul class="notes">${s.notes.map(n=>`<li>${n}</li>`).join('')}</ul>
+  <div class="frame">${s.html}</div></section>`).join('');
+
+// initial scroll positions for the gantt views
+document.querySelectorAll('.g-scroll').forEach(el=>{
+  const id = el.dataset.scrollTo;
+  if (id){ const row=[...el.querySelectorAll('.g-row')].find(r=>r.classList.contains('sel')); if (row) el.scrollTop = row.offsetTop - 150; }
+  if (el.dataset.scrollLeft) el.scrollLeft = +el.dataset.scrollLeft;
+});
+const root = document.documentElement;
+root.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+document.getElementById('themeBtn').onclick = () => root.dataset.theme = root.dataset.theme==='dark' ? 'light' : 'dark';
+</script>
+</body>
+</html>

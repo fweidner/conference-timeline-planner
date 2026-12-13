@@ -1,0 +1,9 @@
+{
+	"host": "isabell@stardust.uberspace.de",
+	"uberspace": 8,
+	"origin": "https://isabell.uber.space",
+	"port": 4100,
+	"appDir": "gantt-app",
+	"dataDir": "gantt-data",
+	"service": "gantt"
+}

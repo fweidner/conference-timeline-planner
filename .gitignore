@@ -55,3 +55,6 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Deploy target (host names are not secret, but personal)
+deploy.config.json

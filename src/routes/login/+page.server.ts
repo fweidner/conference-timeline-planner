@@ -17,14 +17,14 @@ export const actions: Actions = {
 		const password = str(fd, 'password');
 		const ip = clientAddress(event);
 		const userKey = username.toLowerCase();
-		if (loginByUser.blocked(userKey) || loginByAddress.blocked(ip)) {
-			const s = Math.max(loginByUser.retryAfter(userKey), loginByAddress.retryAfter(ip));
+		if (loginByUser.blocked(userKey) || (ip && loginByAddress.blocked(ip))) {
+			const s = Math.max(loginByUser.retryAfter(userKey), ip ? loginByAddress.retryAfter(ip) : 0);
 			return fail(429, { username, message: `Too many attempts. Try again in ${Math.ceil(s / 60)} min.` });
 		}
 		const row = username && password ? await authenticate(username, password) : null;
 		if (!row) {
 			loginByUser.hit(userKey);
-			loginByAddress.hit(ip);
+			if (ip) loginByAddress.hit(ip);
 			return fail(400, { username, message: 'Wrong username or password.' });
 		}
 		if (row.status === 'pending') {

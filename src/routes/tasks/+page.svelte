@@ -11,6 +11,7 @@
 	import Drawer from '#lib/ui/Drawer.svelte';
 	import { view } from '#lib/gantt/view.svelte.ts';
 	import PhaseMenu from '#lib/gantt/PhaseMenu.svelte';
+	import { dateField } from '#lib/ui/dateField.ts';
 	import type { Phase } from '#lib/core/types.ts';
 
 	let { data } = $props();
@@ -60,18 +61,18 @@
 		if (id !== null) renamePhase(id);
 	}
 
-	function setDate(t: Task, field: 'start' | 'end', v: string) {
-		if (!v) {
-			if (!t.start) return;
-			plan.reschedule({ type: 'unschedule', taskId: t.id });
-			return;
-		}
-		if (!t.start) {
-			plan.reschedule({ type: 'set', taskId: t.id, start: v, end: v });
-			return;
-		}
-		plan.reschedule(field === 'start' ? { type: 'start', taskId: t.id, start: v } : { type: 'end', taskId: t.id, end: v });
+	/** A new, complete date from a date cell (see dateField: emptying a cell never unschedules). */
+	function setDate(id: string, field: 'start' | 'end', v: string) {
+		const t = plan.task(id);
+		if (!t) return;
+		if (!t.start) return plan.reschedule({ type: 'set', taskId: id, start: v, end: v });
+		return plan.reschedule(field === 'start' ? { type: 'start', taskId: id, start: v } : { type: 'end', taskId: id, end: v });
 	}
+	const dateOpts = (id: string, field: 'start' | 'end') => ({
+		value: () => plan.task(id)?.[field] ?? '',
+		commit: (v: string) => setDate(id, field, v),
+		cleared: 'The date stays. To remove it, open the item (›) and use Unschedule.'
+	});
 
 	async function add(phaseId: number) {
 		const title = (adding[phaseId] ?? '').trim();
@@ -165,10 +166,10 @@
 									<option value="buffer">Buffer</option>
 								</select>
 							</td>
-							<td><input class="cell date num" type="date" value={t.start ?? ''} aria-label="Start" onchange={(e) => setDate(t, 'start', e.currentTarget.value)} /></td>
+							<td><input class="cell date num" type="date" value={t.start ?? ''} aria-label="Start" use:dateField={dateOpts(t.id, 'start')} /></td>
 							<td>
 								{#if t.kind !== 'milestone'}
-									<input class="cell date num" type="date" value={t.end ?? ''} aria-label="End" onchange={(e) => setDate(t, 'end', e.currentTarget.value)} />
+									<input class="cell date num" type="date" value={t.end ?? ''} aria-label="End" use:dateField={dateOpts(t.id, 'end')} />
 								{/if}
 							</td>
 							<td class="r num muted">{t.kind === 'milestone' ? '◆' : (len(t) ?? '—')}</td>

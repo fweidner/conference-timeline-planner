@@ -217,7 +217,7 @@ class PlanStore {
 			if (r.actionId) {
 				this.undoLabel = 'reschedule';
 				const n = r.tasks.length;
-				const msg = n > 1 ? `Moved ${n} items` : 'Dates saved';
+				const msg = edit.type === 'unschedule' ? `Moved “${this.task(edit.taskId)?.title ?? edit.taskId}” to the Unscheduled tray` : n > 1 ? `Moved ${n} items` : 'Dates saved';
 				toasts.show(r.conflicts.length ? `${msg} · ${r.conflicts.length} dependency left broken (see Checks)` : msg, r.conflicts.length ? 'err' : 'ok', {
 					label: 'Undo',
 					run: () => this.undo()

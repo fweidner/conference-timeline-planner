@@ -23,12 +23,12 @@ This follows Anthropic's published model guidance; it has not been measured on t
 
 ## P1: data loss and hard rules
 
-- [ ] **1. One key press unschedules a date, even a pinned public deadline**
+- [x] **1. One key press unschedules a date, even a pinned public deadline** (F_17: date fields save on blur or Enter, or at once from the calendar; an explicit Unschedule asks first for pinned or public items)
   - Repro: drawer of "Rebuttal Due" → focus Date → Backspace. The milestone goes to the Unscheduled tray, with no dialog; the toast says "Dates saved". The same happens in the Tasks table Start/End cells, and while typing a full date.
   - Cause: Chrome fires `change` with `""` when any part of a date is cleared or half-typed; an empty value is treated as "unschedule" in [Drawer.svelte:61](../src/lib/ui/Drawer.svelte#L61) and [tasks/+page.svelte:66](../src/routes/tasks/+page.svelte#L66).
   - Fix: ignore empty or incomplete values from `change`; commit on blur or Enter only when the value is a valid date. Unschedule only through an explicit "Unschedule" control, and confirm it for pinned or public items. Add an e2e test that presses Backspace in the date field.
 
-- [ ] **2. Escape in Notes throws the note away**
+- [x] **2. Escape in Notes throws the note away** (F_17: closing the drawer saves the focused field first)
   - Repro: drawer → type in Notes → Escape. The drawer closes, and the note is empty on reopening.
   - Fix: save Notes (and Title) on Escape-close, as blur does; or ask before discarding typed text.
 
@@ -59,7 +59,7 @@ This follows Anthropic's published model guidance; it has not been measured on t
   - Repro: drawer → add "comes after" a later item, or set a lag of 400 days. Only the Checks badge changes (18 → 20); there's no toast.
   - Fix: show the same toast as the drag flow ("1 dependency left broken (see Checks)"), or route the change through the Resolve dialog.
 
-- [ ] **9. A rejected date stays in the field**
+- [x] **9. A rejected date stays in the field** (F_17, with item 1: the field shows the stored date again)
   - Repro: drawer → End earlier than Start. The toast refuses it, but the field keeps the bad date, the length still says 4 days, and the footer says "Saved".
   - Fix: reset the field to the stored value, or keep it with `aria-invalid` and an inline message.
 
@@ -103,7 +103,7 @@ This follows Anthropic's published model guidance; it has not been measured on t
 - [ ] **22.** Heatmap cells with score 0 open an empty timeline: make them not clickable.
 - [ ] **23.** The Tasks view header always says "58 items": show "N of 58" when filtered, hide empty phases, and add an empty-state message.
 - [ ] **24.** In the Tasks filter, ids and roles match only exactly ("t04" finds nothing): allow an id prefix, or say "exact id" in the placeholder.
-- [ ] **25.** Each ArrowUp or ArrowDown in a date field saves a separate change and undo step: commit on blur or Enter instead.
+- [x] **25.** Each ArrowUp or ArrowDown in a date field saves a separate change and undo step: commit on blur or Enter instead. (F_17, with item 1)
 - [ ] **26.** Heatmap → timeline filters are lost on reload: put the role and week in the URL so the view can be bookmarked.
 - [x] **27.** Phase reorders and deletes have no undo (follows from item 3). (F_17, with item 3)
 - [ ] **28.** Silence the Svelte warning `assignment_value_stale`: [FilterBar.svelte:11](../src/lib/gantt/FilterBar.svelte#L11), `set` should be `(patch) => { view.filters = { … }; }`.

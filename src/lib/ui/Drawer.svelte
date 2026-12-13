@@ -6,7 +6,7 @@
 	import { renderMarkdown } from '#lib/core/markdown.ts';
 	import { WORKLOAD_DEFAULT, WORKLOAD_LABEL, WORKLOADS, type Task, type TaskPatch } from '#lib/core/types.ts';
 	import { todayLocal } from '#lib/core/dates.ts';
-	import type { Snippet } from 'svelte';
+	import { tick, type Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import { api, ApiError } from '#lib/client/api.ts';
 	import { toasts } from '#lib/client/toast.svelte.ts';
@@ -14,6 +14,7 @@
 	import RolePicker from './RolePicker.svelte';
 	import TaskPicker from './TaskPicker.svelte';
 	import TemplateEditor from './TemplateEditor.svelte';
+	import { dateField } from './dateField.ts';
 	import { announcePresence, live } from '#lib/client/live.svelte.ts';
 
 	let { id, extra }: { id: string; extra?: Snippet<[Task]> } = $props();
@@ -32,7 +33,13 @@
 		};
 	});
 	const others = $derived(live.others(id));
-	const close = () => (view.drawerId = null);
+	let drawerEl = $state<HTMLElement>();
+	/** Closing keeps what was typed: the focused field saves first, as it does when you click elsewhere (Escape used to drop it). */
+	function close() {
+		const a = document.activeElement;
+		if (a instanceof HTMLElement && drawerEl?.contains(a)) a.blur();
+		view.drawerId = null;
+	}
 
 	let confirmDelete = $state(false);
 	let notesPreview = $state(false);
@@ -56,11 +63,45 @@
 	const succs = $derived(plan.data?.deps.filter((d) => d.from === id) ?? []);
 	const title = (x: string) => plan.task(x)?.title ?? x;
 
+	/** A new, complete date from a date field (see dateField: emptying a field never unschedules). */
 	function setDate(field: 'start' | 'end', v: string) {
 		if (!t) return;
-		if (!v) return plan.reschedule({ type: 'unschedule', taskId: id });
-		if (!t.start) return plan.reschedule({ type: 'set', taskId: id, start: v, end: t.kind === 'milestone' ? v : field === 'end' ? v : v });
-		plan.reschedule(field === 'start' ? { type: 'start', taskId: id, start: v } : { type: 'end', taskId: id, end: v });
+		if (!t.start) return plan.reschedule({ type: 'set', taskId: id, start: v, end: v });
+		return plan.reschedule(field === 'start' ? { type: 'start', taskId: id, start: v } : { type: 'end', taskId: id, end: v });
+	}
+	const dateOpts = (field: 'start' | 'end') => ({
+		value: () => plan.task(id)?.[field] ?? '',
+		commit: (v: string) => setDate(field, v),
+		cleared: 'The date stays. To remove it, use Unschedule.'
+	});
+
+	// Unschedule is the one way to remove the dates. A pinned or public deadline asks first.
+	/** The item whose unschedule waits for a yes; null when none. */
+	let confirmUnschedule = $state<string | null>(null);
+	let unscheduleBtn = $state<HTMLButtonElement>();
+	let keepBtn = $state<HTMLButtonElement>();
+	const guarded = (x: Task): string | null =>
+		x.pinned || x.visibility === 'public'
+			? [x.pinned ? 'pinned' : '', x.visibility === 'public' ? 'public' : ''].filter(Boolean).join(', ') +
+				(x.visibility === 'public' ? ' deadline' : x.kind === 'milestone' ? ' milestone' : ' item')
+			: null;
+	async function askUnschedule() {
+		if (!t) return;
+		if (!guarded(t)) return unschedule();
+		confirmUnschedule = id;
+		await tick();
+		keepBtn?.focus();
+	}
+	async function keepDate() {
+		confirmUnschedule = null;
+		await tick();
+		unscheduleBtn?.focus();
+	}
+	async function unschedule() {
+		confirmUnschedule = null;
+		await plan.reschedule({ type: 'unschedule', taskId: id });
+		await tick();
+		document.getElementById('d-start')?.focus();
 	}
 	function setLength(n: number) {
 		if (!t?.start || n < 1) return;
@@ -98,7 +139,7 @@
 <svelte:window onkeydown={(e) => e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('[aria-haspopup][aria-expanded="true"]') && !plan.resolving && !plan.merging && close()} />
 
 {#if t}
-	<aside class="drawer" aria-label="Task details">
+	<aside class="drawer" aria-label="Task details" bind:this={drawerEl}>
 		<div class="dh">
 			<span class="sw" style="background:var(--p{plan.phase(t.phaseId)?.color ?? 0}s)"></span>
 			<span class="muted small">{plan.phase(t.phaseId)?.name} · <span class="mono">{t.id}</span></span>
@@ -111,7 +152,11 @@
 		{/if}
 		<div class="body">
 			{@render extra?.(t)}
-			<input class="input title" value={t.title} aria-label="Title" onchange={(e) => e.currentTarget.value.trim() && save({ title: e.currentTarget.value.trim() })} />
+			<input class="input title" value={t.title} aria-label="Title" onchange={(e) => {
+				const v = e.currentTarget.value.trim();
+				if (v) save({ title: v });
+				else e.currentTarget.value = t.title; // a title is required: put it back
+			}} />
 
 			{#if t.reviewFlags.length}
 				<div class="flag">
@@ -161,16 +206,24 @@
 			<div class="grid2">
 				<div class="field">
 					<label for="d-start">{t.kind === 'milestone' ? 'Date' : 'Start'}</label>
-					<input class="input num" id="d-start" type="date" value={t.start ?? ''} onchange={(e) => setDate('start', e.currentTarget.value)} />
+					<input class="input num" id="d-start" type="date" value={t.start ?? ''} use:dateField={dateOpts('start')} />
 				</div>
 				{#if t.kind !== 'milestone'}
 					<div class="field">
 						<label for="d-end">End</label>
-						<input class="input num" id="d-end" type="date" value={t.end ?? ''} onchange={(e) => setDate('end', e.currentTarget.value)} />
+						<input class="input num" id="d-end" type="date" value={t.end ?? ''} use:dateField={dateOpts('end')} />
 					</div>
 				{/if}
 			</div>
-			{#if t.start}
+			{#if t.start && confirmUnschedule === t.id}
+				<div class="confirm" role="group" aria-label="Unschedule {t.title}?">
+					<p>“{t.title}” is a {guarded(t)}. Remove its {t.kind === 'milestone' ? 'date' : 'dates'}? It goes to the Unscheduled tray.</p>
+					<div class="row">
+						<button class="btn sm danger" onclick={unschedule}>Unschedule</button>
+						<button class="btn sm ghost" bind:this={keepBtn} onclick={keepDate}>Keep the {t.kind === 'milestone' ? 'date' : 'dates'}</button>
+					</div>
+				</div>
+			{:else if t.start}
 				<div class="dateinfo">
 					{#if t.kind !== 'milestone'}
 						<label class="len">
@@ -181,6 +234,7 @@
 						</button>
 					{/if}
 					<span class="muted small">{t.done ? 'done' : countdown(t.kind === 'milestone' ? t.start : t.end!, today)}</span>
+					<button class="btn sm ghost unsched" bind:this={unscheduleBtn} onclick={askUnschedule} title="Remove the dates: the item waits in the Unscheduled tray">Unschedule</button>
 				</div>
 			{:else}
 				<p class="hint">No dates yet: it waits in the Unscheduled tray. Set a date here or drag it onto the chart.</p>
@@ -398,6 +452,25 @@
 	}
 	.dateinfo .muted {
 		margin-left: auto;
+	}
+	.unsched {
+		margin-right: -6px;
+	}
+	.confirm {
+		border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent);
+		background: color-mix(in srgb, var(--warn) 7%, transparent);
+		border-radius: 6px;
+		padding: 8px 10px;
+		margin-top: -6px;
+		font-size: 12.5px;
+		color: var(--ink-2);
+	}
+	.confirm p {
+		margin: 0 0 8px;
+	}
+	.confirm .row {
+		display: flex;
+		gap: 8px;
 	}
 	.checks {
 		display: flex;

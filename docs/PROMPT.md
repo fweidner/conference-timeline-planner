@@ -191,7 +191,10 @@ The engine needs unit tests that cover:
 - One Playwright smoke test: log in, drag a bar, resolve with "shift", undo, export xlsx.
 - CI is not required, but provide `npm run check` (types + lint + tests).
 
-## 10. Milestones (stop after each)
+## 10. Milestones 
+- go through each, test locally
+- branch for each (prefix: F_); after each, merge into main.
+- as little interruptions as possible.
 
 1. **Scaffold and auth:** SvelteKit, SQLite and migrations, admin CLI, invite links, request-and-approve flow, login and logout, account page with export and delete, privacy page.
 2. **Data and seed:** schema for plans, phases, roles, tasks, dependencies, layers, snapshots and the log; `npm run seed`; a plain table view of the tasks with editing.

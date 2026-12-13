@@ -12,6 +12,7 @@
 	import Icon from '#lib/ui/Icon.svelte';
 	import RoleChip from '#lib/ui/RoleChip.svelte';
 	import HeatmapGrid from './HeatmapGrid.svelte';
+	import { resolvePlaceholders } from '#lib/core/placeholders.ts';
 
 	let {
 		scale,
@@ -68,6 +69,11 @@
 		return occ.length ? occ[occ.length - 1].end : t.end!;
 	}
 	const len = (t: Task) => spanDays(t.start!, t.end!);
+	/** Message text whose referenced dates changed since it was last copied. */
+	const stale = (t: Task) => {
+		const m = t.messageTemplate;
+		return !!m?.copiedValues && resolvePlaceholders(`${m.subject}\n${m.body}`, (id) => plan.task(id), m.copiedValues).changed.length > 0;
+	};
 	const anchor = $derived(data.plan.anchorTaskId ? plan.task(data.plan.anchorTaskId) : null);
 	const inRange = (d: ISODate | null | undefined) => !!d && d >= scale.from && d <= scale.to;
 
@@ -339,6 +345,7 @@
 									<button class="t" class:tms={t.kind === 'milestone'} class:done={t.done} onclick={() => select(t.id)} ondblclick={() => interactive && (renaming = t.id)} title="{t.title}{interactive ? ' · double-click to rename' : ''}">{t.title}</button>
 								{/if}
 								{#if t.reviewFlags.length}<span class="badge-review" title={t.reviewFlags.join('\n')}>review</span>{/if}
+								{#if stale(t)}<span class="badge-review" title="Dates changed since the message was last copied">✉ dates changed</span>{/if}
 								<span class="roles">{#each t.roles as code (code)}<RoleChip {code} />{/each}</span>
 								<span class="dur num">{t.kind === 'milestone' ? '◆' : `${L}d`}</span>
 							</div>

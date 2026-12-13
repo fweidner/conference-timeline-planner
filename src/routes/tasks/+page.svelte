@@ -3,7 +3,7 @@
 	import { page } from '$app/state';
 	import { plan } from '#lib/client/plan.svelte.ts';
 	import { spanDays } from '#lib/core/dates.ts';
-	import { WORKLOAD_DEFAULT, WORKLOAD_LABEL, WORKLOADS, type Task, type Workload } from '#lib/core/types.ts';
+	import { WORKLOAD_LABEL, WORKLOADS, type Task, type Workload } from '#lib/core/types.ts';
 	import Icon from '#lib/ui/Icon.svelte';
 	import RolePicker from '#lib/ui/RolePicker.svelte';
 	import EmptyPlan from '#lib/ui/EmptyPlan.svelte';
@@ -12,6 +12,7 @@
 	import { view } from '#lib/gantt/view.svelte.ts';
 	import PhaseMenu from '#lib/gantt/PhaseMenu.svelte';
 	import { dateField } from '#lib/ui/dateField.ts';
+	import { droppedByMilestone, milestonePatch, milestoneSummary } from '#lib/core/milestone.ts';
 	import type { Phase } from '#lib/core/types.ts';
 
 	let { data } = $props();
@@ -90,6 +91,35 @@
 		await plan.create({ title, phaseId });
 		adding = { ...adding, [phaseId]: '' };
 	}
+	// Task → Milestone drops the roles, workload and message (a milestone is a date, not work): it asks first and says what goes.
+	/** The item whose change to a milestone waits for a yes; null when none. */
+	let confirmMilestone = $state<string | null>(null);
+	const kindBox = (id: string) => document.getElementById(`kind-${id}`) as HTMLSelectElement | null;
+	async function setKind(t: Task, kind: Task['kind'], select: HTMLSelectElement) {
+		if (kind === 'milestone' && t.start && t.start !== t.end) {
+			select.value = t.kind;
+			toasts.show('Make it a single day first: a milestone has one date.', 'err');
+			return;
+		}
+		if (kind === 'milestone' && droppedByMilestone(t)) {
+			select.value = t.kind;
+			confirmMilestone = t.id;
+			await tick();
+			document.getElementById(`keepkind-${t.id}`)?.focus();
+			return;
+		}
+		await plan.patch(t.id, kind === 'milestone' ? milestonePatch(t) : { kind, visibility: null }, kind === 'milestone' ? milestoneSummary(t) : undefined);
+	}
+	async function makeMilestone(t: Task) {
+		confirmMilestone = null;
+		await plan.patch(t.id, milestonePatch(t), milestoneSummary(t)); // undo brings them back
+		kindBox(t.id)?.focus();
+	}
+	async function keepKind(t: Task) {
+		confirmMilestone = null;
+		await tick();
+		kindBox(t.id)?.focus();
+	}
 	const len = (t: Task) => (t.start && t.end ? spanDays(t.start, t.end) : null);
 </script>
 
@@ -162,21 +192,7 @@
 							</div></td>
 							<td>{#if t.kind !== 'milestone'}<RolePicker value={t.roles} onchange={(roles) => plan.patch(t.id, { roles })} />{:else}<span class="muted na" title="Milestones have no roles">—</span>{/if}</td>
 							<td>
-								<select class="cell" value={t.kind} aria-label="Kind" onchange={(e) => {
-									const kind = e.currentTarget.value as Task['kind'];
-									if (kind === 'milestone' && t.start && t.start !== t.end) {
-										e.currentTarget.value = t.kind;
-										toasts.show('Make it a single day first: a milestone has one date.', 'err');
-										return;
-									}
-									plan.patch(
-										t.id,
-										kind === 'milestone'
-											? { kind, visibility: t.visibility ?? 'internal', durationLocked: false, roles: [], workload: WORKLOAD_DEFAULT, messageTemplate: null }
-											: { kind, visibility: null },
-										kind === 'milestone' ? `Made “${t.title}” a milestone (no roles, workload or message)` : undefined
-									);
-								}}>
+								<select class="cell" value={t.kind} aria-label="Kind" id="kind-{t.id}" onchange={(e) => setKind(t, e.currentTarget.value as Task['kind'], e.currentTarget)}>
 									<option value="task">Task</option>
 									<option value="milestone">Milestone</option>
 									<option value="buffer">Buffer</option>
@@ -212,6 +228,18 @@
 								{/if}
 							</td>
 						</tr>
+						{#if confirmMilestone === t.id && t.kind !== 'milestone'}
+							<tr class="confirm-row">
+								<td></td>
+								<td colspan="9">
+									<div class="confirm" role="group" aria-label="Make {t.title} a milestone?">
+										<span>A milestone is a date, not work: making “{t.title}” a milestone removes {droppedByMilestone(t) ?? 'nothing'}. Undo reverses it.</span>
+										<button class="btn sm danger" onclick={() => makeMilestone(t)}>Make it a milestone</button>
+										<button class="btn sm ghost" id="keepkind-{t.id}" onclick={() => keepKind(t)}>Keep it a {t.kind}</button>
+									</div>
+								</td>
+							</tr>
+						{/if}
 					{/each}
 					<tr class="add no-print">
 						<td></td>
@@ -403,6 +431,25 @@
 		cursor: pointer;
 		font-size: 12px;
 		line-height: 1;
+	}
+	tr.confirm-row td {
+		padding: 2px 6px 8px !important;
+	}
+	/* narrow enough that its buttons stay in view on a laptop screen */
+	.confirm {
+		max-width: 860px;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent);
+		background: color-mix(in srgb, var(--warn) 7%, transparent);
+		border-radius: 6px;
+		padding: 6px 10px;
+		font-size: 12.5px;
+		color: var(--ink-2);
+	}
+	.confirm span {
+		flex: 1;
 	}
 	tr.add td {
 		border-bottom: 0;

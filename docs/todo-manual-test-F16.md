@@ -39,7 +39,7 @@ This follows Anthropic's published model guidance; it has not been measured on t
 
 ## P2: bugs
 
-- [ ] **4. A Task → Milestone → Task round trip drops the roles without saying so**
+- [x] **4. A Task → Milestone → Task round trip drops the roles without saying so** (F_18: the drawer and the Tasks view ask first and name what goes, e.g. "removes its roles PC and APC"; the log says the same, and Undo brings them back)
   - Repro: drawer → Kind: Milestone (the roles are removed; only the change log says so) → Tasks view → Kind: Task. The task has no role and vanishes from its role's filtered timeline.
   - Fix: say "Roles PC will be removed" before the change, or keep the roles in the database and hide them for milestones so they come back.
 

@@ -163,3 +163,68 @@ test('8. The dependency editor says when a new link or lag leaves a dependency b
 	await toasts.getByRole('button', { name: 'Undo' }).last().click();
 	await expect(lag).toHaveValue('0');
 });
+
+test('4. Making a task a milestone asks first and names the roles it removes; Undo brings them back', async ({ page }) => {
+	await openTimeline(page);
+	await newItem(page, 'P2 kind item');
+	const d = drawer(page);
+	// the timeline is still scrolling to the new item, and a scroll closes the role picker: open it until it stays
+	await expect(async () => {
+		if (!(await page.getByRole('group', { name: 'Roles' }).isVisible())) await d.getByRole('button', { name: /^Roles/ }).click();
+		await page.getByRole('checkbox', { name: /^PC/ }).check({ timeout: 1000 });
+		await page.getByRole('checkbox', { name: /^APC/ }).check({ timeout: 1000 });
+	}).toPass();
+	await page.keyboard.press('Escape');
+	await expect.poll(async () => (await stored(page, 'P2 kind item'))?.roles).toEqual(['PC', 'APC']);
+
+	// Keep: nothing changes, focus goes back to Kind
+	await d.getByLabel('Kind', { exact: true }).selectOption('milestone');
+	const ask = d.getByRole('group', { name: 'Make P2 kind item a milestone?' });
+	await expect(ask).toContainText('removes its roles PC and APC');
+	await expect(ask.getByRole('button', { name: 'Keep it a task' })).toBeFocused();
+	await ask.getByRole('button', { name: 'Keep it a task' }).click();
+	await expect(ask).toHaveCount(0);
+	await expect(d.getByLabel('Kind', { exact: true })).toHaveValue('task');
+	await expect(d.getByLabel('Kind', { exact: true })).toBeFocused();
+	expect((await stored(page, 'P2 kind item'))!).toMatchObject({ kind: 'task', roles: ['PC', 'APC'] });
+
+	// Make it a milestone: the roles go, and the log says which
+	await d.getByLabel('Kind', { exact: true }).selectOption('milestone');
+	await ask.getByRole('button', { name: 'Make it a milestone' }).click();
+	await expect.poll(async () => (await stored(page, 'P2 kind item'))?.kind).toBe('milestone');
+	expect((await stored(page, 'P2 kind item'))!.roles).toEqual([]);
+
+	// Undo (the date change to one day stays a separate step) brings the roles back
+	await page.getByRole('button', { name: /Undo/ }).first().click();
+	await expect.poll(async () => (await stored(page, 'P2 kind item'))?.kind).toBe('task');
+	expect((await stored(page, 'P2 kind item'))!.roles).toEqual(['PC', 'APC']);
+	const id = (await stored(page, 'P2 kind item'))!.id;
+	await page.goto(`/log?task=${id}`);
+	await expect(page.locator('.item.undone', { hasText: '· Made “P2 kind item” a milestone (removed its roles PC and APC)' })).toHaveCount(1);
+});
+
+test('4. The Tasks view asks too before a milestone drops roles', async ({ page }) => {
+	await login(page, 'e2e-pc');
+	await page.goto('/tasks');
+	const add = page.getByRole('textbox', { name: 'New item in Prepare' });
+	await add.fill('P2 kind row');
+	await add.press('Enter');
+	await expect.poll(async () => (await stored(page, 'P2 kind row'))?.id).toBeTruthy();
+	const id = (await stored(page, 'P2 kind row'))!.id;
+	const r = page.locator(`tr[data-task="${id}"]`);
+	// a scroll closes the role picker: open it until it stays
+	await expect(async () => {
+		if (!(await page.getByRole('group', { name: 'Roles' }).isVisible())) await r.getByRole('button', { name: /^Roles/ }).click();
+		await page.getByRole('checkbox', { name: /^PC/ }).check({ timeout: 1000 });
+	}).toPass();
+	await page.keyboard.press('Escape');
+	await expect.poll(async () => (await stored(page, 'P2 kind row'))?.roles).toEqual(['PC']);
+
+	await r.getByLabel('Kind', { exact: true }).selectOption('milestone');
+	const ask = page.getByRole('group', { name: 'Make P2 kind row a milestone?' });
+	await expect(ask).toContainText('removes its role PC');
+	await expect(r.getByLabel('Kind', { exact: true })).toHaveValue('task');
+	await ask.getByRole('button', { name: 'Make it a milestone' }).click();
+	await expect.poll(async () => (await stored(page, 'P2 kind row'))?.kind).toBe('milestone');
+	await expect(r.getByLabel('Kind', { exact: true })).toBeFocused();
+});

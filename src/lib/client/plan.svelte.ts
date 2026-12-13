@@ -163,7 +163,11 @@ class PlanStore {
 			}
 			this.merge(r);
 			this.resolving = null;
-			if (resolution.mode !== 'only' || r.tasks.length > 1) this.lastOption = resolution.mode;
+			if (resolution.mode !== 'shiftAll' && this.lastOption !== resolution.mode) {
+				this.lastOption = resolution.mode;
+				// the dialog remembers the last option (it still always asks)
+				api('POST', '/api/prefs', { resolveOption: resolution.mode }).catch(() => {});
+			}
 			if (r.actionId) {
 				this.undoLabel = 'reschedule';
 				const n = r.tasks.length;

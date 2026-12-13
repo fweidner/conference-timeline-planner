@@ -1,9 +1,14 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { plan } from '#lib/client/plan.svelte.ts';
 	import { fmtDate } from '#lib/core/format.ts';
 	import type { Task, TaskPatch } from '#lib/core/types.ts';
 
-	const m = $derived(plan.merging!);
+	let last = untrack(() => plan.merging!);
+	const m = $derived(plan.merging ?? last);
+	$effect(() => {
+		if (plan.merging) last = plan.merging;
+	});
 	const LABEL: Record<string, string> = {
 		title: 'Title',
 		kind: 'Kind',

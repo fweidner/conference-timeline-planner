@@ -12,6 +12,7 @@
 
 	$effect(() => {
 		plan.alwaysShift = !!data.user?.prefs.alwaysShift;
+		plan.lastOption = data.user?.prefs.resolveOption ?? null;
 	});
 
 	function onkeydown(e: KeyboardEvent) {

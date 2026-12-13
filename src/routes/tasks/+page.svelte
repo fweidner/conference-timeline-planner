@@ -63,6 +63,7 @@
 		<span class="muted num">{total} items</span>
 		<span class="spacer"></span>
 		<label class="search"><Icon name="search" /><input class="input sm" placeholder="Filter by title, id or role" bind:value={filter} aria-label="Filter tasks" /></label>
+		<a class="btn ghost" href="/export/templates.md" download><Icon name="mail" /> Templates (.md)</a>
 		<button class="btn" onclick={() => plan.undo()} disabled={!plan.undoLabel} title="Undo your last change (Ctrl+Z)"><Icon name="undo" /> Undo</button>
 	</div>
 	<div class="wrap">

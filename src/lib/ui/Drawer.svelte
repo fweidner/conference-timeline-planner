@@ -10,6 +10,7 @@
 	import Icon from './Icon.svelte';
 	import RolePicker from './RolePicker.svelte';
 	import TaskPicker from './TaskPicker.svelte';
+	import TemplateEditor from './TemplateEditor.svelte';
 	import { announcePresence, live } from '#lib/client/live.svelte.ts';
 
 	let { id, extra }: { id: string; extra?: Snippet<[Task]> } = $props();
@@ -198,6 +199,8 @@
 				<label for="d-pcs">PCS note</label>
 				<input class="input" id="d-pcs" value={t.pcsNote ?? ''} onchange={(e) => save({ pcsNote: e.currentTarget.value || null })} placeholder="e.g. Phase: Review Assignment (RA)" />
 			</div>
+
+			<TemplateEditor task={t} />
 
 			<section>
 				<h3>Checklist {#if t.checklist.length}<span class="muted num">{t.checklist.filter((c) => c.done).length}/{t.checklist.length}</span>{/if}</h3>

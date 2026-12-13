@@ -1,17 +1,16 @@
-/** Admin edits to the plan's structure: phases, layers, plan settings. Logged like other changes. */
+/** Admin edits to the plan's structure: phases, layers, plan settings. Logged like other changes; phase changes can be undone. */
 import { db, now } from './db.ts';
 import { currentPlan } from './plan.ts';
 import { isISODate } from '../core/dates.ts';
-import { ChangeError } from './changes.ts';
+import { ChangeError, commit, nextPhaseId, phaseRow, type Op, type PhasePatch } from './changes.ts';
 import { publish } from './events.ts';
 import { PHASE_COLORS, type ConferenceType } from '../core/types.ts';
 
 function logAdmin(userId: number, summary: string): void {
 	const p = currentPlan();
 	if (!p) return;
-	db().prepare(`INSERT INTO change_actions (plan_id, user_id, at, kind, summary, undone_at) VALUES (?, ?, ?, 'edit', ?, ?)`)
-		// settings changes are logged for transparency but are not undoable with Ctrl+Z
-		.run(p.id, userId, now(), summary, now());
+	// settings changes are logged for transparency but are not on the undo stack (Ctrl+Z skips them)
+	db().prepare(`INSERT INTO change_actions (plan_id, user_id, at, kind, summary) VALUES (?, ?, ?, 'settings', ?)`).run(p.id, userId, now(), summary);
 	publish({ type: 'plan', by: userId });
 }
 
@@ -39,36 +38,44 @@ export function addPhase(userId: number, name: string): number {
 	const p = currentPlan()!;
 	need(name.trim().length > 0, 'A phase needs a name.');
 	const max = db().prepare('SELECT COALESCE(MAX(sort), 0) m, COUNT(*) n FROM phases WHERE plan_id = ? AND is_handoff = 0').get(p.id) as { m: number; n: number };
-	const id = Number(
-		db().prepare('INSERT INTO phases (plan_id, name, color, sort) VALUES (?, ?, ?, ?)').run(p.id, name.trim(), max.n % PHASE_COLORS, max.m + 1).lastInsertRowid
-	);
-	logAdmin(userId, `Added phase “${name.trim()}”`);
+	const id = nextPhaseId();
+	commit(userId, 'phase', `Added phase “${name.trim()}”`, [
+		{ op: 'addPhase', phase: { id, name: name.trim(), color: max.n % PHASE_COLORS, sort: max.m + 1, isHandoff: false } }
+	]);
 	return id;
 }
 
 export function updatePhase(userId: number, id: number, f: { name?: string; color?: number }): void {
-	const ph = db().prepare('SELECT is_handoff FROM phases WHERE id = ?').get(id) as { is_handoff: number } | undefined;
+	const ph = phaseRow(id);
 	if (!ph) throw new ChangeError('That phase no longer exists.', 'not-found');
+	const patch: PhasePatch = {};
+	const what: string[] = [];
 	if (f.name !== undefined) {
 		need(f.name.trim().length > 0, 'A phase needs a name.');
-		need(!ph.is_handoff, 'The Hand-offs lane cannot be renamed.');
-		db().prepare('UPDATE phases SET name = ? WHERE id = ?').run(f.name.trim(), id);
+		need(!ph.isHandoff, 'The Hand-offs lane cannot be renamed.');
+		if (f.name.trim() !== ph.name) {
+			patch.name = f.name.trim();
+			what.push(`Renamed phase “${ph.name}” to “${patch.name}”`);
+		}
 	}
 	if (f.color !== undefined) {
 		need(Number.isInteger(f.color) && f.color >= 0 && f.color < PHASE_COLORS, 'Invalid colour.');
-		db().prepare('UPDATE phases SET color = ? WHERE id = ?').run(f.color, id);
+		if (f.color !== ph.color) {
+			patch.color = f.color;
+			what.push(what.length ? 'changed its colour' : `Changed the colour of phase “${ph.name}”`);
+		}
 	}
-	logAdmin(userId, 'Edited a phase');
+	if (what.length) commit(userId, 'phase', what.join(', '), [{ op: 'updatePhase', id, patch }]);
 }
 
-/** Moves a phase up or down. The Hand-offs phase always stays last. */
 /**
  * Moves a phase one place up (dir -1) or down (+1). With `past`, it moves just past that phase instead, so the
- * timeline can skip phases its filters hide; the phases in between keep their order.
+ * timeline can skip phases its filters hide; the phases in between keep their order. The Hand-offs phase always stays last.
  */
 export function movePhase(userId: number, id: number, dir: -1 | 1, past?: number): void {
 	const p = currentPlan()!;
-	const list = (db().prepare('SELECT id FROM phases WHERE plan_id = ? AND is_handoff = 0 ORDER BY sort, id').all(p.id) as { id: number }[]).map((x) => x.id);
+	const rows = db().prepare('SELECT id, sort FROM phases WHERE plan_id = ? AND is_handoff = 0 ORDER BY sort, id').all(p.id) as { id: number; sort: number }[];
+	const list = rows.map((x) => x.id);
 	const i = list.indexOf(id);
 	if (i < 0) throw new ChangeError('That phase no longer exists.', 'not-found');
 	const j = past === undefined ? i + dir : list.indexOf(past);
@@ -76,18 +83,19 @@ export function movePhase(userId: number, id: number, dir: -1 | 1, past?: number
 	if (j < 0 || j >= list.length) return;
 	list.splice(i, 1);
 	list.splice(j, 0, id); // after removing it, index j is just before the target when moving up and just after it when moving down
-	const upd = db().prepare('UPDATE phases SET sort = ? WHERE id = ?');
-	db().transaction(() => list.forEach((x, k) => upd.run(k, x)))();
-	logAdmin(userId, 'Reordered phases');
+	// renumber 0, 1, 2 …; one log entry per phase whose place changed, so one undo restores the old order
+	const sortOf = new Map(rows.map((x) => [x.id, x.sort]));
+	const ops: Op[] = list.flatMap((x, k) => (sortOf.get(x) === k ? [] : [{ op: 'updatePhase', id: x, patch: { sort: k } } as Op]));
+	commit(userId, 'phase', `Moved phase “${phaseRow(id)!.name}” ${dir < 0 ? 'up' : 'down'}`, ops);
 }
 
 export function deletePhase(userId: number, id: number): void {
+	const ph = phaseRow(id);
+	if (!ph) throw new ChangeError('That phase no longer exists.', 'not-found');
+	need(!ph.isHandoff, 'The Hand-offs lane cannot be deleted.');
 	const n = (db().prepare('SELECT COUNT(*) n FROM tasks WHERE phase_id = ?').get(id) as { n: number }).n;
 	need(n === 0, `Move or delete its ${n} item(s) first.`);
-	const ph = db().prepare('SELECT is_handoff FROM phases WHERE id = ?').get(id) as { is_handoff: number } | undefined;
-	need(!!ph && !ph.is_handoff, 'The Hand-offs lane cannot be deleted.');
-	db().prepare('DELETE FROM phases WHERE id = ?').run(id);
-	logAdmin(userId, 'Deleted a phase');
+	commit(userId, 'phase', `Deleted phase “${ph.name}”`, [{ op: 'deletePhase', id }]);
 }
 
 const TYPES: ConferenceType[] = ['submission', 'notification', 'conference'];

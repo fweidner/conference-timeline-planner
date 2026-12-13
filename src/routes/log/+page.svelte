@@ -12,7 +12,7 @@
 		start: 'Start', end: 'End', title: 'Title', done: 'Done', roles: 'Roles', phaseId: 'Phase', kind: 'Kind', workload: 'Workload',
 		durationLocked: 'Locked', pinned: 'Pinned', visibility: 'Visibility', aoe: 'AoE', notes: 'Notes', pcsNote: 'PCS note',
 		checklist: 'Checklist', links: 'Links', recurrence: 'Recurrence', messageTemplate: 'Template', handoff: 'Hand-off',
-		reviewFlags: 'Review flags', track: 'Track', __task: 'Item', __dep: 'Dependency', sort: 'Order'
+		reviewFlags: 'Review flags', track: 'Track', __task: 'Item', __dep: 'Dependency', __phase: 'Phase', sort: 'Order'
 	};
 	const val = (field: string, v: unknown): string => {
 		if (v === null || v === undefined || v === '') return '—';
@@ -26,11 +26,21 @@
 		const s = String(v);
 		return s.length > 60 ? s.slice(0, 57) + '…' : s;
 	};
+	type PhaseV = { name: string; color: number; sort: number } | null;
+	/** A phase entry shows what changed: the name, the colour or the place in the order. */
+	const phaseVal = (v: PhaseV, other: PhaseV): string => {
+		if (!v) return '—';
+		if (!other) return v.name;
+		const parts = [v.name !== other.name ? v.name : '', v.color !== other.color ? `colour ${v.color + 1}` : '', v.sort !== other.sort ? `place ${v.sort + 1}` : ''];
+		return parts.filter(Boolean).join(' · ') || v.name;
+	};
+	const show = (e: { field: string; old: unknown; new: unknown }, side: 'old' | 'new') =>
+		e.field === '__phase' ? phaseVal(e[side] as PhaseV, (side === 'old' ? e.new : e.old) as PhaseV) : val(e.field, e[side]);
 	const when = (iso: string) => {
 		const d = new Date(iso);
 		return `${fmtDate(iso.slice(0, 10))} · ${d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
 	};
-	const icon: Record<string, string> = { reschedule: 'cal', undo: 'undo', create: 'plus', delete: 'trash', seed: 'up', import: 'up', restore: 'history', deps: 'link', edit: 'edit' };
+	const icon: Record<string, string> = { reschedule: 'cal', undo: 'undo', create: 'plus', delete: 'trash', seed: 'up', import: 'up', restore: 'history', deps: 'link', edit: 'edit', phase: 'layers', settings: 'edit' };
 
 	async function undo() {
 		try {
@@ -70,9 +80,9 @@
 						{#each a.entries as e, i (i)}
 							<span class="t">{e.title ?? e.taskId ?? ''}</span>
 							<span class="f muted">{FIELD[e.field] ?? e.field}</span>
-							<span class="o">{val(e.field, e.old)}</span>
+							<span class="o">{show(e, 'old')}</span>
 							<span class="arrow">→</span>
-							<span>{val(e.field, e.new)}</span>
+							<span>{show(e, 'new')}</span>
 						{/each}
 					</div>
 				{/if}

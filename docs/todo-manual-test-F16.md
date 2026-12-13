@@ -32,7 +32,7 @@ This follows Anthropic's published model guidance; it has not been measured on t
   - Repro: drawer → type in Notes → Escape. The drawer closes, and the note is empty on reopening.
   - Fix: save Notes (and Title) on Escape-close, as blur does; or ask before discarding typed text.
 
-- [ ] **3. Undo after deleting a phase fails with a 500**
+- [x] **3. Undo after deleting a phase fails with a 500** (F_17: phase changes are undoable; Ctrl+Z brings the phase back, then the task)
   - Repro: Tasks view → delete the only task of a phase → delete the phase → Ctrl+Z. The toast says "Something went wrong on our side."; the server log shows `SqliteError: FOREIGN KEY constraint failed` at `insertTask` ([changes.ts:113](../src/lib/server/changes.ts#L113)).
   - Cause: phase actions are logged with `undone_at = at`, so Undo skips them and tries to restore the older task delete into the deleted phase. As a side effect, the Changes page labels every phase action "… undone".
   - Fix: either make phase actions properly undoable, or keep them off the undo stack with a separate flag (not `undone_at`). Then refuse an undo whose phase is gone, and say why. Show phase actions in the log without "undone".
@@ -105,7 +105,7 @@ This follows Anthropic's published model guidance; it has not been measured on t
 - [ ] **24.** In the Tasks filter, ids and roles match only exactly ("t04" finds nothing): allow an id prefix, or say "exact id" in the placeholder.
 - [ ] **25.** Each ArrowUp or ArrowDown in a date field saves a separate change and undo step: commit on blur or Enter instead.
 - [ ] **26.** Heatmap → timeline filters are lost on reload: put the role and week in the URL so the view can be bookmarked.
-- [ ] **27.** Phase reorders and deletes have no undo (follows from item 3).
+- [x] **27.** Phase reorders and deletes have no undo (follows from item 3). (F_17, with item 3)
 - [ ] **28.** Silence the Svelte warning `assignment_value_stale`: [FilterBar.svelte:11](../src/lib/gantt/FilterBar.svelte#L11), `set` should be `(patch) => { view.filters = { … }; }`.
 
 ## P3: visual

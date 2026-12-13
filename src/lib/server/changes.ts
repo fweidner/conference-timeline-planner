@@ -8,9 +8,12 @@ import { COLUMNS, currentPlan, getTask, rowToTask, type TaskRow } from './plan.t
 import { wouldCreateCycle } from '../core/engine.ts';
 import { publish } from './events.ts';
 import { isISODate } from '../core/dates.ts';
-import { EDITABLE_FIELDS, KINDS, TRACKS, WORKLOAD_DEFAULT, WORKLOADS, type Task, type TaskPatch } from '../core/types.ts';
+import { EDITABLE_FIELDS, KINDS, TRACKS, WORKLOAD_DEFAULT, WORKLOADS, type Phase, type Task, type TaskPatch } from '../core/types.ts';
 
 export type NewTask = Omit<Task, 'version' | 'updatedAt' | 'updatedBy'>;
+
+/** The phase fields an edit or an undo can change. */
+export type PhasePatch = Partial<Pick<Phase, 'name' | 'color' | 'sort'>>;
 
 export type Op =
 	| { op: 'update'; id: string; patch: TaskPatch; version?: number }
@@ -18,9 +21,16 @@ export type Op =
 	| { op: 'delete'; id: string; version?: number }
 	| { op: 'addDep'; from: string; to: string; lag?: number }
 	| { op: 'removeDep'; from: string; to: string }
-	| { op: 'setLag'; from: string; to: string; lag: number };
+	| { op: 'setLag'; from: string; to: string; lag: number }
+	| { op: 'addPhase'; phase: Phase }
+	| { op: 'updatePhase'; id: number; patch: PhasePatch }
+	| { op: 'deletePhase'; id: number };
 
-export type ActionKind = 'edit' | 'reschedule' | 'create' | 'delete' | 'undo' | 'import' | 'restore' | 'seed' | 'deps';
+/**
+ * `phase`: an admin's change to the phases, undoable like any edit.
+ * `settings`: plan settings, holidays and other conferences: logged for transparency, never on the undo stack.
+ */
+export type ActionKind = 'edit' | 'reschedule' | 'create' | 'delete' | 'undo' | 'import' | 'restore' | 'seed' | 'deps' | 'phase' | 'settings';
 
 export class ChangeError extends Error {
 	constructor(
@@ -122,6 +132,41 @@ const depsOf = (id: string) =>
 	}[];
 const allDeps = () => db().prepare('SELECT from_task AS "from", to_task AS "to" FROM dependencies').all() as { from: string; to: string }[];
 
+/** A phase as the change log records it. */
+export function phaseRow(id: number): Phase | null {
+	const r = db().prepare('SELECT id, name, color, sort, is_handoff FROM phases WHERE id = ?').get(id) as
+		| { id: number; name: string; color: number; sort: number; is_handoff: number }
+		| undefined;
+	return r ? { id: r.id, name: r.name, color: r.color, sort: r.sort, isHandoff: !!r.is_handoff } : null;
+}
+const tasksInPhase = (id: number) => (db().prepare('SELECT COUNT(*) n FROM tasks WHERE phase_id = ?').get(id) as { n: number }).n;
+const needPhase = (id: unknown) => {
+	if (typeof id !== 'number' || !phaseRow(id)) throw new ChangeError('That phase no longer exists.', 'not-found');
+};
+/** The name a deleted phase had, from the log (null if the log does not say). */
+function deletedPhaseName(id: number): string | null {
+	const r = db()
+		.prepare(
+			`SELECT old_value FROM change_entries WHERE field = '__phase' AND new_value = 'null' AND json_extract(old_value, '$.id') = ? ORDER BY id DESC LIMIT 1`
+		)
+		.get(id) as { old_value: string } | undefined;
+	return r ? (JSON.parse(r.old_value) as Phase).name : null;
+}
+
+/**
+ * The id for a new phase: never one that a deleted phase had while the log still mentions it,
+ * so undoing an old change can't put a task into a different phase that happens to have the same id.
+ */
+export function nextPhaseId(): number {
+	const r = db()
+		.prepare(
+			`SELECT MAX(m) m FROM (SELECT MAX(id) m FROM phases
+         UNION ALL SELECT MAX(json_extract(old_value, '$.id')) FROM change_entries WHERE field = '__phase')`
+		)
+		.get() as { m: number | null };
+	return (r.m ?? 0) + 1;
+}
+
 const userLabel = (id: number | null): string | null => {
 	if (id === null) return null;
 	const u = db().prepare('SELECT username, display_name FROM users WHERE id = ?').get(id) as { username: string; display_name: string | null } | undefined;
@@ -177,6 +222,7 @@ function commitTx(userId: number | null, kind: ActionKind, summary: string, ops:
 					if (!r) throw new ChangeError(`No task ${o.id}.`, 'not-found');
 					const cur = rowToTask(r);
 					checkPatch(o.patch, cur);
+					if ('phaseId' in o.patch && o.patch.phaseId !== cur.phaseId) needPhase(o.patch.phaseId);
 					const changed: Record<string, unknown> = {};
 					for (const [k, v] of Object.entries(o.patch)) {
 						const old = (cur as Record<string, unknown>)[k];
@@ -196,6 +242,7 @@ function commitTx(userId: number | null, kind: ActionKind, summary: string, ops:
 						undefined
 					);
 					if (getRow(o.task.id)) throw new ChangeError(`Task ${o.task.id} exists.`, 'invalid');
+					needPhase(o.task.phaseId);
 					insertTask(plan.id, o.task, userId, at);
 					log(o.task.id, '__task', null, o.task);
 					touched.add(o.task.id);
@@ -239,6 +286,36 @@ function commitTx(userId: number | null, kind: ActionKind, summary: string, ops:
 					log(null, '__dep', { from: o.from, to: o.to, lag: d.lag }, { from: o.from, to: o.to, lag });
 					break;
 				}
+				case 'addPhase': {
+					const p = o.phase;
+					ok(Number.isInteger(p.id) && p.id > 0, 'Invalid phase id.');
+					ok(typeof p.name === 'string' && p.name.trim().length > 0, 'A phase needs a name.');
+					if (phaseRow(p.id)) throw new ChangeError(`Phase ${p.id} exists.`, 'invalid');
+					db()
+						.prepare('INSERT INTO phases (id, plan_id, name, color, sort, is_handoff) VALUES (?, ?, ?, ?, ?, ?)')
+						.run(p.id, plan.id, p.name, p.color, p.sort, p.isHandoff ? 1 : 0);
+					log(null, '__phase', null, phaseRow(p.id));
+					break;
+				}
+				case 'updatePhase': {
+					const cur = phaseRow(o.id);
+					if (!cur) throw new ChangeError('That phase no longer exists.', 'not-found');
+					if ('name' in o.patch) ok(typeof o.patch.name === 'string' && o.patch.name.trim().length > 0, 'A phase needs a name.');
+					const next = { ...cur, ...o.patch };
+					if (sameJSON(cur, next)) break;
+					db().prepare('UPDATE phases SET name = ?, color = ?, sort = ? WHERE id = ?').run(next.name, next.color, next.sort, o.id);
+					log(null, '__phase', cur, next);
+					break;
+				}
+				case 'deletePhase': {
+					const cur = phaseRow(o.id);
+					if (!cur) throw new ChangeError('That phase no longer exists.', 'not-found');
+					const n = tasksInPhase(o.id);
+					ok(n === 0, `Move or delete its ${n} item(s) first.`);
+					db().prepare('DELETE FROM phases WHERE id = ?').run(o.id);
+					log(null, '__phase', cur, null);
+					break;
+				}
 			}
 		}
 		const count = (db().prepare('SELECT COUNT(*) n FROM change_entries WHERE action_id = ?').get(actionId) as { n: number }).n;
@@ -263,7 +340,7 @@ export function lastUndoable(userId: number): { id: number; summary: string; at:
 		(db()
 			.prepare(
 				`SELECT id, summary, at FROM change_actions
-         WHERE user_id = ? AND undone_at IS NULL AND kind NOT IN ('undo', 'seed') ORDER BY id DESC LIMIT 1`
+         WHERE user_id = ? AND undone_at IS NULL AND kind NOT IN ('undo', 'seed', 'settings') ORDER BY id DESC LIMIT 1`
 			)
 			.get(userId) as { id: number; summary: string; at: string } | undefined) ?? null
 	);
@@ -280,12 +357,34 @@ export function undoLast(userId: number): CommitResult & { undoneId: number; sum
 
 	return db().transaction(() => {
 		const conflicts: string[] = [];
+		// a task can go back into a phase only if the phase is there, or this undo brings it back
+		const phaseGone = (pid: number) =>
+			!phaseRow(pid) && !entries.some((x) => x.field === '__phase' && parse(x.new_value) === null && parse(x.old_value)?.id === pid);
+		const goneMsg = (title: string, pid: number) => {
+			const name = deletedPhaseName(pid);
+			return `“${title}” was in ${name ? `the phase “${name}”, which` : 'a phase that'} has been deleted since.`;
+		};
 		for (const e of entries) {
 			const nv = parse(e.new_value);
 			if (e.field === '__task') {
 				const exists = e.task_id ? getRow(e.task_id) : undefined;
 				if (nv !== null && !exists) conflicts.push(`“${nv.title}” was deleted since.`);
 				if (nv === null && exists) conflicts.push(`“${exists.title}” was re-created since.`);
+				const ov = parse(e.old_value) as NewTask | null;
+				if (nv === null && ov && phaseGone(ov.phaseId)) conflicts.push(goneMsg(ov.title, ov.phaseId));
+			} else if (e.field === '__phase') {
+				const ov = parse(e.old_value) as Phase | null;
+				const cur = phaseRow((nv ?? ov).id);
+				if (nv && !ov) {
+					// undoing an add removes the phase: it must still be there, and empty
+					if (!cur) conflicts.push(`The phase “${nv.name}” was deleted since.`);
+					else if (tasksInPhase(cur.id)) conflicts.push(`The phase “${cur.name}” has items now.`);
+				} else if (ov && !nv) {
+					if (cur) conflicts.push(`Another phase now has the id of “${ov.name}”.`);
+				} else if (ov && nv) {
+					if (!cur) conflicts.push(`The phase “${nv.name}” was deleted since.`);
+					else if (phaseFields.some((k) => ov[k] !== nv[k] && cur[k] !== nv[k])) conflicts.push(`The phase “${cur.name}” was changed since.`);
+				}
 			} else if (e.field === '__dep') {
 				// dependency changes are re-applied leniently below
 			} else if (e.task_id) {
@@ -297,6 +396,7 @@ export function undoLast(userId: number): CommitResult & { undoneId: number; sum
 				}
 				const cur = (rowToTask(r) as Record<string, unknown>)[e.field];
 				if (!sameJSON(cur, nv)) conflicts.push(`“${r.title}”: ${e.field} was changed since by ${userLabel(r.updated_by) ?? 'someone'}.`);
+				else if (e.field === 'phaseId' && phaseGone(parse(e.old_value))) conflicts.push(goneMsg(r.title, parse(e.old_value)));
 			}
 		}
 		if (conflicts.length) throw new ChangeError(`Can't undo: ${conflicts.slice(0, 3).join(' ')}`, 'undo-conflict', conflicts);
@@ -313,6 +413,13 @@ export function undoLast(userId: number): CommitResult & { undoneId: number; sum
 				if (nv && !ov) ops.push({ op: 'removeDep', from: nv.from, to: nv.to });
 				else if (ov && !nv) ops.push({ op: 'addDep', from: ov.from, to: ov.to, lag: ov.lag });
 				else if (ov && nv) ops.push({ op: 'setLag', from: ov.from, to: ov.to, lag: ov.lag });
+			} else if (e.field === '__phase') {
+				if (nv && !ov) ops.push({ op: 'deletePhase', id: nv.id });
+				else if (ov && !nv) ops.push({ op: 'addPhase', phase: ov as Phase });
+				else if (ov && nv) {
+					const patch = Object.fromEntries(phaseFields.filter((k) => ov[k] !== nv[k]).map((k) => [k, ov[k]])) as PhasePatch;
+					ops.push({ op: 'updatePhase', id: nv.id, patch });
+				}
 			} else if (e.task_id) {
 				ops.push({ op: 'update', id: e.task_id, patch: { [e.field]: ov } as TaskPatch });
 			}
@@ -340,7 +447,9 @@ export function undoLast(userId: number): CommitResult & { undoneId: number; sum
 	})();
 }
 
-const rank = (o: Op) => ({ removeDep: 0, create: 1, update: 2, setLag: 3, addDep: 4, delete: 5 })[o.op];
+// phases come back before the tasks that go into them, and go after the tasks that leave them
+const rank = (o: Op) => ({ removeDep: 0, addPhase: 1, updatePhase: 1, create: 2, update: 3, setLag: 4, addDep: 5, delete: 6, deletePhase: 7 })[o.op];
+const phaseFields = ['name', 'color', 'sort'] as const;
 
 // ---------------------------------------------------------------------------
 // reading the log
@@ -402,7 +511,7 @@ export function listLog(opts: { limit?: number; before?: number; taskId?: string
 			const nv = parse(e.new_value);
 			return {
 				taskId: e.task_id,
-				title: e.title ?? (e.field === '__task' ? (ov?.title ?? nv?.title ?? null) : null),
+				title: e.title ?? (e.field === '__task' ? (ov?.title ?? nv?.title ?? null) : e.field === '__phase' ? (nv?.name ?? ov?.name ?? null) : null),
 				field: e.field,
 				old: ov,
 				new: nv

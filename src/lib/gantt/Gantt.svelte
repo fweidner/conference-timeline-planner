@@ -11,6 +11,7 @@
 	import type { Phase, Task } from '#lib/core/types.ts';
 	import Icon from '#lib/ui/Icon.svelte';
 	import RoleChip from '#lib/ui/RoleChip.svelte';
+	import HeatmapGrid from './HeatmapGrid.svelte';
 
 	let {
 		scale,
@@ -128,7 +129,7 @@
 		}
 	});
 	// ----- drag, resize, rename (milestone 4) -----
-	type Drag = { id: string; mode: 'move' | 'start' | 'end'; x0: number; days: number; moved: boolean };
+	type Drag = { id: string; mode: 'move' | 'start' | 'end'; x0: number; days: number; moved: boolean; occ: string | null };
 	let drag = $state<Drag | null>(null);
 	let renaming = $state<string | null>(null);
 
@@ -139,14 +140,14 @@
 	}
 	/** The task as drawn: while dragging, its preview dates (through the engine's own edit rules). */
 	function disp(t: Task): Task {
-		if (!drag || drag.id !== t.id || !drag.days || !t.start) return t;
+		if (!drag || drag.id !== t.id || !drag.days || !t.start || drag.occ) return t;
 		const r = applyEdit(t, editFor(t, drag));
 		return 'dates' in r ? { ...t, start: r.dates.start, end: r.dates.end } : t;
 	}
-	function startDrag(e: PointerEvent, t: Task) {
+	function startDrag(e: PointerEvent, t: Task, occ: string | null = null) {
 		if (!interactive || e.button !== 0 || !t.start) return;
 		const mode = ((e.target as HTMLElement).dataset.mode as Drag['mode']) ?? 'move';
-		drag = { id: t.id, mode: t.kind === 'milestone' ? 'move' : mode, x0: e.clientX, days: 0, moved: false };
+		drag = { id: t.id, mode: t.kind === 'milestone' || occ ? 'move' : mode, x0: e.clientX, days: 0, moved: false, occ };
 		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
 		tip = null;
 	}
@@ -165,6 +166,10 @@
 			return;
 		}
 		select(t.id);
+		if (t.recurrence && d.occ) {
+			plan.occurrenceEdit = { taskId: t.id, occStart: d.occ, days: d.days };
+			return;
+		}
 		plan.reschedule(editFor(t, d));
 	}
 	function cancelDrag(e: KeyboardEvent) {
@@ -184,6 +189,14 @@
 		if (clientX < r.left + LW || clientX > r.right || clientY < r.top || clientY > r.bottom) return null;
 		return scale.dateAt(clientX - r.left - LW + scroller.scrollLeft);
 	}
+
+	$effect(() => {
+		const d = view.focusDate;
+		if (d && scroller) {
+			view.focusDate = null;
+			setTimeout(() => scrollToDate(d), 50);
+		}
+	});
 
 	export function scrollToDate(d: ISODate, smooth = true) {
 		scroller?.scrollTo({ left: Math.max(0, scale.x(d) - (scroller.clientWidth - LW) / 3), behavior: smooth && !reduced() ? 'smooth' : 'auto' });
@@ -371,12 +384,13 @@
 										{@const ow = scale.w(o.start, o.end)}
 										{@const isPill = L === 1 || !!t.recurrence}
 										{@const bw = isPill ? Math.max(ow, 9) : ow}
-										{@const bx = isPill ? scale.x(o.start) + ow / 2 - bw / 2 : scale.x(o.start)}
+										{@const shift = drag?.id === t.id && drag.occ === o.start ? drag.days * scale.px : 0}
+										{@const bx = (isPill ? scale.x(o.start) + ow / 2 - bw / 2 : scale.x(o.start)) + shift}
 										<div
 											class="bar"
 											class:dragging={drag?.id === t.id}
 											class:editable={interactive}
-											onpointerdown={(e) => startDrag(e, r.task)}
+											onpointerdown={(e) => startDrag(e, r.task, t.recurrence ? o.start : null)}
 											onpointermove={moveDrag}
 											onpointerup={() => endDrag(r.task)}
 											class:pill={isPill}
@@ -421,6 +435,11 @@
 				{/if}
 				{@render children?.({ rowsY })}
 			</div>
+			{#if view.layers.heatmap}
+				<div class="g-heat" aria-label="Workload band">
+					<HeatmapGrid from={scale.from} to={scale.to} {scale} band />
+				</div>
+			{/if}
 		</div>
 	</div>
 	{#if !taskRows.length}
@@ -594,6 +613,14 @@
 	}
 	.g-body {
 		position: relative;
+	}
+	.g-heat {
+		position: sticky;
+		bottom: 0;
+		z-index: 7;
+		background: var(--bg);
+		border-top: 1px solid var(--line-2);
+		padding: 3px 0;
 	}
 	.g-layers,
 	.hol-hits {

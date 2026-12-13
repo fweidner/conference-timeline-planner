@@ -20,3 +20,50 @@ export function occurrences(start: ISODate | null, end: ISODate | null, rec: Rec
 	}
 	return out;
 }
+
+export type OccurrenceScope = 'one' | 'following' | 'all';
+type Series = { id: string; start: ISODate; end: ISODate; recurrence: Recurrence };
+
+/**
+ * Moving one occurrence of a series by `days` (brief §2: "this one / this and following / all").
+ * Returns the new state of the series and, for 'one' and 'following', the new task's dates and recurrence.
+ */
+export function moveOccurrence(
+	t: Series,
+	occStart: ISODate,
+	days: number,
+	scope: OccurrenceScope
+): { series: { start: ISODate; end: ISODate; recurrence: Recurrence | null }; split: { start: ISODate; end: ISODate; recurrence: Recurrence | null } | null } {
+	const len = spanDays(t.start, t.end);
+	const rec = t.recurrence;
+	if (scope === 'all') {
+		return {
+			series: {
+				start: addDays(t.start, days),
+				end: addDays(t.end, days),
+				recurrence: { ...rec, until: addDays(rec.until, days), exceptions: rec.exceptions?.map((d) => addDays(d, days)) }
+			},
+			split: null
+		};
+	}
+	const newStart = addDays(occStart, days);
+	const newOcc = { start: newStart, end: addDays(newStart, len - 1) };
+	if (scope === 'one') {
+		return {
+			series: { start: t.start, end: t.end, recurrence: { ...rec, exceptions: [...(rec.exceptions ?? []), occStart].sort() } },
+			split: { ...newOcc, recurrence: null }
+		};
+	}
+	// this and following: the series ends before this occurrence; a new series starts at the moved one
+	const isFirst = occStart === t.start;
+	const tail: Recurrence = {
+		everyWeeks: rec.everyWeeks,
+		until: addDays(rec.until, days),
+		exceptions: (rec.exceptions ?? []).filter((d) => d > occStart).map((d) => addDays(d, days))
+	};
+	if (isFirst) return { series: { ...newOcc, recurrence: tail }, split: null };
+	return {
+		series: { start: t.start, end: t.end, recurrence: { ...rec, until: addDays(occStart, -1), exceptions: (rec.exceptions ?? []).filter((d) => d < occStart) } },
+		split: { ...newOcc, recurrence: tail }
+	};
+}

@@ -18,6 +18,7 @@ class PlanStore {
 	undoLabel = $state<string | null>(null);
 	resolving = $state<PendingResolve | null>(null);
 	merging = $state<PendingMerge | null>(null);
+	occurrenceEdit = $state<{ taskId: string; occStart: string; days: number } | null>(null);
 	/** Task ids changed by someone else recently (brief highlight). */
 	flash = $state<Record<string, number>>({});
 	/** Options for the resolve dialog. */
@@ -181,6 +182,21 @@ class PlanStore {
 		} catch (e) {
 			this.fail(e);
 			return false;
+		}
+	}
+
+	async moveOccurrence(scope: 'one' | 'following' | 'all'): Promise<void> {
+		const o = this.occurrenceEdit;
+		const t = o && this.task(o.taskId);
+		this.occurrenceEdit = null;
+		if (!o || !t) return;
+		try {
+			const r = await api<CommitResult & { conflicts: unknown[] }>('POST', '/api/recurrence', { ...o, scope, version: t.version });
+			this.merge(r);
+			this.undoLabel = 'reschedule';
+			toasts.show(r.conflicts.length ? 'Moved · a dependency is now broken (see Checks)' : 'Moved', r.conflicts.length ? 'err' : 'ok', { label: 'Undo', run: () => this.undo() });
+		} catch (e) {
+			this.fail(e);
 		}
 	}
 

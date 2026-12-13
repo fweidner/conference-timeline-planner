@@ -6,6 +6,7 @@
 import { db, now } from './db.ts';
 import { COLUMNS, currentPlan, getTask, rowToTask, type TaskRow } from './plan.ts';
 import { wouldCreateCycle } from '../core/engine.ts';
+import { publish } from './events.ts';
 import { isISODate } from '../core/dates.ts';
 import { EDITABLE_FIELDS, KINDS, TRACKS, WORKLOADS, type Task, type TaskPatch } from '../core/types.ts';
 
@@ -127,6 +128,14 @@ function strip(t: Task): NewTask {
 // commit
 
 export function commit(userId: number | null, kind: ActionKind, summary: string, ops: Op[]): CommitResult {
+	const res = commitTx(userId, kind, summary, ops);
+	if (res.actionId || res.removed.length) {
+		publish({ type: 'change', by: userId, actionId: res.actionId, tasks: res.tasks.map((t) => t.id), removed: res.removed, summary });
+	}
+	return res;
+}
+
+function commitTx(userId: number | null, kind: ActionKind, summary: string, ops: Op[]): CommitResult {
 	const plan = currentPlan();
 	if (!plan) throw new ChangeError('No plan loaded.', 'not-found');
 	const at = now();

@@ -1,0 +1,2117 @@
+{
+ "schema": 1,
+ "conference": {
+  "name": "ISMAR 2027",
+  "anchor": {
+   "id": "t034",
+   "label": "Paper submission deadline",
+   "date": "2027-03-15"
+  },
+  "dates": {
+   "start": "2027-10-11",
+   "end": "2027-10-15"
+  }
+ },
+ "roles": [
+  {
+   "code": "TPC",
+   "name": "Technical Program Chairs"
+  },
+  {
+   "code": "APC",
+   "name": "Associate Program Chairs"
+  },
+  {
+   "code": "PC",
+   "name": "Program Committee (IPC: 1AC/2AC)"
+  },
+  {
+   "code": "TVCG",
+   "name": "TVCG liaison / editors"
+  },
+  {
+   "code": "SC",
+   "name": "Steering Committee"
+  }
+ ],
+ "phases": [
+  "Call for Proposals",
+  "Configure PCS",
+  "Form IPC",
+  "Communication",
+  "Prepare PCS",
+  "Open PCS",
+  "Review Process",
+  "Conference"
+ ],
+ "tasks": [
+  {
+   "id": "t004",
+   "source_row": 4,
+   "phase": "Call for Proposals",
+   "title": "Check IEEE Latex/Word Templates",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2026-12-21",
+   "end": "2026-12-21",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -84,
+   "offset_end": -84,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t002",
+   "source_row": 2,
+   "phase": "Call for Proposals",
+   "title": "Release CfP",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2026-12-23",
+   "end": "2026-12-23",
+   "done": false,
+   "depends_on": [
+    "t004"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -82,
+   "offset_end": -82,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t005",
+   "source_row": 5,
+   "phase": "Configure PCS",
+   "title": "Get Access to PCS",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-01-03",
+   "end": "2027-01-03",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -71,
+   "offset_end": -71,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t003",
+   "source_row": 3,
+   "phase": "Call for Proposals",
+   "title": "Begin circulating the CFP",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-01-04",
+   "end": "2027-01-04",
+   "done": false,
+   "depends_on": [
+    "t002"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -70,
+   "offset_end": -70,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t006",
+   "source_row": 6,
+   "phase": "Configure PCS",
+   "title": "Check PCS to ensure phases and tracks are in order.",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-01-04",
+   "end": "2027-01-04",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -70,
+   "offset_end": -70,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t007",
+   "source_row": 7,
+   "phase": "Configure PCS",
+   "title": "Contact James Stewart for PCS changes (phases, DB, journal to conference transfer)",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-01-06",
+   "end": "2027-01-06",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -68,
+   "offset_end": -68,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t008",
+   "source_row": 8,
+   "phase": "Form IPC",
+   "title": "Start process to formally invite IPC members, compile list of ~150 IPC members",
+   "roles": [
+    "TPC",
+    "PC"
+   ],
+   "start": "2027-01-09",
+   "end": "2027-01-09",
+   "done": false,
+   "depends_on": [],
+   "notes": "Make sure to explain changes to the process (revise and resubmit instead of rebuttal); explain reasons (paper quailty, more time in process as rebuttal=revision, expect a higher acceptance rate )",
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -65,
+   "offset_end": -65,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t009",
+   "source_row": 9,
+   "phase": "Form IPC",
+   "title": "Add IPC Members to PCS",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-01-11",
+   "end": "2027-01-11",
+   "done": false,
+   "depends_on": [
+    "t008"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -63,
+   "offset_end": -63,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t010",
+   "source_row": 10,
+   "phase": "Call for Proposals",
+   "title": "Update and Release Author Guidelines",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-01-12",
+   "end": "2027-01-12",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -62,
+   "offset_end": -62,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t011",
+   "source_row": 11,
+   "phase": "Communication",
+   "title": "Formal invitations sent to IPC members (response requested by IPC response deadline)",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-01-13",
+   "end": "2027-01-13",
+   "done": false,
+   "depends_on": [
+    "t009"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -61,
+   "offset_end": -61,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t012",
+   "source_row": 12,
+   "phase": "Form IPC",
+   "title": "Add/Invite reviewers to PCS",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-01-16",
+   "end": "2027-01-16",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -58,
+   "offset_end": -58,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t013",
+   "source_row": 13,
+   "phase": "Prepare PCS",
+   "title": "Prepare PCS System",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-01-26",
+   "end": "2027-01-30",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -48,
+   "offset_end": -44,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t014",
+   "source_row": 14,
+   "phase": "Prepare PCS",
+   "title": "PCS Finalize Submission Forms",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-01-26",
+   "end": "2027-01-26",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -48,
+   "offset_end": -48,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t015",
+   "source_row": 15,
+   "phase": "Prepare PCS",
+   "title": "PCS Finalize Review Forms",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-01-27",
+   "end": "2027-01-27",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -47,
+   "offset_end": -47,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t016",
+   "source_row": 16,
+   "phase": "Prepare PCS",
+   "title": "Update and release Submission and Reviewer Guidelines",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-01-28",
+   "end": "2027-01-28",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -46,
+   "offset_end": -46,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t017",
+   "source_row": 17,
+   "phase": "Communication",
+   "title": "Send informal reminder invitations to IPC members",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-01-29",
+   "end": "2027-01-29",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -45,
+   "offset_end": -45,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t018",
+   "source_row": 18,
+   "phase": "Open PCS",
+   "title": "Open PCS submission system and add links to the CfP",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-01-31",
+   "end": "2027-01-31",
+   "done": false,
+   "depends_on": [
+    "t013",
+    "t014",
+    "t015"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -43,
+   "offset_end": -43,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t020",
+   "source_row": 20,
+   "phase": "Review Process",
+   "title": "Submission of Abstracts/Papers",
+   "roles": [],
+   "start": "2027-02-01",
+   "end": "2027-03-07",
+   "done": false,
+   "depends_on": [
+    "t018"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -42,
+   "offset_end": -8,
+   "pinned": false,
+   "duration_locked": true
+  },
+  {
+   "id": "t021",
+   "source_row": 21,
+   "phase": "Configure PCS",
+   "title": "Advance Phase for Journal Early Submissions in PCS",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-02-01",
+   "end": "2027-02-01",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": "Phase: Early Submission (ES) to allow abstract submission",
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -42,
+   "offset_end": -42,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t022",
+   "source_row": 22,
+   "phase": "Communication",
+   "title": "Send Personal Reminders to invited IPC members",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-02-02",
+   "end": "2027-02-08",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -41,
+   "offset_end": -35,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "m900",
+   "source_row": null,
+   "phase": "Form IPC",
+   "title": "IPC invitation response deadline",
+   "roles": [
+    "PC"
+   ],
+   "start": "2027-02-08",
+   "end": "2027-02-08",
+   "done": false,
+   "depends_on": [
+    "t011"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [
+    "New milestone. Was hard-coded as \"Feb 16th\" in a task title."
+   ],
+   "kind": "milestone",
+   "visibility": "internal",
+   "aoe": false,
+   "offset_start": -35,
+   "offset_end": -35,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t023",
+   "source_row": 23,
+   "phase": "Form IPC",
+   "title": "IPC Finialized; send final IPC list to web-chairs",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-02-09",
+   "end": "2027-02-09",
+   "done": false,
+   "depends_on": [
+    "m900"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -34,
+   "offset_end": -34,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t024",
+   "source_row": 24,
+   "phase": "Communication",
+   "title": "Email to IPC: Welcome and Instructions (sample papers, etc)",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-02-10",
+   "end": "2027-02-14",
+   "done": false,
+   "depends_on": [
+    "t023"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -33,
+   "offset_end": -29,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t025",
+   "source_row": 25,
+   "phase": "Communication",
+   "title": "Send reminders to IPC regarding uploading sample papers",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-02-15",
+   "end": "2027-02-18",
+   "done": false,
+   "depends_on": [
+    "t024"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -28,
+   "offset_end": -25,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t026",
+   "source_row": 26,
+   "phase": "Review Process",
+   "title": "Draft the desk reject policies",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-02-19",
+   "end": "2027-03-07",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -24,
+   "offset_end": -8,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t027",
+   "source_row": 27,
+   "phase": "Review Process",
+   "title": "Abstract Submission",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-03-08",
+   "end": "2027-03-08",
+   "done": false,
+   "depends_on": [
+    "t020"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "milestone",
+   "visibility": "public",
+   "aoe": true,
+   "offset_start": -7,
+   "offset_end": -7,
+   "pinned": true,
+   "duration_locked": false
+  },
+  {
+   "id": "t028",
+   "source_row": 28,
+   "phase": "Communication",
+   "title": "Send Newsletter Bidding, Conflicts.",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-03-08",
+   "end": "2027-03-08",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -7,
+   "offset_end": -7,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t029",
+   "source_row": 29,
+   "phase": "Review Process",
+   "title": "AUT: Submission of Papers",
+   "roles": [],
+   "start": "2027-03-09",
+   "end": "2027-03-14",
+   "done": false,
+   "depends_on": [
+    "t027"
+   ],
+   "notes": null,
+   "pcs_note": "Phase: Submission (S) to allow submission only if early submission material is present",
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -6,
+   "offset_end": -1,
+   "pinned": false,
+   "duration_locked": true
+  },
+  {
+   "id": "t030",
+   "source_row": 30,
+   "phase": "Configure PCS",
+   "title": "PCS: Advance Phase Submissions; calculate bidding scores for IPC",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-03-09",
+   "end": "2027-03-09",
+   "done": false,
+   "depends_on": [
+    "t027"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -6,
+   "offset_end": -6,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t031",
+   "source_row": 31,
+   "phase": "Form IPC",
+   "title": "Bidding opens for IPC; IPC declares conflicts",
+   "roles": [
+    "PC"
+   ],
+   "start": "2027-03-10",
+   "end": "2027-03-12",
+   "done": false,
+   "depends_on": [
+    "t030"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -5,
+   "offset_end": -3,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t032",
+   "source_row": 32,
+   "phase": "Form IPC",
+   "title": "Conflicts declared by all PC Chairs",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-03-13",
+   "end": "2027-03-13",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -2,
+   "offset_end": -2,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t033",
+   "source_row": 33,
+   "phase": "Form IPC",
+   "title": "Bidding and conflicts done by IPC members",
+   "roles": [
+    "PC"
+   ],
+   "start": "2027-03-14",
+   "end": "2027-03-14",
+   "done": false,
+   "depends_on": [
+    "t031"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": -1,
+   "offset_end": -1,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t034",
+   "source_row": 34,
+   "phase": "Review Process",
+   "title": "Paper Submission",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-03-15",
+   "end": "2027-03-15",
+   "done": false,
+   "depends_on": [
+    "t029"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "milestone",
+   "visibility": "public",
+   "aoe": true,
+   "offset_start": 0,
+   "offset_end": 0,
+   "pinned": true,
+   "duration_locked": false
+  },
+  {
+   "id": "t035",
+   "source_row": 35,
+   "phase": "Review Process",
+   "title": "Remove Incomplete submissions",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-03-15",
+   "end": "2027-03-15",
+   "done": false,
+   "depends_on": [
+    "t034"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 0,
+   "offset_end": 0,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t036",
+   "source_row": 36,
+   "phase": "Review Process",
+   "title": "Assignment to APC",
+   "roles": [
+    "APC"
+   ],
+   "start": "2027-03-16",
+   "end": "2027-03-16",
+   "done": false,
+   "depends_on": [
+    "t035"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 1,
+   "offset_end": 1,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t037",
+   "source_row": 37,
+   "phase": "Review Process",
+   "title": "APC Desk Reject Recommendations",
+   "roles": [
+    "APC"
+   ],
+   "start": "2027-03-16",
+   "end": "2027-03-19",
+   "done": false,
+   "depends_on": [
+    "t036"
+   ],
+   "notes": "APC: High workload APC",
+   "pcs_note": null,
+   "workload": "high",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 1,
+   "offset_end": 4,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t038",
+   "source_row": 38,
+   "phase": "Review Process",
+   "title": "Processing APC Desk Reject Requests",
+   "roles": [
+    "TPC",
+    "APC"
+   ],
+   "start": "2027-03-19",
+   "end": "2027-03-22",
+   "done": false,
+   "depends_on": [
+    "t037"
+   ],
+   "notes": null,
+   "pcs_note": "Phase: Review Assignment (RA) to assign 1AC,2AC",
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 4,
+   "offset_end": 7,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t039",
+   "source_row": 39,
+   "phase": "Review Process",
+   "title": "Handle Desk reject requests",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-03-22",
+   "end": "2027-03-22",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 7,
+   "offset_end": 7,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t040",
+   "source_row": 40,
+   "phase": "Review Process",
+   "title": "Decision Phase1 (Desk Rejects)",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-03-22",
+   "end": "2027-03-22",
+   "done": false,
+   "depends_on": [
+    "t038"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "milestone",
+   "visibility": "internal",
+   "aoe": false,
+   "offset_start": 7,
+   "offset_end": 7,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t041",
+   "source_row": 41,
+   "phase": "Configure PCS",
+   "title": "Assign papers to IPC, advance phase to Reviewing",
+   "roles": [
+    "TPC",
+    "PC"
+   ],
+   "start": "2027-03-23",
+   "end": "2027-03-23",
+   "done": false,
+   "depends_on": [
+    "t040"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 8,
+   "offset_end": 8,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t042",
+   "source_row": 42,
+   "phase": "Communication",
+   "title": "Send out Newsletter IPC Assignment Done, urge review",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-03-23",
+   "end": "2027-03-23",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 8,
+   "offset_end": 8,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t043",
+   "source_row": 43,
+   "phase": "Configure PCS",
+   "title": "Label Desk Rejects in PCS",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-03-23",
+   "end": "2027-03-23",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 8,
+   "offset_end": 8,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t044",
+   "source_row": 44,
+   "phase": "Review Process",
+   "title": "2AC Reviewing, additional DR requests",
+   "roles": [
+    "PC"
+   ],
+   "start": "2027-03-23",
+   "end": "2027-04-06",
+   "done": false,
+   "depends_on": [
+    "t041"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 8,
+   "offset_end": 22,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t045",
+   "source_row": 45,
+   "phase": "Communication",
+   "title": "Send out reminder to do 2AC reviews with updates on completed reviews and 1AC to do reviews. Suggest reaching out to 1AC if 2AC believes the paper should be quick rejected",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-03-29",
+   "end": "2027-03-29",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 14,
+   "offset_end": 14,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t046",
+   "source_row": 46,
+   "phase": "Review Process",
+   "title": "2AC Reviews Due",
+   "roles": [
+    "PC"
+   ],
+   "start": "2027-04-06",
+   "end": "2027-04-06",
+   "done": false,
+   "depends_on": [
+    "t044"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "milestone",
+   "visibility": "internal",
+   "aoe": false,
+   "offset_start": 22,
+   "offset_end": 22,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t047",
+   "source_row": 47,
+   "phase": "Communication",
+   "title": "Send out reminder to do 2AC reviews to be completed, remind 1AC to do reviews",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-04-07",
+   "end": "2027-04-07",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 23,
+   "offset_end": 23,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t048",
+   "source_row": 48,
+   "phase": "Review Process",
+   "title": "1AC Reviewing, highlighting for ER",
+   "roles": [
+    "PC"
+   ],
+   "start": "2027-04-07",
+   "end": "2027-04-13",
+   "done": false,
+   "depends_on": [
+    "t046"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 23,
+   "offset_end": 29,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t049",
+   "source_row": 49,
+   "phase": "Review Process",
+   "title": "Handle early reject requests",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-04-14",
+   "end": "2027-04-15",
+   "done": false,
+   "depends_on": [
+    "t048"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 30,
+   "offset_end": 31,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t051",
+   "source_row": 51,
+   "phase": "Review Process",
+   "title": "Decision Phase2 (Early Rejects)",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-04-15",
+   "end": "2027-04-15",
+   "done": false,
+   "depends_on": [
+    "t049"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "milestone",
+   "visibility": "internal",
+   "aoe": false,
+   "offset_start": 31,
+   "offset_end": 31,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t054",
+   "source_row": 54,
+   "phase": "Review Process",
+   "title": "PCS: \"External Review assignments by 1AC and 2AC. \"",
+   "roles": [
+    "TPC",
+    "PC"
+   ],
+   "start": "2027-04-15",
+   "end": "2027-04-22",
+   "done": false,
+   "depends_on": [
+    "t051"
+   ],
+   "notes": "switch PCS from double blind to single blind, if possible",
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 31,
+   "offset_end": 38,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t055",
+   "source_row": 55,
+   "phase": "Review Process",
+   "title": "REV: Reviews by External Reviewers",
+   "roles": [],
+   "start": "2027-04-15",
+   "end": "2027-05-16",
+   "done": false,
+   "depends_on": [
+    "t051"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 31,
+   "offset_end": 62,
+   "pinned": false,
+   "duration_locked": true
+  },
+  {
+   "id": "t050",
+   "source_row": 50,
+   "phase": "Configure PCS",
+   "title": "Label Early Rejects in PCS",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-04-16",
+   "end": "2027-04-17",
+   "done": false,
+   "depends_on": [
+    "t051"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 32,
+   "offset_end": 33,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t052",
+   "source_row": 52,
+   "phase": "Communication",
+   "title": "Desk reject, Early Reject should be sent to authors",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-04-17",
+   "end": "2027-04-17",
+   "done": false,
+   "depends_on": [
+    "t050"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 33,
+   "offset_end": 33,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t053",
+   "source_row": 53,
+   "phase": "Communication",
+   "title": "Send out Newsletter, Reviewer assignment should be done",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-04-17",
+   "end": "2027-04-17",
+   "done": false,
+   "depends_on": [
+    "t052"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 33,
+   "offset_end": 33,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t056",
+   "source_row": 56,
+   "phase": "Communication",
+   "title": "Send out Newsletter Review Assignment Done, urging assignment",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-04-20",
+   "end": "2027-04-20",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 36,
+   "offset_end": 36,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t057",
+   "source_row": 57,
+   "phase": "Communication",
+   "title": "Review Reminder to unfinished reviews; urge 1AC to also send reminder",
+   "roles": [
+    "PC"
+   ],
+   "start": "2027-05-13",
+   "end": "2027-05-13",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 59,
+   "offset_end": 59,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t058",
+   "source_row": 58,
+   "phase": "Review Process",
+   "title": "Reviews Due",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-05-16",
+   "end": "2027-05-16",
+   "done": false,
+   "depends_on": [
+    "t055"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "milestone",
+   "visibility": "internal",
+   "aoe": false,
+   "offset_start": 62,
+   "offset_end": 62,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t059",
+   "source_row": 59,
+   "phase": "Communication",
+   "title": "Send Out Newsletter instructions incomplete reviews chasing, review quality",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-05-17",
+   "end": "2027-05-17",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 63,
+   "offset_end": 63,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t060",
+   "source_row": 60,
+   "phase": "Communication",
+   "title": "IPC,APC,PCC: Nudge Reviewers with incomplete or insufficient reviews",
+   "roles": [
+    "TPC",
+    "APC"
+   ],
+   "start": "2027-05-17",
+   "end": "2027-05-23",
+   "done": false,
+   "depends_on": [
+    "t058"
+   ],
+   "notes": "high workload for APC, PCC in this phase | APC: Reviews due, Review quality checking, Review quality nudging, Review chasing",
+   "pcs_note": "Phase: Discussion (D) to find recommendation",
+   "workload": "high",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 63,
+   "offset_end": 69,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t061",
+   "source_row": 61,
+   "phase": "Configure PCS",
+   "title": "PCS advance rebuttal phase",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-05-23",
+   "end": "2027-05-23",
+   "done": false,
+   "depends_on": [
+    "t060"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 69,
+   "offset_end": 69,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t062",
+   "source_row": 62,
+   "phase": "Review Process",
+   "title": "Rebuttal phase",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-05-24",
+   "end": "2027-05-30",
+   "done": false,
+   "depends_on": [
+    "t061"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 70,
+   "offset_end": 76,
+   "pinned": false,
+   "duration_locked": true
+  },
+  {
+   "id": "t063",
+   "source_row": 63,
+   "phase": "Review Process",
+   "title": "Rebuttal Due",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-05-30",
+   "end": "2027-05-30",
+   "done": false,
+   "depends_on": [
+    "t062"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "milestone",
+   "visibility": "public",
+   "aoe": true,
+   "offset_start": 76,
+   "offset_end": 76,
+   "pinned": true,
+   "duration_locked": false
+  },
+  {
+   "id": "t064",
+   "source_row": 64,
+   "phase": "Configure PCS",
+   "title": "PCS advance discussion phase",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-05-31",
+   "end": "2027-05-31",
+   "done": false,
+   "depends_on": [
+    "t063"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 77,
+   "offset_end": 77,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t065",
+   "source_row": 65,
+   "phase": "Review Process",
+   "title": "Discussion",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-05-31",
+   "end": "2027-06-06",
+   "done": false,
+   "depends_on": [
+    "t064"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 77,
+   "offset_end": 83,
+   "pinned": false,
+   "duration_locked": true
+  },
+  {
+   "id": "t066",
+   "source_row": 66,
+   "phase": "Review Process",
+   "title": "Recommendations - Discussion Finished and Meta-Reviews Due",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-06-06",
+   "end": "2027-06-06",
+   "done": false,
+   "depends_on": [
+    "t065"
+   ],
+   "notes": "high workload for APC, PCC in this phase | APC: Discussion finished, Meta reviews due, Meta review chasing, Emergency reviews, Meta review quality check; Involve in initial recommendation discussion?",
+   "pcs_note": "Phase: Meeting  (M) to check initial recommendations, quality, etc.",
+   "workload": "high",
+   "track": "both",
+   "review_flags": [],
+   "kind": "milestone",
+   "visibility": "internal",
+   "aoe": false,
+   "offset_start": 83,
+   "offset_end": 83,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t067",
+   "source_row": 67,
+   "phase": "Communication",
+   "title": "Send Out Newsletter. chasing recommendations",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-06-07",
+   "end": "2027-06-07",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 84,
+   "offset_end": 84,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t068",
+   "source_row": 68,
+   "phase": "Review Process",
+   "title": "APC, TPC: review and meta-review quality checks and sign-off; decide conference or journal",
+   "roles": [
+    "TPC",
+    "APC"
+   ],
+   "start": "2027-06-07",
+   "end": "2027-06-13",
+   "done": false,
+   "depends_on": [
+    "t066"
+   ],
+   "notes": "Merged from three overlapping 2026 tasks: review quality sign-off, meta-review quality checks, conference-or-journal decision.",
+   "pcs_note": null,
+   "workload": "high",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 84,
+   "offset_end": 90,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t070",
+   "source_row": 70,
+   "phase": "Communication",
+   "title": "PCC, APC (?) Chasing of missing final recommendations",
+   "roles": [
+    "TPC",
+    "APC"
+   ],
+   "start": "2027-06-07",
+   "end": "2027-06-11",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 84,
+   "offset_end": 88,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t069",
+   "source_row": 69,
+   "phase": "Configure PCS",
+   "title": "PCS: advance phase to PC Meeting",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-06-14",
+   "end": "2027-06-14",
+   "done": false,
+   "depends_on": [],
+   "notes": "potential high workload for APC",
+   "pcs_note": null,
+   "workload": "high",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 91,
+   "offset_end": 91,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t073",
+   "source_row": 73,
+   "phase": "Review Process",
+   "title": "PC Meeting 3 days with APC + PCCs (emergency reviews APC)",
+   "roles": [
+    "TPC",
+    "APC",
+    "TVCG"
+   ],
+   "start": "2027-06-14",
+   "end": "2027-06-17",
+   "done": false,
+   "depends_on": [
+    "t068"
+   ],
+   "notes": "extremly high workload for PCC, APC and TVCG liason;",
+   "pcs_note": null,
+   "workload": "very_high",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 91,
+   "offset_end": 94,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t074",
+   "source_row": 74,
+   "phase": "Review Process",
+   "title": "PC Meeting Finalization (Prepare PDFs + Anonymized Reviews for TVCG Approval)",
+   "roles": [
+    "TVCG"
+   ],
+   "start": "2027-06-18",
+   "end": "2027-06-20",
+   "done": false,
+   "depends_on": [
+    "t073"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 95,
+   "offset_end": 97,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t075",
+   "source_row": 75,
+   "phase": "Review Process",
+   "title": "TVCG Approval",
+   "roles": [
+    "TVCG"
+   ],
+   "start": "2027-06-21",
+   "end": "2027-07-04",
+   "done": false,
+   "depends_on": [
+    "t074"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 98,
+   "offset_end": 111,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t076",
+   "source_row": 76,
+   "phase": "Review Process",
+   "title": "Final Decision (Overall Conference)",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-06-21",
+   "end": "2027-06-21",
+   "done": false,
+   "depends_on": [],
+   "notes": "This is an internal deadline. We could potentially inform authors a few days after",
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "milestone",
+   "visibility": "internal",
+   "aoe": false,
+   "offset_start": 98,
+   "offset_end": 98,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t077",
+   "source_row": 77,
+   "phase": "Review Process",
+   "title": "Final Notification (Including TVCG)",
+   "roles": [
+    "TVCG"
+   ],
+   "start": "2027-07-04",
+   "end": "2027-07-04",
+   "done": false,
+   "depends_on": [
+    "t075",
+    "t078"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "milestone",
+   "visibility": "public",
+   "aoe": true,
+   "offset_start": 111,
+   "offset_end": 111,
+   "pinned": true,
+   "duration_locked": false
+  },
+  {
+   "id": "t078",
+   "source_row": 78,
+   "phase": "Communication",
+   "title": "Send out Final Decision",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-07-04",
+   "end": "2027-07-04",
+   "done": false,
+   "depends_on": [
+    "t075"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 111,
+   "offset_end": 111,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t079",
+   "source_row": 79,
+   "phase": "Communication",
+   "title": "Send out camera ready instructions",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-07-05",
+   "end": "2027-07-05",
+   "done": false,
+   "depends_on": [
+    "t077"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 112,
+   "offset_end": 112,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t080",
+   "source_row": 80,
+   "phase": "Configure PCS",
+   "title": "PCS Advance Phase Camera-Ready (FS Final Submissions)",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-07-05",
+   "end": "2027-07-05",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 112,
+   "offset_end": 112,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t081",
+   "source_row": 81,
+   "phase": "Communication",
+   "title": "Send thank you email to reviewers including the registration information and statistics",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-07-06",
+   "end": "2027-07-06",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 113,
+   "offset_end": 113,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t082",
+   "source_row": 82,
+   "phase": "Review Process",
+   "title": "AUT: Authors prepare camera ready version",
+   "roles": [],
+   "start": "2027-07-06",
+   "end": "2027-07-19",
+   "done": false,
+   "depends_on": [
+    "t079"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 113,
+   "offset_end": 126,
+   "pinned": false,
+   "duration_locked": true
+  },
+  {
+   "id": "t083",
+   "source_row": 83,
+   "phase": "Review Process",
+   "title": "Camera Ready Version",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-07-20",
+   "end": "2027-07-20",
+   "done": false,
+   "depends_on": [
+    "t082"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "milestone",
+   "visibility": "public",
+   "aoe": true,
+   "offset_start": 127,
+   "offset_end": 127,
+   "pinned": true,
+   "duration_locked": false
+  },
+  {
+   "id": "t084",
+   "source_row": 84,
+   "phase": "Review Process",
+   "title": "PCC: Final Quality Check",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-07-21",
+   "end": "2027-07-21",
+   "done": false,
+   "depends_on": [
+    "t083"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "task",
+   "offset_start": 128,
+   "offset_end": 128,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t085",
+   "source_row": 85,
+   "phase": "Review Process",
+   "title": "1 AC checks revised version",
+   "roles": [
+    "TPC"
+   ],
+   "start": "2027-07-21",
+   "end": "2027-07-25",
+   "done": false,
+   "depends_on": [
+    "t084"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [
+    "Placeholder duration (5 days). Confirm."
+   ],
+   "kind": "task",
+   "offset_start": 128,
+   "offset_end": 132,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "m901",
+   "source_row": null,
+   "phase": "Conference",
+   "title": "ISMAR 2027 conference",
+   "roles": [],
+   "start": "2027-10-11",
+   "end": "2027-10-15",
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [
+    "Starts the day Yom Kippur ends (sundown 10 Oct to nightfall 11 Oct 2027)."
+   ],
+   "kind": "task",
+   "offset_start": 210,
+   "offset_end": 214,
+   "pinned": false,
+   "duration_locked": false
+  },
+  {
+   "id": "t086",
+   "source_row": 86,
+   "phase": "Review Process",
+   "title": "CPS upload deadline",
+   "roles": [
+    "TPC"
+   ],
+   "start": null,
+   "end": null,
+   "done": false,
+   "depends_on": [],
+   "notes": null,
+   "pcs_note": null,
+   "workload": "normal",
+   "track": "both",
+   "review_flags": [],
+   "kind": "milestone",
+   "visibility": "internal",
+   "aoe": false,
+   "offset_start": null,
+   "offset_end": null,
+   "pinned": false,
+   "duration_locked": false
+  }
+ ]
+}

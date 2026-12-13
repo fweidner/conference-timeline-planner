@@ -1,0 +1,118 @@
+{
+ "schema": 1,
+ "note": "Dates checked against public calendars on 2026-12-13. Islamic dates are astronomical forecasts until moon sighting.",
+ "holidays": [
+  {
+   "name": "Christmas",
+   "tradition": "Christian",
+   "start": "2026-12-24",
+   "end": "2026-12-26",
+   "approximate": false,
+   "kind": "holiday"
+  },
+  {
+   "name": "Orthodox Christmas",
+   "tradition": "Christian (Orthodox)",
+   "start": "2027-01-07",
+   "end": "2027-01-07",
+   "approximate": false,
+   "kind": "holiday"
+  },
+  {
+   "name": "Lunar New Year",
+   "tradition": "Chinese / East Asian",
+   "start": "2027-02-06",
+   "end": "2027-02-06",
+   "approximate": false,
+   "kind": "holiday",
+   "note": "Official Spring Festival break in China usually covers about a week around this day; 2027 break not yet announced."
+  },
+  {
+   "name": "Ramadan",
+   "tradition": "Islamic",
+   "start": "2027-02-08",
+   "end": "2027-03-08",
+   "approximate": true,
+   "kind": "observance",
+   "note": "Starts 7 or 8 Feb depending on moon sighting."
+  },
+  {
+   "name": "Eid al-Fitr",
+   "tradition": "Islamic",
+   "start": "2027-03-09",
+   "end": "2027-03-10",
+   "approximate": true,
+   "kind": "holiday",
+   "note": "9 or 10 Mar depending on moon sighting."
+  },
+  {
+   "name": "Easter (Good Friday to Easter Monday)",
+   "tradition": "Christian",
+   "start": "2027-03-26",
+   "end": "2027-03-29",
+   "approximate": false,
+   "kind": "holiday"
+  },
+  {
+   "name": "Passover",
+   "tradition": "Jewish",
+   "start": "2027-04-21",
+   "end": "2027-04-29",
+   "approximate": false,
+   "kind": "holiday",
+   "note": "Begins at sundown 21 Apr (Diaspora)."
+  },
+  {
+   "name": "Orthodox Easter (Good Friday to Easter Monday)",
+   "tradition": "Christian (Orthodox)",
+   "start": "2027-04-30",
+   "end": "2027-05-03",
+   "approximate": false,
+   "kind": "holiday"
+  },
+  {
+   "name": "Eid al-Adha",
+   "tradition": "Islamic",
+   "start": "2027-05-16",
+   "end": "2027-05-17",
+   "approximate": true,
+   "kind": "holiday",
+   "note": "16 or 17 May depending on moon sighting."
+  },
+  {
+   "name": "Rosh Hashanah",
+   "tradition": "Jewish",
+   "start": "2027-10-01",
+   "end": "2027-10-03",
+   "approximate": false,
+   "kind": "holiday",
+   "note": "Begins at sundown 1 Oct."
+  },
+  {
+   "name": "Yom Kippur",
+   "tradition": "Jewish",
+   "start": "2027-10-10",
+   "end": "2027-10-11",
+   "approximate": false,
+   "kind": "holiday",
+   "note": "Begins at sundown 10 Oct."
+  },
+  {
+   "name": "Diwali",
+   "tradition": "Hindu",
+   "start": "2027-10-29",
+   "end": "2027-10-29",
+   "approximate": false,
+   "kind": "holiday",
+   "note": "Some overseas calendars list 28 Oct."
+  },
+  {
+   "name": "Christmas",
+   "tradition": "Christian",
+   "start": "2027-12-24",
+   "end": "2027-12-26",
+   "approximate": false,
+   "kind": "holiday"
+  }
+ ]
+}

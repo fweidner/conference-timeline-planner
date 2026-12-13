@@ -1,7 +1,7 @@
 /** Loads seed/ismar2027.json and seed/holidays.json into an empty database. */
 import { db, now } from './db.ts';
 import { addDays, isISODate } from '../core/dates.ts';
-import { toWorkload } from '../core/types.ts';
+import { PHASE_COLORS, toWorkload } from '../core/types.ts';
 import { dependencyViolations, findCycle } from '../core/engine.ts';
 
 export const ROLE_COLORS: Record<string, string> = {
@@ -109,7 +109,7 @@ export function seedPlan(seed: SeedFile, holidays: HolidayFile): SeedReport {
 		seed.phases.forEach((name, i) => {
 			const isHandoff = /^hand-?offs?$/i.test(name) ? 1 : 0;
 			const id = Number(
-				db().prepare('INSERT INTO phases (plan_id, name, color, sort, is_handoff) VALUES (?, ?, ?, ?, ?)').run(planId, name, i, i, isHandoff).lastInsertRowid
+				db().prepare('INSERT INTO phases (plan_id, name, color, sort, is_handoff) VALUES (?, ?, ?, ?, ?)').run(planId, name, i % PHASE_COLORS, i, isHandoff).lastInsertRowid
 			);
 			phaseIds.set(name, id);
 		});

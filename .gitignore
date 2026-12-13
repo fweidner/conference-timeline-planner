@@ -1,0 +1,57 @@
+# Dependencies
+node_modules/
+
+# Build output (SvelteKit / Vite / adapter-node)
+build/
+.svelte-kit/
+.output/
+.vite/
+vite.config.ts.timestamp-*
+vite.config.js.timestamp-*
+
+# Runtime data: never commit a database file
+data/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.db
+*.db-*
+
+# Secrets: never commit .env (the example file is fine)
+.env
+.env.*
+!.env.example
+
+# Real planning spreadsheets: never commit (synthetic test fixtures only)
+*.xlsx
+*.xls
+*.ods
+*.csv
+!tests/fixtures/*.xlsx
+!tests/fixtures/*.csv
+~$*
+
+# Tests and coverage
+test-results/
+playwright-report/
+playwright/.cache/
+blob-report/
+coverage/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Local tool settings
+.claude/
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

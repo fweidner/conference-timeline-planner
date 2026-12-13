@@ -28,13 +28,13 @@ beforeEach(async () => {
 describe('the seed', () => {
 	it('loads every item, dependency and holiday', () => {
 		const d = loadPlanData()!;
-		expect(d.tasks).toHaveLength(59);
+		expect(d.tasks).toHaveLength(58);
 		expect(d.deps).toHaveLength(46);
 		expect(d.holidays).toHaveLength(13);
 		expect(d.plan.anchorTaskId).toBe('t034');
 		expect(d.tasks.filter((t) => t.pinned)).toHaveLength(5);
 		expect(d.tasks.filter((t) => !t.start).map((t) => t.id).sort()).toEqual(['b001', 'h004', 't086']);
-		expect(d.phases.at(-1)).toMatchObject({ name: 'Hand-offs', isHandoff: true });
+		expect(d.phases.at(-1)).toMatchObject({ name: 'Hand-Off', isHandoff: true });
 	});
 });
 

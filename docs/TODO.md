@@ -35,5 +35,10 @@ tasks were dropped by decision.
 - [ ] **Calendar apps.** Subscribe to a personal feed and the public feed once each in Outlook, Apple Calendar and
   Google Calendar; check an AoE deadline (all-day, with "= 11:59 UTC on …" in the description) and that a moved
   date updates. The feeds themselves are tested against RFC 5545 in `tests/e2e/feeds.spec.ts`.
-- [ ] **A real PDF.** Print the timeline to PDF at A4 and A3 landscape and look at it; the tests check the layout
-  in print emulation only (`tests/e2e/print-import.spec.ts`).
+- [x] **A real PDF.** Printed to PDF with Chromium at A4 and A3 landscape (8 mm margins, as the Print menu sets) and
+  looked at: legend and header (printed date, zoom, filter) on top, the chart fits the page width, nothing is cut off
+  at the right, no + or ⋯ buttons. (F_24)
+- [ ] **Print: page breaks.** Found in that PDF: a row can be split across two pages (a sliver of it at the foot of
+  page 1), and the month scale is printed only on the first page, so later pages are hard to read. Rows are
+  absolutely positioned, so the browser can't keep them whole; fixing it needs a print layout with rows in normal
+  flow (and the scale repeated, e.g. as a table header).

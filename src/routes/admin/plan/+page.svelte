@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import ConfirmSubmit from '#lib/ui/ConfirmSubmit.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { fmtRange } from '#lib/core/format.ts';
 	import EmptyPlan from '#lib/ui/EmptyPlan.svelte';
@@ -47,7 +48,7 @@
 						<td>{typeLabel[c.type]}</td>
 						<td class="num">{fmtRange(c.start, c.end, { year: true })}</td>
 						<td>{#if c.url}<a href={c.url} rel="noopener noreferrer" target="_blank">link</a>{/if}</td>
-						<td class="r"><form method="POST" action="?/deleteConference" use:enhance><input type="hidden" name="id" value={c.id} /><button class="btn sm ghost danger" aria-label="Remove {c.name}"><Icon name="trash" /></button></form></td>
+						<td class="r"><form method="POST" action="?/deleteConference" use:enhance><input type="hidden" name="id" value={c.id} /><ConfirmSubmit label="" aria="Remove {c.name}" question="Remove it?"><Icon name="trash" /></ConfirmSubmit></form></td>
 					</tr>
 				{:else}
 					<tr><td colspan="5" class="muted">None yet.</td></tr>
@@ -74,7 +75,8 @@
 		</form>
 
 		<h2>Holidays</h2>
-		<p class="hint">Shown as soft bands on the timeline; each tradition can be switched off in the layer panel.</p>
+		<p class="hint">Shown as soft bands on the timeline; each tradition can be switched off in the layer panel. Removed one by mistake? “Restore default holidays” adds back the ones from the starting list that are missing.</p>
+		<form method="POST" action="?/restoreHolidays" use:enhance class="restore"><button class="btn sm">Restore default holidays</button></form>
 		<table class="t">
 			<thead><tr><th>Name</th><th>Tradition</th><th>Dates</th><th>Kind</th><th></th></tr></thead>
 			<tbody>
@@ -84,7 +86,7 @@
 						<td>{h.tradition}</td>
 						<td class="num">{fmtRange(h.start, h.end, { year: true })}</td>
 						<td>{h.kind}</td>
-						<td class="r"><form method="POST" action="?/deleteHoliday" use:enhance><input type="hidden" name="id" value={h.id} /><button class="btn sm ghost danger" aria-label="Remove {h.name}"><Icon name="trash" /></button></form></td>
+						<td class="r"><form method="POST" action="?/deleteHoliday" use:enhance><input type="hidden" name="id" value={h.id} /><ConfirmSubmit label="" aria="Remove {h.name}" question="Remove it?"><Icon name="trash" /></ConfirmSubmit></form></td>
 					</tr>
 				{/each}
 			</tbody>

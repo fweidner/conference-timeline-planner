@@ -75,6 +75,7 @@ export const actions: Actions = {
 		const r = purgeBefore(date);
 		return { ok: true, purged: `Removed ${r.actions} change-log entries and ${r.snapshots} snapshots from before ${date}.` };
 	},
+	restoreHolidays: async ({ locals }) => run(() => admin.restoreDefaultHolidays(locals.user!.id)),
 	deleteHoliday: async ({ request, locals }) => {
 		const fd = await request.formData();
 		return run(() => admin.deleteHoliday(locals.user!.id, Number(str(fd, 'id'))));

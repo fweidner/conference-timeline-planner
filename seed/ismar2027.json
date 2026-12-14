@@ -1262,6 +1262,38 @@
    "recurrence": null
   },
   {
+   "id": "n007",
+   "source_row": null,
+   "phase": "Review - Rebuttal",
+   "title": "SPC: check that all post-rebuttal reviews are of good quality",
+   "roles": [
+    "SPC"
+   ],
+   "start": "2027-05-31",
+   "end": "2027-06-05",
+   "done": false,
+   "depends_on": [
+    "t063"
+   ],
+   "notes": "During the discussion: every review updated after the rebuttal is read for tone and substance, so the recommendations rest on sound reviews.",
+   "pcs_note": null,
+   "workload": 3,
+   "track": "both",
+   "review_flags": [
+    "New (supercommittee). Between Rebuttal Due (30 May) and the recommendations (6 Jun); adjust if wrong."
+   ],
+   "kind": "task",
+   "pinned": false,
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null,
+   "offset_start": 77,
+   "offset_end": 82
+  },
+  {
    "id": "t066",
    "source_row": 66,
    "phase": "Review - Rebuttal",
@@ -1271,7 +1303,8 @@
    "end": "2027-06-06",
    "done": false,
    "depends_on": [
-    "t065"
+    "t065",
+    "n007"
    ],
    "notes": "high workload for APC, PCC in this phase | APC: Discussion finished, Meta reviews due, Meta review chasing, Emergency reviews, Meta review quality check; Involve in initial recommendation discussion?",
    "pcs_note": "Phase: Meeting  (M) to check initial recommendations, quality, etc.",

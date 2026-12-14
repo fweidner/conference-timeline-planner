@@ -8,7 +8,7 @@ Decided: the steering committee is `STC`, the supercommittee is `SPC`. Plain "SC
 - [x] **Add the supercommittee role `SPC`** (F_20, migration 009) with a name ("Supercommittee") and a description (checks review and meta-review quality before the rebuttal and the final decision), in the seed and through the same migration.
 - [x] **SPC: check review quality before the rebuttal.** (F_20: n006, 17–22 May 2027) A task in the Review phase, ending before the rebuttal opens ("Rebuttal phase (advance PCS to rebuttal…)"), with a dependency so the rebuttal comes after it.
 - [x] **SPC: check meta-reviews before the final decision.** (F_20: n008, 7–13 Jun 2027; split noted on t068) A task after "Recommendations – Discussion Finished and Meta-Reviews Due" and before "Final Decision (Overall Conference)", with dependencies on both. Check whether it overlaps "Quality-check reviews and meta-reviews; chase missing recommendations" (APC/PC) and split the work clearly.
-- [ ] **SPC: check that all post-rebuttal reviews are of good quality.** A task after the rebuttal / discussion phase and before the recommendations are due.
+- [x] **SPC: check that all post-rebuttal reviews are of good quality.** (F_20: n007, 31 May–5 Jun 2027) A task after the rebuttal / discussion phase and before the recommendations are due.
 - [ ] **PC decides on and invites the SPC members.** A PC task early in Prepare (alongside the IPC invitations), with the SPC tasks above depending on it; consider a reminder message template like the IPC invitation ones.
 - [ ] Check the new tasks on the Workload view (SPC load per week) and in the role filter, and that SPC members get them in their calendar feed.
 

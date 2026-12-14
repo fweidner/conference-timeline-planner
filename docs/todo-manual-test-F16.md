@@ -64,25 +64,25 @@ This follows Anthropic's published model guidance; it has not been measured on t
 
 ## P3: behaviour polish
 
-- [ ] **17.** Dragging a pinned or public milestone: say in the Resolve dialog that the item itself is a pinned, public deadline.
-- [ ] **18.** Resolve dialog, option 1 when nothing downstream can give days: it says "Moves 0 downstream items", its "Take those days from…" note is followed by nothing, and the take-days table sits under option 3. Hide the empty parts, or say that option 1 here equals "Only this task".
-- [ ] **19.** Checks does nothing while the drawer is open: close the drawer and show Checks, or disable the button.
-- [ ] **20.** Holidays can be removed but not added back: add an "Add holiday" or "Restore defaults" control, or confirm before removing.
-- [ ] **21.** Revoking an invite takes one click: ask for confirmation (it can't be undone).
-- [ ] **22.** Heatmap cells with score 0 open an empty timeline: make them not clickable.
-- [ ] **23.** The Tasks view header always says "58 items": show "N of 58" when filtered, hide empty phases, and add an empty-state message.
-- [ ] **24.** In the Tasks filter, ids and roles match only exactly ("t04" finds nothing): allow an id prefix, or say "exact id" in the placeholder.
+- [x] **17.** Dragging a pinned or public milestone: say in the Resolve dialog that the item itself is a pinned, public deadline.
+- [x] **18.** Resolve dialog, option 1 when nothing downstream can give days: it says "Moves 0 downstream items", its "Take those days from…" note is followed by nothing, and the take-days table sits under option 3. Hide the empty parts, or say that option 1 here equals "Only this task".
+- [x] **19.** Checks does nothing while the drawer is open: close the drawer and show Checks, or disable the button.
+- [x] **20.** Holidays can be removed but not added back: add an "Add holiday" or "Restore defaults" control, or confirm before removing.
+- [x] **21.** Revoking an invite takes one click: ask for confirmation (it can't be undone).
+- [x] **22.** Heatmap cells with score 0 open an empty timeline: make them not clickable.
+- [x] **23.** The Tasks view header always says "58 items": show "N of 58" when filtered, hide empty phases, and add an empty-state message.
+- [x] **24.** In the Tasks filter, ids and roles match only exactly ("t04" finds nothing): allow an id prefix, or say "exact id" in the placeholder.
 - [x] **25.** Each ArrowUp or ArrowDown in a date field saves a separate change and undo step: commit on blur or Enter instead. (F_17, with item 1)
-- [ ] **26.** Heatmap → timeline filters are lost on reload: put the role and week in the URL so the view can be bookmarked.
+- [x] **26.** Heatmap → timeline filters are lost on reload: put the role and week in the URL so the view can be bookmarked.
 - [x] **27.** Phase reorders and deletes have no undo (follows from item 3). (F_17, with item 3)
-- [ ] **28.** Silence the Svelte warning `assignment_value_stale`: [FilterBar.svelte:11](../src/lib/gantt/FilterBar.svelte#L11), `set` should be `(patch) => { view.filters = { … }; }`.
+- [x] **28.** Silence the Svelte warning `assignment_value_stale`: [FilterBar.svelte:11](../src/lib/gantt/FilterBar.svelte#L11), `set` should be `(patch) => { view.filters = { … }; }`.
 
 ## P3: visual
 
-- [ ] **29.** The Tasks view is too wide at 1440 px: the Flags column is clipped ("Pinnec"), and the first Delete click scrolled the whole page sideways, cutting off the top bar. Keep the overflow inside the table's scroller and narrow the columns.
-- [ ] **30.** The workload band (Layers → Workload band) sits over the last rows of the task list, and row text shows through under its role labels. Reserve space for it, or give the label column a solid background.
-- [ ] **31.** Dependency lines run through bar labels and look like strikethrough: route them under the labels, or start after the label.
-- [ ] **32.** The drawer Title cuts off long titles mid-word: use a textarea that grows, or wrap the text.
+- [x] **29.** The Tasks view is too wide at 1440 px: the Flags column is clipped ("Pinnec"), and the first Delete click scrolled the whole page sideways, cutting off the top bar. Keep the overflow inside the table's scroller and narrow the columns.
+- [x] **30.** The workload band (Layers → Workload band) sits over the last rows of the task list, and row text shows through under its role labels. Reserve space for it, or give the label column a solid background.
+- [x] **31.** Dependency lines run through bar labels and look like strikethrough: route them under the labels, or start after the label.
+- [x] **32.** The drawer Title cuts off long titles mid-word: use a textarea that grows, or wrap the text.
 
 ## Not tested yet
 

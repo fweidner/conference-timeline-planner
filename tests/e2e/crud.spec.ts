@@ -211,7 +211,7 @@ test('drawer: new phase from the phase list, and a dependency lag', async ({ pag
 test('heatmap: a cell opens the timeline filtered to that role and week', async ({ page }) => {
 	await login(page, 'e2e-pc');
 	await page.goto('/heatmap');
-	const cell = page.locator('.heat button').first();
+	const cell = page.locator('.heat button:not(:disabled)').first();
 	await cell.click();
 	await page.waitForURL(/\/timeline/);
 	await expect.soft(page.getByRole('button', { name: /^Week of / }), 'week chip').toBeVisible();
@@ -221,7 +221,8 @@ test('heatmap: a cell opens the timeline filtered to that role and week', async 
 test('tasks page: an item added or renamed under the text filter stays listed', async ({ page }) => {
 	await login(page, 'e2e-pc');
 	await page.goto('/tasks');
-	await page.getByRole('textbox', { name: 'Filter tasks' }).fill('zzzz');
+	// a filter that matches some items, so their phases stay listed (phases with no match are hidden)
+	await page.getByRole('textbox', { name: 'Filter tasks' }).fill('review');
 	const add = page.getByRole('textbox', { name: /^New item in / }).first();
 	await add.fill('CRUD under filter');
 	await add.press('Enter');

@@ -1,4 +1,6 @@
 /** Admin edits to the plan's structure: phases, layers, plan settings. Logged like other changes; phase changes can be undone. */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { db, now } from './db.ts';
 import { currentPlan } from './plan.ts';
 import { isISODate } from '../core/dates.ts';
@@ -141,6 +143,30 @@ export function saveHoliday(
 	if (h.id) db().prepare('UPDATE holidays SET name=?, tradition=?, start=?, end=?, approximate=?, kind=?, note=? WHERE id = ?').run(...args, h.id);
 	else db().prepare('INSERT INTO holidays (plan_id, name, tradition, start, end, approximate, kind, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(p.id, ...args);
 	logAdmin(userId, `${h.id ? 'Edited' : 'Added'} holiday “${h.name.trim()}”`);
+}
+
+/** Adds back the holidays of the starting list (seed/holidays.json) that are missing, matched by name and start date. */
+export function restoreDefaultHolidays(userId: number): number {
+	const p = currentPlan();
+	if (!p) throw new ChangeError('No plan loaded.', 'not-found');
+	let file: { holidays: { name: string; tradition: string; start: string; end: string; approximate: boolean; kind: 'holiday' | 'observance'; note?: string }[] };
+	try {
+		file = JSON.parse(readFileSync(join(process.env.SEED_DIR ?? join(process.cwd(), 'seed'), 'holidays.json'), 'utf8'));
+	} catch {
+		throw new ChangeError('The starting list of holidays is not available on this server.', 'not-found');
+	}
+	const has = db().prepare('SELECT 1 FROM holidays WHERE plan_id = ? AND name = ? AND start = ?');
+	const add = db().prepare('INSERT INTO holidays (plan_id, name, tradition, start, end, approximate, kind, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+	let n = 0;
+	db().transaction(() => {
+		for (const h of file.holidays) {
+			if (has.get(p.id, h.name, h.start)) continue;
+			add.run(p.id, h.name, h.tradition, h.start, h.end, h.approximate ? 1 : 0, h.kind, h.note ?? null);
+			n++;
+		}
+	})();
+	if (n) logAdmin(userId, `Restored ${n} default holiday${n === 1 ? '' : 's'}`);
+	return n;
 }
 
 export function deleteHoliday(userId: number, id: number): void {

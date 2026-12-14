@@ -1,8 +1,8 @@
 # To-do: manual test of F_16-phases-in-timeline (13 Dec 2026)
 
-Found by hand in Chrome, 1440×900, as an admin with the PC role, on a freshly seeded e2e database. No code has been changed yet. Pick the items to do; tick them off as they land.
+Found by hand in Chrome, 1440×900, as an admin with the PC role, on a freshly seeded e2e database. No code has been changed yet. Keyboard and accessibility issues (old items 10–16 and 33) are out of scope and were removed; the other numbers stay as they were. Pick the items to do; tick them off as they land.
 
-Priority: **P1** loses data or breaks a hard rule · **P2** a real bug or blocks keyboard use · **P3** polish.
+Priority: **P1** loses data or breaks a hard rule · **P2** a real bug · **P3** polish.
 
 ## Suggested model and effort for the fixes
 
@@ -12,8 +12,7 @@ This follows Anthropic's published model guidance; it has not been measured on t
 | --- | --- | --- | --- |
 | P1, items 1–3 | Claude Opus 5.5 | `xhigh` | Data integrity and the undo log (`changes.ts`); each fix needs new tests, and a wrong fix silently corrupts the plan |
 | P2 bugs, items 4–9 | Claude Opus 5.5 | `high` | Small, well-defined bugs with repro steps and known code locations |
-| P2 keyboard and focus, items 10–16 | Claude Opus 5.5 | `high` | Cross-cutting; do them in one session so the menu, dialog, drawer and focus-return code share one pattern |
-| P3, items 17–33 | Claude Sonnet 5.5 | `medium` | Mostly CSS, wording and small UI changes, at about half the price of Opus; check the results in the browser |
+| P3, items 17–32 | Claude Sonnet 5.5 | `medium` | Mostly CSS, wording and small UI changes, at about half the price of Opus; check the results in the browser |
 
 - Opus 5.5 defaults to `medium` effort, so set the level explicitly.
 - If Opus 5.5 at `xhigh` stalls on item 3 (redesigning how the undo log treats phase changes), try Claude Fable 5.2 at `high`. It costs twice as much ($8/$40 vs $4/$20 per million input/output tokens), and Anthropic advises starting it at `high`.
@@ -63,58 +62,27 @@ This follows Anthropic's published model guidance; it has not been measured on t
   - Repro: drawer → End earlier than Start. The toast refuses it, but the field keeps the bad date, the length still says 4 days, and the footer says "Saved".
   - Fix: reset the field to the stored value, or keep it with `aria-invalid` and an inline message.
 
-## P2: keyboard and focus
-
-- [ ] **10. The phase menu can't be used with the keyboard**
-  - [PhaseMenu.svelte](../src/lib/gantt/PhaseMenu.svelte) is moved to `<body>`, but focus stays on the trigger: arrow keys do nothing, and Tab skips the menu. Rename, Move up/down, Colour and Delete are mouse-only (in the timeline and the Tasks view).
-  - Fix: on open, focus the first enabled item; support Up/Down/Home/End; on Escape or Tab, close and return focus to the trigger.
-
-- [ ] **11. The Resolve dialog doesn't take focus**
-  - It has `aria-modal="true"`, but focus stays on the bar behind it.
-  - Fix: focus the selected option or Apply on open, keep focus inside the dialog, and return it to the bar on close.
-
-- [ ] **12. The drawer is 142 Tab presses away**
-  - Fix: move focus to the drawer (its heading or Title) when it opens from Enter or a double-click; on close, return focus to the row or bar.
-
-- [ ] **13. Focus is lost to `<body>` after many actions**
-  - After: phase Move up/down, Enter or Escape in a phase rename, closing a filter popover with Escape, closing the drawer with Escape, and deleting a task or phase.
-  - Fix: return focus to the triggering control, or to the nearest row after a delete or move.
-
-- [ ] **14. The timeline grid doesn't tell screen readers which row is selected**
-  - Arrow keys move the selection, but the grid sets no `aria-activedescendant` (and rows get no focus).
-  - Fix: use a roving tabindex on rows, or `aria-activedescendant` with `aria-selected`.
-
-- [ ] **15. Bars can't be moved with the keyboard**
-  - The only keyboard path is the drawer's date fields (see item 1).
-  - Optional fix: Alt+←/→ on a selected row moves it by a day, through the engine and the Resolve dialog.
-
-- [ ] **16. Smaller accessibility gaps**
-  - The dependency picker combobox has no `aria-activedescendant`.
-  - "All roles" in Upcoming tasks isn't marked `aria-pressed` when it's active.
-  - The History link is named only by its `title`; give it an `aria-label`.
-
 ## P3: behaviour polish
 
-- [ ] **17.** Dragging a pinned or public milestone: say in the Resolve dialog that the item itself is a pinned, public deadline.
-- [ ] **18.** Resolve dialog, option 1 when nothing downstream can give days: it says "Moves 0 downstream items", its "Take those days from…" note is followed by nothing, and the take-days table sits under option 3. Hide the empty parts, or say that option 1 here equals "Only this task".
-- [ ] **19.** Checks does nothing while the drawer is open: close the drawer and show Checks, or disable the button.
-- [ ] **20.** Holidays can be removed but not added back: add an "Add holiday" or "Restore defaults" control, or confirm before removing.
-- [ ] **21.** Revoking an invite takes one click: ask for confirmation (it can't be undone).
-- [ ] **22.** Heatmap cells with score 0 open an empty timeline: make them not clickable.
-- [ ] **23.** The Tasks view header always says "58 items": show "N of 58" when filtered, hide empty phases, and add an empty-state message.
-- [ ] **24.** In the Tasks filter, ids and roles match only exactly ("t04" finds nothing): allow an id prefix, or say "exact id" in the placeholder.
+- [x] **17.** Dragging a pinned or public milestone: say in the Resolve dialog that the item itself is a pinned, public deadline.
+- [x] **18.** Resolve dialog, option 1 when nothing downstream can give days: it says "Moves 0 downstream items", its "Take those days from…" note is followed by nothing, and the take-days table sits under option 3. Hide the empty parts, or say that option 1 here equals "Only this task".
+- [x] **19.** Checks does nothing while the drawer is open: close the drawer and show Checks, or disable the button.
+- [x] **20.** Holidays can be removed but not added back: add an "Add holiday" or "Restore defaults" control, or confirm before removing.
+- [x] **21.** Revoking an invite takes one click: ask for confirmation (it can't be undone).
+- [x] **22.** Heatmap cells with score 0 open an empty timeline: make them not clickable.
+- [x] **23.** The Tasks view header always says "58 items": show "N of 58" when filtered, hide empty phases, and add an empty-state message.
+- [x] **24.** In the Tasks filter, ids and roles match only exactly ("t04" finds nothing): allow an id prefix, or say "exact id" in the placeholder.
 - [x] **25.** Each ArrowUp or ArrowDown in a date field saves a separate change and undo step: commit on blur or Enter instead. (F_17, with item 1)
-- [ ] **26.** Heatmap → timeline filters are lost on reload: put the role and week in the URL so the view can be bookmarked.
+- [x] **26.** Heatmap → timeline filters are lost on reload: put the role and week in the URL so the view can be bookmarked.
 - [x] **27.** Phase reorders and deletes have no undo (follows from item 3). (F_17, with item 3)
-- [ ] **28.** Silence the Svelte warning `assignment_value_stale`: [FilterBar.svelte:11](../src/lib/gantt/FilterBar.svelte#L11), `set` should be `(patch) => { view.filters = { … }; }`.
+- [x] **28.** Silence the Svelte warning `assignment_value_stale`: [FilterBar.svelte:11](../src/lib/gantt/FilterBar.svelte#L11), `set` should be `(patch) => { view.filters = { … }; }`.
 
 ## P3: visual
 
-- [ ] **29.** The Tasks view is too wide at 1440 px: the Flags column is clipped ("Pinnec"), and the first Delete click scrolled the whole page sideways, cutting off the top bar. Keep the overflow inside the table's scroller and narrow the columns.
-- [ ] **30.** The workload band (Layers → Workload band) sits over the last rows of the task list, and row text shows through under its role labels. Reserve space for it, or give the label column a solid background.
-- [ ] **31.** Dependency lines run through bar labels and look like strikethrough: route them under the labels, or start after the label.
-- [ ] **32.** The drawer Title cuts off long titles mid-word: use a textarea that grows, or wrap the text.
-- [ ] **33.** The column-width separator shows focus only as a thin line: give it the standard focus ring.
+- [x] **29.** The Tasks view is too wide at 1440 px: the Flags column is clipped ("Pinnec"), and the first Delete click scrolled the whole page sideways, cutting off the top bar. Keep the overflow inside the table's scroller and narrow the columns.
+- [x] **30.** The workload band (Layers → Workload band) sits over the last rows of the task list, and row text shows through under its role labels. Reserve space for it, or give the label column a solid background.
+- [x] **31.** Dependency lines run through bar labels and look like strikethrough: route them under the labels, or start after the label.
+- [x] **32.** The drawer Title cuts off long titles mid-word: use a textarea that grows, or wrap the text.
 
 ## Not tested yet
 

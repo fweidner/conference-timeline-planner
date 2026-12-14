@@ -29,14 +29,19 @@
 		const d = plan.data;
 		if (!d) return [];
 		const q = filter.trim().toLowerCase();
-		return d.phases.map((p) => {
-			const items = d.tasks
-				.filter((t) => t.phaseId === p.id && (!q || t.title.toLowerCase().includes(q) || t.id === q || t.roles.some((r) => r.toLowerCase() === q) || plan.mine.includes(t.id)))
-				.sort((a, b) => (a.start ?? '9999').localeCompare(b.start ?? '9999') || a.sort - b.sort);
-			return { phase: p, items, done: items.filter((t) => t.done).length };
-		});
+		return d.phases
+			.map((p) => {
+				const items = d.tasks
+					.filter((t) => t.phaseId === p.id && (!q || t.title.toLowerCase().includes(q) || t.id.startsWith(q) || t.roles.some((r) => r.toLowerCase().startsWith(q)) || plan.mine.includes(t.id)))
+					.sort((a, b) => (a.start ?? '9999').localeCompare(b.start ?? '9999') || a.sort - b.sort);
+				return { phase: p, items, done: items.filter((t) => t.done).length };
+			})
+			// under a filter, phases with nothing to show are left out (a phase just added stays until the filter changes)
+			.filter((g) => !q || g.items.length > 0 || view.addedPhases.includes(g.phase.id) || renamingPhase === g.phase.id);
 	});
 	const total = $derived(plan.tasks.length);
+	const filtering = $derived(filter.trim() !== '');
+	const shown = $derived(groups.reduce((n, g) => n + g.items.length, 0));
 
 	// ----- phases (admins): the same actions as on the timeline -----
 	const managePhases = $derived(!!page.data.user?.isAdmin);
@@ -69,7 +74,9 @@
 	}
 	async function newPhase() {
 		const id = await plan.addPhase(plan.freePhaseName('New phase'));
-		if (id !== null) renamePhase(id);
+		if (id === null) return;
+		view.addedPhases = [...view.addedPhases, id];
+		renamePhase(id);
 	}
 
 	/** A new, complete date from a date cell (see dateField: emptying a cell never unschedules). */
@@ -130,9 +137,9 @@
 {:else}
 	<div class="toolbar no-print">
 		<h1>Tasks</h1>
-		<span class="muted num">{total} items</span>
+		<span class="muted num" aria-live="polite">{filtering ? `${shown} of ${total} items` : `${total} items`}</span>
 		<span class="spacer"></span>
-		<label class="search"><Icon name="search" /><input class="input sm" placeholder="Filter by title, id or role" bind:value={filter} oninput={() => (plan.mine = [])} aria-label="Filter tasks" /></label>
+		<label class="search"><Icon name="search" /><input class="input sm" placeholder="Filter by title, id (t04…) or role" bind:value={filter} oninput={() => { plan.mine = []; view.addedPhases = []; }} aria-label="Filter tasks" /></label>
 		{#if managePhases}<button class="btn" onclick={newPhase} title="Add a phase (before Hand-offs). Rename, recolour, reorder or delete a phase from the ⋯ on its header."><Icon name="plus" /> Phase</button>{/if}
 		<a class="btn ghost" href="/import"><Icon name="up" /> Import</a>
 		<button class="btn" onclick={() => plan.undo()} disabled={!plan.undoLabel} title="Undo your last change (Ctrl+Z)"><Icon name="undo" /> Undo</button>
@@ -253,6 +260,12 @@
 				</tbody>
 			{/each}
 		</table>
+		{#if filtering && shown === 0}
+			<div class="empty" role="status">
+				<p>No item matches “{filter.trim()}”.</p>
+				<button class="btn sm" onclick={() => { filter = ''; plan.mine = []; view.addedPhases = []; }}>Clear the filter</button>
+			</div>
+		{/if}
 	</div>
 	{#if view.drawerId}<div class="drawerwrap"><Drawer id={view.drawerId} /></div>{/if}
 {/if}
@@ -296,6 +309,15 @@
 	}
 	.wrap {
 		padding: 0 24px 64px;
+	}
+	/* narrower windows scroll the table inside its own box, never the whole page (the top bar stays in view) */
+	@media (max-width: 1500px) {
+		.wrap {
+			overflow-x: auto;
+		}
+		.tasks thead th {
+			position: static; /* a sticky header would stick inside the table box, not under the top bar */
+		}
 	}
 	.tasks {
 		min-width: 1100px;
@@ -367,7 +389,7 @@
 		display: flex;
 		align-items: center;
 		gap: 6px;
-		min-width: 340px;
+		min-width: 270px;
 	}
 	.cell {
 		border: 1px solid transparent;
@@ -399,7 +421,7 @@
 		text-decoration-color: var(--line-2);
 	}
 	.date {
-		width: 132px;
+		width: 124px;
 	}
 	.id {
 		color: var(--ink-3);
@@ -450,6 +472,14 @@
 	}
 	.confirm span {
 		flex: 1;
+	}
+	.empty {
+		padding: 28px 8px;
+		text-align: center;
+		color: var(--ink-3);
+	}
+	.empty p {
+		margin: 0 0 10px;
 	}
 	tr.add td {
 		border-bottom: 0;

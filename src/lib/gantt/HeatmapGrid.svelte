@@ -55,6 +55,7 @@
 						aria-label="{r}, {when(w.start)}: score {c?.score ?? 0}"
 						onmouseenter={(e) => (hover = { x: e.clientX, y: e.clientY, role: r, start: w.start, score: c?.score ?? 0, n: c?.tasks.length ?? 0 })}
 						onmouseleave={() => (hover = null)}
+						disabled={(c?.score ?? 0) === 0}
 						onclick={() => pick(r, w.start)}
 					></button>
 				{/each}
@@ -170,9 +171,12 @@
 		height: 12px;
 		border-radius: 2px;
 	}
-	.cell:hover {
+	.cell:hover:not(:disabled) {
 		outline: 2px solid var(--focus);
 		outline-offset: 1px;
+	}
+	.cell:disabled {
+		cursor: default;
 	}
 	.l0 {
 		background: var(--heat-0);

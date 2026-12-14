@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import Icon from '#lib/ui/Icon.svelte';
+	import ConfirmSubmit from '#lib/ui/ConfirmSubmit.svelte';
 	import { fmtDate } from '#lib/core/format.ts';
 
 	let { data, form } = $props();
@@ -51,7 +52,7 @@
 						<td><span class="tag {tagClass[i.status]}">{i.status}</span></td>
 						<td style="text-align:right">
 							{#if i.status === 'open'}
-								<form method="POST" action="?/revoke" use:enhance><input type="hidden" name="id" value={i.id} /><button class="btn sm ghost danger">Revoke</button></form>
+								<form method="POST" action="?/revoke" use:enhance><input type="hidden" name="id" value={i.id} /><ConfirmSubmit label="Revoke" aria="Revoke this invite link" question="Revoke? It cannot be undone." /></form>
 							{/if}
 						</td>
 					</tr>

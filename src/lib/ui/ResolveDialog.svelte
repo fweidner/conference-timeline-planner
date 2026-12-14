@@ -13,7 +13,9 @@
 		if (plan.resolving) last = plan.resolving;
 	});
 	const a = $derived(pending.analysis);
-	const task = $derived(plan.task(a.taskId) ?? { title: '' });
+	const task = $derived(plan.task(a.taskId) ?? { title: '', pinned: false, visibility: null as 'public' | 'internal' | null });
+	/** Moving a pinned or public deadline is rarely meant: say so. */
+	const guardedKind = $derived(task.pinned && task.visibility === 'public' ? 'pinned, public deadline' : task.pinned ? 'pinned date' : task.visibility === 'public' ? 'public deadline' : null);
 
 	type Mode = Resolution['mode'];
 	function defaultMode(): Mode {
@@ -108,6 +110,9 @@
 				{#if a.reason === 'freed'}This frees {plural(-a.delta, 'day')} in front of what follows.{/if}
 				{#if a.isAnchor}Everything is planned relative to this date.{/if}
 			</p>
+			{#if guardedKind}
+				<div class="notice warn" style="margin-top:10px"><Icon name="pin" /> “{task.title}” is itself a {guardedKind}{task.visibility === 'public' ? ': authors may already have been told this date' : ': it is not meant to move'}. Check that you want to change it.</div>
+			{/if}
 			{#if pending.recomputed}
 				<div class="notice warn" style="margin-top:10px"><Icon name="info" /> Someone changed affected tasks while you were looking. The preview has been recomputed.</div>
 			{/if}
@@ -119,6 +124,31 @@
 					<div class="warnbox"><Icon name="alert" /> It now starts before {a.upstreamViolations.map((v) => `“${title(v.from)}”`).join(', ')} ends. None of the options below changes that.</div>
 				{/if}
 			</div>
+			{#snippet takeTable()}
+				<div class="take" role="group" aria-label="Days per task">
+					<div class="take-r head"><span>Task</span><span>Length</span><span>Min</span><span>{target < 0 ? 'Give' : 'Take'}</span></div>
+					{#each candidates as c (c.id)}
+						<div class="take-r">
+							<span class="tn">{#if c.buffer}<span class="tag">buffer</span>{/if} {c.title}</span>
+							<span class="num">{c.length} d</span>
+							<input class="input sm num" type="number" min="1" max={c.length} value={pending.minLength[c.id] ?? 1} aria-label="Minimum length of {c.title}" onchange={(e) => setMin(c.id, Number(e.currentTarget.value))} />
+							<span class="stepper">
+								<button type="button" aria-label="Fewer days" onclick={() => step(c.id, -1, c.capacity)}>−</button>
+								<b class="num">{Math.abs(takes[c.id] ?? 0)}</b>
+								<button type="button" aria-label="More days" onclick={() => step(c.id, 1, c.capacity)} disabled={target > 0 && (takes[c.id] ?? 0) >= c.capacity}>+</button>
+							</span>
+						</div>
+					{:else}
+						<div class="take-r"><span class="muted">No unlocked task can give days here.</span></div>
+					{/each}
+					<div class="take-foot">
+						<button type="button" class="btn sm" onclick={evenly} disabled={!candidates.length}>Distribute evenly</button>
+						<span class:bad={Math.abs(target) - Math.abs(assigned) !== 0}>
+							<b class="num">{Math.abs(target) - Math.abs(assigned)}</b> of {Math.abs(target)} day(s) unassigned
+						</span>
+					</div>
+				</div>
+			{/snippet}
 			<div class="opts" role="radiogroup" aria-label="How to resolve">
 				{#if a.isAnchor}
 					<label class="opt" class:on={mode === 'shiftAll'}>
@@ -147,14 +177,19 @@
 					<input type="radio" name="mode" value="shift" bind:group={mode} />
 					<span>
 						<span class="ot">1 · Shift everything after it</span>
-						Moves {plural(a.downstream.length, 'downstream item')} by {plural(Math.abs(a.delta), 'day')}, keeping their lengths. Pinned milestones stay put.
+						{#if a.downstream.length}
+							Moves {plural(a.downstream.length, 'downstream item')} by {plural(Math.abs(a.delta), 'day')}, keeping their lengths. Pinned milestones stay put.
+						{:else}
+							Nothing after it can move (pinned milestones stay put), so this is the same as “Only this task”.
+						{/if}
 						{#if mode === 'shift' && overruns.length}
 							{#each overruns as o (o.pinnedId)}
-								<span class="warnbox"><Icon name="pin" /> This would run {plural(o.days, 'day')} past the pinned “{o.title}”. Take those days from the tasks before it:</span>
+								<span class="warnbox"><Icon name="pin" /> This would run {plural(o.days, 'day')} past the pinned “{o.title}”.{candidates.length ? ' Take those days from the tasks before it:' : ' No task before it can give days.'}</span>
 							{/each}
 						{/if}
 					</span>
 				</label>
+				{#if mode === 'shift' && showTakes && candidates.length}{@render takeTable()}{/if}
 				<label class="opt" class:on={mode === 'absorb'} class:off={!a.options.absorb.available}>
 					<input type="radio" name="mode" value="absorb" bind:group={mode} disabled={!a.options.absorb.available} />
 					<span>
@@ -169,31 +204,7 @@
 						{#if a.options.take.available}Pick which downstream tasks {a.delta < 0 ? 'get' : 'give'} the {plural(Math.abs(a.delta), 'day')}.{:else}Not available: {a.options.take.reason}{/if}
 					</span>
 				</label>
-				{#if showTakes}
-					<div class="take" role="group" aria-label="Days per task">
-						<div class="take-r head"><span>Task</span><span>Length</span><span>Min</span><span>{target < 0 ? 'Give' : 'Take'}</span></div>
-						{#each candidates as c (c.id)}
-							<div class="take-r">
-								<span class="tn">{#if c.buffer}<span class="tag">buffer</span>{/if} {c.title}</span>
-								<span class="num">{c.length} d</span>
-								<input class="input sm num" type="number" min="1" max={c.length} value={pending.minLength[c.id] ?? 1} aria-label="Minimum length of {c.title}" onchange={(e) => setMin(c.id, Number(e.currentTarget.value))} />
-								<span class="stepper">
-									<button type="button" aria-label="Fewer days" onclick={() => step(c.id, -1, c.capacity)}>−</button>
-									<b class="num">{Math.abs(takes[c.id] ?? 0)}</b>
-									<button type="button" aria-label="More days" onclick={() => step(c.id, 1, c.capacity)} disabled={target > 0 && (takes[c.id] ?? 0) >= c.capacity}>+</button>
-								</span>
-							</div>
-						{:else}
-							<div class="take-r"><span class="muted">No unlocked task can give days here.</span></div>
-						{/each}
-						<div class="take-foot">
-							<button type="button" class="btn sm" onclick={evenly} disabled={!candidates.length}>Distribute evenly</button>
-							<span class:bad={Math.abs(target) - Math.abs(assigned) !== 0}>
-								<b class="num">{Math.abs(target) - Math.abs(assigned)}</b> of {Math.abs(target)} day(s) unassigned
-							</span>
-						</div>
-					</div>
-				{/if}
+				{#if mode === 'take' && showTakes}{@render takeTable()}{/if}
 				<label class="opt" class:on={mode === 'only'}>
 					<input type="radio" name="mode" value="only" bind:group={mode} />
 					<span>

@@ -99,11 +99,15 @@
 			const b = plan.task(dep.to);
 			if (!a?.end || !b?.start || rowsY[a.id] === undefined || rowsY[b.id] === undefined) continue;
 			const x1 = scale.x(a.end) + scale.px;
-			const y1 = rowsY[a.id] + RH / 2;
+			// leave the predecessor from the bottom of its bar and run along the bottom of its row: the label sits
+			// in the middle of the row, and a line through it reads as strikethrough
+			const sx = Math.max(scale.x(a.start ?? a.end) + 1, x1 - 4);
+			const yBar = rowsY[a.id] + 21;
+			const yRun = rowsY[a.id] + RH - 3;
 			const x2 = scale.x(b.start);
 			const y2 = rowsY[b.id] + RH / 2;
 			const mid = x2 - 8 > x1 + 6 ? x2 - 8 : x1 + 8;
-			out.push({ d: `M${x1} ${y1} H${mid} V${y2} H${x2}`, x: x2, y: y2, bad: toDay(b.start) < toDay(a.end) + dep.lag });
+			out.push({ d: `M${sx} ${yBar} V${yRun} H${mid} V${y2} H${x2}`, x: x2, y: y2, bad: toDay(b.start) < toDay(a.end) + dep.lag });
 		}
 		return out;
 	});
@@ -753,9 +757,10 @@
 	.g-heat {
 		position: sticky;
 		bottom: 0;
-		z-index: 7;
+		z-index: 10; /* above the sticky label column and the bars, so no row text shows through its labels */
 		background: var(--bg);
 		border-top: 1px solid var(--line-2);
+		box-shadow: 0 -6px 8px -6px rgba(0, 0, 0, 0.14);
 		padding: 3px 0;
 	}
 	.g-layers,

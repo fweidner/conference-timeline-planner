@@ -35,8 +35,10 @@
 	});
 	const others = $derived(live.others(id));
 	let drawerEl = $state<HTMLElement>();
-	/** Sizes a textarea to its text (browsers with field-sizing do it by themselves; this covers the rest). */
+	/** Sizes a textarea to its text where CSS can't (field-sizing: content keeps it right on every reflow, e.g. when the font loads). */
+	const autoSized = typeof CSS !== 'undefined' && CSS.supports('field-sizing', 'content');
 	const fit = (el: HTMLTextAreaElement) => {
+		if (autoSized) return;
 		el.style.height = 'auto';
 		el.style.height = el.scrollHeight + (el.offsetHeight - el.clientHeight) + 'px'; // plus the borders
 	};
@@ -434,6 +436,8 @@
 		letter-spacing: -0.01em;
 		resize: none;
 		overflow: hidden;
+		field-sizing: content;
+		flex-shrink: 0; /* the drawer body is a scrolling flex column: without this, a tall drawer squeezes the title and cuts it off */
 		overflow-wrap: anywhere; /* a long word still wraps, but words break only when they must */
 		line-height: 1.3;
 		font-family: inherit;

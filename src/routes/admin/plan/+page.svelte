@@ -65,13 +65,13 @@
 			<div class="actions"><button class="btn">Add</button></div>
 		</form>
 
-		<h2>After the conference: archive and purge</h2>
-		<p class="hint">Removes the change log and snapshots from before a date you choose (privacy: keep personal data only as long as needed). Download a <a href="/admin/export">JSON backup</a> of the plan first. Tasks are kept.</p>
+		<h2>After the conference: purge old history</h2>
+		<p class="hint">Removes the change log and snapshots from before a date you choose (privacy: keep personal data only as long as needed). Nothing is kept: download a <a href="/admin/export">JSON backup</a> of the plan first if you need one. Tasks are kept. The purge itself is logged.</p>
 		{#if form?.purged}<div class="notice ok" role="status">{form.purged}</div>{/if}
 		<form class="card addrow purge" method="POST" action="?/purge" use:enhance>
 			<div class="field"><label for="pb">Remove everything before</label><input class="input" id="pb" name="before" type="date" required /></div>
 			<div class="field"><label for="pc">Type “{d.plan.name}” to confirm</label><input class="input" id="pc" name="confirm" autocomplete="off" required /></div>
-			<div class="actions"><button class="btn danger">Archive and purge</button></div>
+			<div class="actions"><button class="btn danger">Purge</button></div>
 		</form>
 
 		<h2>Holidays</h2>

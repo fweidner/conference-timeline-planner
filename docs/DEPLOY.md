@@ -85,4 +85,4 @@ Uberspace's own backups also cover the home directory. Note that `~/logs` is exc
 
 - Data stays on Uberspace (Germany). The app makes no third-party requests: fonts and scripts are self-hosted, and a strict CSP is set.
 - Web access logs are off by default on Uberspace. Leave them off, or note them in the privacy notice if you turn them on.
-- After the conference: **Admin → Plan settings → Archive and purge**, after downloading the JSON backup.
+- After the conference: **Admin → Plan settings → Purge**, after downloading the JSON backup (the purge keeps no copy).

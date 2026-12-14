@@ -1,11 +1,13 @@
 import type { RequestHandler } from './$types';
 import { body, handle, userId } from '#lib/server/api.ts';
 import { ChangeError, commit, nextPhaseId, type NewTask, type Op } from '#lib/server/changes.ts';
-import { currentPlan, listPhases, listRoles, listTasks, nextTaskId } from '#lib/server/plan.ts';
+import { currentPlan, listDeps, listPhases, listRoles, listTasks, nextTaskId } from '#lib/server/plan.ts';
+import { planReimportUpdates } from '#lib/core/reimport.ts';
 import { convertRows, splitDuplicates, TARGETS, type Cell, type Mapping } from '#lib/core/importer.ts';
 import { PHASE_COLORS } from '#lib/core/types.ts';
 
-type B = { rows: Cell[][]; headerRow: number; mapping: Mapping; source: string };
+/** update: apply the sheet's values to the items the plan already has, instead of skipping them. */
+type B = { rows: Cell[][]; headerRow: number; mapping: Mapping; source: string; update?: boolean };
 
 /** Converts on the server (never trusting the client's preview) and creates all items as one undoable action. */
 export const POST: RequestHandler = async (event) => {
@@ -21,8 +23,12 @@ export const POST: RequestHandler = async (event) => {
 		const converted = convertRows(b.rows, b.mapping, { headerRow: b.headerRow, roles, defaultPhase: 'Imported' });
 		const problems = converted.problems;
 		// rows the plan already has (e.g. re-importing our own export) are skipped, never added twice
-		const { fresh: items, duplicates } = splitDuplicates(converted.items, listTasks(plan.id), listPhases(plan.id));
-		if (!items.length) throw new ChangeError(duplicates.length ? 'Every row is already in the plan: nothing to import.' : 'Nothing to import.', 'invalid');
+		const existing = listTasks(plan.id);
+		const { fresh: items, duplicates } = splitDuplicates(converted.items, existing, listPhases(plan.id));
+		// ...or, if asked, updated with the sheet's values (dates through the engine, only that item moving)
+		const upd = b.update ? planReimportUpdates(duplicates, { tasks: existing, deps: listDeps(plan.id), phases: listPhases(plan.id), anchorTaskId: plan.anchorTaskId }) : null;
+		const updates = (upd?.updates ?? []).filter((u) => Object.keys(u.patch).length || u.dates || u.newPhase);
+		if (!items.length && !updates.length) throw new ChangeError(duplicates.length ? 'Every row is already in the plan: nothing to import.' : 'Nothing to import.', 'invalid');
 
 		// phases by name; unknown ones are created before the Hand-offs lane, in the same undoable action
 		const phases = listPhases(plan.id);
@@ -31,7 +37,7 @@ export const POST: RequestHandler = async (event) => {
 		let phaseId = nextPhaseId();
 		const created: string[] = [];
 		const phaseOps: Op[] = [];
-		for (const it of items) {
+		for (const it of [...items, ...updates.filter((u) => u.newPhase).map((u) => ({ phase: u.newPhase! }))]) {
 			const k = it.phase.toLowerCase();
 			if (!byName.has(k)) {
 				const id = phaseId++;
@@ -71,7 +77,23 @@ export const POST: RequestHandler = async (event) => {
 			};
 			return { op: 'create' as const, task };
 		});
-		const res = commit(uid, 'import', `Imported ${items.length} items from ${source}`, [...phaseOps, ...ops]);
-		return { imported: items.length, skipped: duplicates.length, problems: problems.length, phasesCreated: created, actionId: res.actionId };
+		const byIdNow = new Map(existing.map((t) => [t.id, t]));
+		const updateOps: Op[] = updates.map((u) => ({
+			op: 'update',
+			id: u.taskId,
+			version: byIdNow.get(u.taskId)!.version,
+			patch: { ...u.patch, ...(u.newPhase ? { phaseId: byName.get(u.newPhase.toLowerCase())! } : {}), ...(u.dates ?? {}) }
+		}));
+		const what = [items.length ? `Imported ${items.length} item${items.length === 1 ? '' : 's'}` : '', updates.length ? `updated ${updates.length} item${updates.length === 1 ? '' : 's'}` : ''].filter(Boolean).join(', ');
+		const res = commit(uid, 'import', `${what[0].toUpperCase()}${what.slice(1)} from ${source}`, [...phaseOps, ...ops, ...updateOps]);
+		return {
+			imported: items.length,
+			updated: updates.length,
+			skipped: duplicates.length - updates.length,
+			broken: upd?.broken.length ?? 0,
+			problems: problems.length,
+			phasesCreated: created,
+			actionId: res.actionId
+		};
 	});
 };

@@ -27,7 +27,7 @@
 	<ul>
 		<li>Sessions expire after 30 days without use.</li>
 		<li>Access requests that aren't approved within 30 days are deleted.</li>
-		<li>After the conference, an admin can archive the plan and purge the change log and snapshots.</li>
+		<li>After the conference, an admin can purge the change log and snapshots from before a chosen date (the purge itself is logged: who, when, how much).</li>
 		<li>When you delete your account, it is removed at once, and your past edits show as "deleted user".</li>
 	</ul>
 

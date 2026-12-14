@@ -124,9 +124,15 @@
 	}
 	.head {
 		display: flex;
+		flex-wrap: wrap; /* the Undo button repeats the last change's summary: on a phone it goes below */
 		justify-content: space-between;
 		align-items: flex-start;
-		gap: 20px;
+		gap: 12px 20px;
+	}
+	.head .btn {
+		white-space: normal;
+		text-align: left;
+		max-width: 100%;
 	}
 	h1 .id {
 		font-size: 13px;
@@ -134,11 +140,14 @@
 	}
 	.item {
 		display: grid;
-		grid-template-columns: 26px 1fr auto;
+		grid-template-columns: 26px minmax(0, 1fr) auto;
 		gap: 12px;
 		padding: 12px 0;
 		border-bottom: 1px solid var(--line);
 		font-size: 13px;
+	}
+	.what {
+		overflow-wrap: anywhere;
 	}
 	.item.undone .what {
 		color: var(--ink-3);
@@ -182,5 +191,23 @@
 	}
 	.arrow {
 		color: var(--ink-3);
+	}
+	/* phones: the time goes under the entry, and each change shows the item on its own line, then field: old → new */
+	@media (max-width: 600px) {
+		.item {
+			grid-template-columns: 26px minmax(0, 1fr);
+		}
+		.when {
+			grid-column: 2;
+			margin-top: -6px;
+		}
+		.sub-grid {
+			grid-template-columns: 70px minmax(0, 1fr) 14px minmax(0, 1fr);
+		}
+		.sub-grid .t {
+			grid-column: 1 / -1;
+			margin-top: 4px;
+			font-weight: 500;
+		}
 	}
 </style>

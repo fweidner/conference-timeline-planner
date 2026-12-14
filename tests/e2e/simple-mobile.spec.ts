@@ -87,3 +87,16 @@ test('tablet (800 px): the chart shows, read-only, without page-level sideways s
 	await expect(page.getByRole('button', { name: 'Item', exact: true })).toHaveCount(0);
 	expect(await sidewaysScroll(page)).toBe(0);
 });
+
+test('phone: the Changes page fits, even with long entries and field changes', async ({ page }) => {
+	await login(page);
+	// a change with a long, unbroken summary and several field changes
+	const id = await page.evaluate(async () => (await (await fetch('/api/tasks', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ task: { title: 'Phone-log-item-with-a-very-long-unbroken-title-that-goes-on-and-on', phaseId: 1 } }) })).json()).tasks[0].id);
+	await page.evaluate(async (id) => fetch(`/api/tasks/${id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ patch: { notes: 'x'.repeat(80), done: true }, summary: 'Edited Phone-log-item-with-a-very-long-unbroken-title-that-goes-on-and-on (notes, done)' }) }), id);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/log');
+	await page.waitForLoadState('networkidle');
+	const x = await page.evaluate(() => { scrollTo(400, 0); return scrollX; });
+	expect(x).toBe(0);
+	await expect(page.getByRole('button', { name: /^Undo/ })).toBeInViewport();
+});

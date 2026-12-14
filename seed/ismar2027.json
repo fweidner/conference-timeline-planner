@@ -280,7 +280,7 @@
    "workload": 3,
    "track": "both",
    "review_flags": [
-    "New (supercommittee). Alongside the IPC invitations; adjust if wrong."
+    "New (supercommittee). Alongside the IPC invitations."
    ],
    "kind": "task",
    "pinned": false,
@@ -1188,7 +1188,7 @@
    "workload": 3,
    "track": "both",
    "review_flags": [
-    "New (supercommittee). Dates are a first guess: between Reviews Due (16 May) and the rebuttal (23 May); adjust if wrong."
+    "New (supercommittee). Between Reviews Due (16 May) and the rebuttal (23 May)."
    ],
    "kind": "task",
    "pinned": false,
@@ -1312,7 +1312,7 @@
    "workload": 3,
    "track": "both",
    "review_flags": [
-    "New (supercommittee). Between Rebuttal Due (30 May) and the recommendations (6 Jun); adjust if wrong."
+    "New (supercommittee). Between Rebuttal Due (30 May) and the recommendations (6 Jun)."
    ],
    "kind": "task",
    "pinned": false,
@@ -1407,7 +1407,7 @@
    "workload": 4,
    "track": "both",
    "review_flags": [
-    "New (supercommittee). Runs alongside t068 (APC/PC quality check), before the PC meeting and the Final Decision (21 Jun); adjust if wrong."
+    "New (supercommittee). Runs alongside t068 (APC/PC quality check), before the PC meeting and the Final Decision (21 Jun)."
    ],
    "kind": "task",
    "pinned": false,

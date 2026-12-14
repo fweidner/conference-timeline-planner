@@ -7,6 +7,7 @@ import { createUser } from '../../src/lib/server/users.ts';
 import { commit, lastUndoable, listLog, undoLast } from '../../src/lib/server/changes.ts';
 import { loadPlanData } from '../../src/lib/server/plan.ts';
 import { createSnapshot, listSnapshots, purgeBefore } from '../../src/lib/server/snapshots.ts';
+import { purgeHistory } from '../../src/lib/server/planadmin.ts';
 import { readXlsx, writeCSV, writeXlsx } from '../../src/lib/server/sheets.ts';
 import { convertRows, guessMapping } from '../../src/lib/core/importer.ts';
 import { parseCSV } from '../../src/lib/core/csv.ts';
@@ -25,7 +26,7 @@ beforeEach(async () => {
 	u = await createUser({ username: 'alice', password: 'longenough1', isAdmin: true });
 });
 
-describe('archive and purge', () => {
+describe('purge', () => {
 	/** Two old actions and an old snapshot, then a newer action and snapshot. */
 	function history() {
 		const a1 = commit(u, 'edit', 'old 1', [{ op: 'update', id: 't005', patch: { title: 'Old 1' } }]).actionId;
@@ -76,6 +77,15 @@ describe('archive and purge', () => {
 		db().prepare('UPDATE change_actions SET at = ? WHERE id = ?').run(OLD, a);
 		purgeBefore(CUT);
 		expect(listLog({ limit: 200 }).find((x) => x.id === undo)).toMatchObject({ kind: 'undo', undoOf: null });
+	});
+
+	it('the admin purge logs itself (who, how much, before when), and Undo does not offer it', () => {
+		history();
+		const r = purgeHistory(u, CUT);
+		const log = listLog({ limit: 200 });
+		expect(log[0]).toMatchObject({ kind: 'settings', user: 'alice', summary: `Purged ${r.actions} change-log entries and ${r.snapshots} snapshot from before ${CUT}`, undone: false });
+		expect(lastUndoable(u)!.summary, 'Undo still offers the newer edit, not the purge').toBe('new');
+		expect(() => purgeHistory(u, 'not a date')).toThrow(/Choose a date/);
 	});
 
 	it('a date before everything removes nothing', () => {

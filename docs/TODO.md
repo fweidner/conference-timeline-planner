@@ -21,8 +21,8 @@ tasks were dropped by decision.
   database: n005 PC invites the SPC (13–20 Jan 2027), n006 review quality before the rebuttal (17–22 May),
   n007 post-rebuttal reviews (31 May–5 Jun), n008 meta-reviews before the final decision (7–13 Jun), with the
   dependencies in `seed/ismar2027.json`.
-- [ ] Check those dates with the committee: they are first guesses (each carries a "New … adjust if wrong" review
-  flag), and the split with "Quality-check reviews and meta-reviews" (APC/PC) needs agreeing. --> remove "adjust is wrong"
+- [x] Check those dates with the committee: they are first guesses (each carries a "New … adjust if wrong" review
+  flag), and the split with "Quality-check reviews and meta-reviews" (APC/PC) needs agreeing. --> remove "adjust is wrong". **Done (F_24):** the four flags now just say where each task sits.
 
 ## Features
 

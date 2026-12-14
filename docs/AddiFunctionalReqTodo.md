@@ -1,0 +1,7 @@
+- have a SC role (supercommittee). 
+- SC does: 
+    - check review quality before rebuttal
+    - checks meta reviews for final decision
+    - checks if all post-rebuttal reviews are of quality
+- having an SC requries PC to decide on and invite SC members
+- move tasks up / down an across phases via drag and drop.

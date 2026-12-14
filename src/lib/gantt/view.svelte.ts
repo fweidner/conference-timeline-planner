@@ -1,5 +1,6 @@
 /** What the timeline shows: zoom, mode, filters, layers, selection. Saved per user where the brief asks. */
 import { NO_FILTERS, type Filters } from '../core/filters.ts';
+import { isISODate, weekStart } from '../core/dates.ts';
 import { plan } from '../client/plan.svelte.ts';
 import type { UserPrefs } from '../server/auth.ts';
 import { LABEL_DEFAULT, LABEL_MAX, LABEL_MIN, type Zoom } from './scale.ts';
@@ -57,6 +58,19 @@ class ViewState {
 		this.labelWidth = Math.min(LABEL_MAX, Math.max(LABEL_MIN, prefs.labelWidth ?? LABEL_DEFAULT));
 		// a user's roles set their default filter
 		if (!this.#filtersSet) this.#filters = { ...NO_FILTERS, roles: [...roles] };
+	}
+
+	/**
+	 * Filters from a bookmarked link (/timeline?week=2027-03-01&role=PC,APC), as a heatmap cell makes them.
+	 * Unknown roles are ignored; a link without a valid week changes nothing.
+	 */
+	applyUrl(params: { get(name: string): string | null }, knownRoles: string[]): void {
+		const week = params.get('week');
+		if (!week || !/^\d{4}-\d{2}-\d{2}$/.test(week) || !isISODate(week)) return;
+		const roles = (params.get('role') ?? '').split(',').filter((r) => knownRoles.includes(r));
+		this.mode = 'full';
+		this.filters = { ...NO_FILTERS, roles, week: weekStart(week) };
+		this.focusDate = week;
 	}
 
 	/** Persists zoom, mode, layer toggles and the item column width (debounced). */

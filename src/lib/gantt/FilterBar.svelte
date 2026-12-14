@@ -8,7 +8,9 @@
 	import Icon from '#lib/ui/Icon.svelte';
 
 	const f = $derived(view.filters);
-	const set = (patch: Partial<typeof view.filters>) => (view.filters = { ...view.filters, ...patch });
+	const set = (patch: Partial<typeof view.filters>) => {
+		view.filters = { ...view.filters, ...patch };
+	};
 	const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 	const phaseName = (id: number) => plan.phase(id)?.name ?? '';
 </script>

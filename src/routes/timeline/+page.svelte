@@ -18,11 +18,31 @@
 	import { addDays } from '#lib/core/dates.ts';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { page } from '$app/state';
+	import { replaceState } from '$app/navigation';
 
 	let { data } = $props();
+	let urlApplied = false;
 	$effect.pre(() => {
 		plan.init(data.planData, data.undo);
+		if (!urlApplied) {
+			urlApplied = true;
+			view.applyUrl(page.url.searchParams, data.planData?.roles.map((r) => r.code) ?? []);
+		}
 		view.load(data.prefs, data.roles);
+	});
+	// keep the address in step with a week filter, so the view can be bookmarked or reloaded
+	$effect(() => {
+		const { week, roles } = view.filters;
+		const u = new URL(location.href);
+		if (week) {
+			u.searchParams.set('week', week);
+			if (roles.length) u.searchParams.set('role', roles.join(','));
+			else u.searchParams.delete('role');
+		} else {
+			u.searchParams.delete('week');
+			u.searchParams.delete('role');
+		}
+		if (u.href !== location.href) replaceState(u, page.state);
 	});
 
 	const today = todayLocal();
@@ -64,6 +84,13 @@
 		}
 	});
 	const open = (id: string) => (view.drawerId = id);
+	/** The drawer and the Checks panel share one side column: showing Checks closes the drawer. */
+	function toggleChecks() {
+		if (view.drawerId) {
+			view.drawerId = null;
+			view.checksOpen = true;
+		} else view.checksOpen = !view.checksOpen;
+	}
 	function newItem() {
 		const sel = view.selected ? plan.task(view.selected) : null;
 		const phaseId = sel?.phaseId ?? plan.data?.phases.find((p) => !p.isHandoff)?.id;
@@ -165,7 +192,7 @@
 			<span class="spacer"></span>
 			{#if view.mode === 'full'}
 				<LayerPanel />
-				<button class="btn" aria-pressed={view.checksOpen} onclick={() => (view.checksOpen = !view.checksOpen)}>
+				<button class="btn" aria-pressed={view.checksOpen} onclick={toggleChecks}>
 					<Icon name="alert" /> Checks <span class="count" class:warn={serious > 0} class:ok={issues.length === 0}>{issues.length}</span>
 				</button>
 			{/if}

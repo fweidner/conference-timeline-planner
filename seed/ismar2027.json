@@ -34,9 +34,14 @@
    "description": "Journal side: approval of accepted papers for TVCG."
   },
   {
-   "code": "SC",
+   "code": "STC",
    "name": "Steering Committee",
    "description": "Oversight; consulted on policy, such as conflicts of interest."
+  },
+  {
+   "code": "SPC",
+   "name": "Supercommittee",
+   "description": "Checks the quality of reviews before the rebuttal, of post-rebuttal reviews, and of meta-reviews before the final decision. Chosen and invited by the PC."
   }
  ],
  "phases": [
@@ -257,6 +262,36 @@
    "checklist": [],
    "links": [],
    "recurrence": null
+  },
+  {
+   "id": "n005",
+   "source_row": null,
+   "phase": "Prepare",
+   "title": "Decide on and invite the supercommittee (SPC) members",
+   "roles": [
+    "PC"
+   ],
+   "start": "2027-01-13",
+   "end": "2027-01-20",
+   "done": false,
+   "depends_on": [],
+   "notes": "Choose the supercommittee members, invite them, and give them access in PCS. They check review quality before the rebuttal, post-rebuttal reviews, and meta-reviews before the final decision (n006, n007, n008).",
+   "pcs_note": null,
+   "workload": 3,
+   "track": "both",
+   "review_flags": [
+    "New (supercommittee). Alongside the IPC invitations; adjust if wrong."
+   ],
+   "kind": "task",
+   "pinned": false,
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null,
+   "offset_start": -61,
+   "offset_end": -54
   },
   {
    "id": "t013",
@@ -503,7 +538,7 @@
    "title": "Agree conflict-of-interest handling for chairs' and APCs' own submissions",
    "roles": [
     "TPC",
-    "SC"
+    "STC"
    ],
    "start": "2027-03-01",
    "end": "2027-03-05",
@@ -514,7 +549,7 @@
    "workload": 3,
    "track": "both",
    "review_flags": [
-    "New. Must be settled before assignment to APCs on 16 Mar. SC added as the usual escalation point; adjust if wrong."
+    "New. Must be settled before assignment to APCs on 16 Mar. steering committee (STC) added as the usual escalation point; adjust if wrong."
    ],
    "kind": "task",
    "pinned": false,
@@ -1134,6 +1169,39 @@
    "recurrence": null
   },
   {
+   "id": "n006",
+   "source_row": null,
+   "phase": "Review - Review",
+   "title": "SPC: check review quality before the rebuttal",
+   "roles": [
+    "SPC"
+   ],
+   "start": "2027-05-17",
+   "end": "2027-05-22",
+   "done": false,
+   "depends_on": [
+    "t058",
+    "n005"
+   ],
+   "notes": "The supercommittee reads a sample of the reviews (and every review flagged as short or off-topic) and asks for fixes before authors see them in the rebuttal. Runs alongside the APCs chasing incomplete reviews (t060).",
+   "pcs_note": null,
+   "workload": 3,
+   "track": "both",
+   "review_flags": [
+    "New (supercommittee). Dates are a first guess: between Reviews Due (16 May) and the rebuttal (23 May); adjust if wrong."
+   ],
+   "kind": "task",
+   "pinned": false,
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null,
+   "offset_start": 63,
+   "offset_end": 68
+  },
+  {
    "id": "t062",
    "source_row": 62,
    "phase": "Review - Rebuttal",
@@ -1145,7 +1213,8 @@
    "end": "2027-05-30",
    "done": false,
    "depends_on": [
-    "t060"
+    "t060",
+    "n006"
    ],
    "notes": null,
    "pcs_note": null,
@@ -1224,6 +1293,39 @@
    "recurrence": null
   },
   {
+   "id": "n007",
+   "source_row": null,
+   "phase": "Review - Rebuttal",
+   "title": "SPC: check that all post-rebuttal reviews are of good quality",
+   "roles": [
+    "SPC"
+   ],
+   "start": "2027-05-31",
+   "end": "2027-06-05",
+   "done": false,
+   "depends_on": [
+    "t063",
+    "n005"
+   ],
+   "notes": "During the discussion: every review updated after the rebuttal is read for tone and substance, so the recommendations rest on sound reviews.",
+   "pcs_note": null,
+   "workload": 3,
+   "track": "both",
+   "review_flags": [
+    "New (supercommittee). Between Rebuttal Due (30 May) and the recommendations (6 Jun); adjust if wrong."
+   ],
+   "kind": "task",
+   "pinned": false,
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null,
+   "offset_start": 77,
+   "offset_end": 82
+  },
+  {
    "id": "t066",
    "source_row": 66,
    "phase": "Review - Rebuttal",
@@ -1233,7 +1335,8 @@
    "end": "2027-06-06",
    "done": false,
    "depends_on": [
-    "t065"
+    "t065",
+    "n007"
    ],
    "notes": "high workload for APC, PCC in this phase | APC: Discussion finished, Meta reviews due, Meta review chasing, Emergency reviews, Meta review quality check; Involve in initial recommendation discussion?",
    "pcs_note": "Phase: Meeting  (M) to check initial recommendations, quality, etc.",
@@ -1268,7 +1371,7 @@
    "depends_on": [
     "t066"
    ],
-   "notes": "Merged from three overlapping 2026 tasks: review quality sign-off, meta-review quality checks, conference-or-journal decision.",
+   "notes": "Merged from three overlapping 2026 tasks: review quality sign-off, meta-review quality checks, conference-or-journal decision. The supercommittee signs off meta-review quality afterwards (n008).",
    "pcs_note": null,
    "workload": 4,
    "track": "both",
@@ -1285,6 +1388,39 @@
    "recurrence": null
   },
   {
+   "id": "n008",
+   "source_row": null,
+   "phase": "Review - Rebuttal",
+   "title": "SPC: check meta-reviews before the final decision",
+   "roles": [
+    "SPC"
+   ],
+   "start": "2027-06-07",
+   "end": "2027-06-13",
+   "done": false,
+   "depends_on": [
+    "t066",
+    "n005"
+   ],
+   "notes": "Split with t068: the APCs and PCs check the meta-reviews first and chase missing recommendations; the supercommittee then signs off their quality before the PC meeting.",
+   "pcs_note": null,
+   "workload": 4,
+   "track": "both",
+   "review_flags": [
+    "New (supercommittee). Runs alongside t068 (APC/PC quality check), before the PC meeting and the Final Decision (21 Jun); adjust if wrong."
+   ],
+   "kind": "task",
+   "pinned": false,
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null,
+   "offset_start": 84,
+   "offset_end": 90
+  },
+  {
    "id": "t073",
    "source_row": 73,
    "phase": "Review - Rebuttal",
@@ -1298,7 +1434,8 @@
    "end": "2027-06-17",
    "done": false,
    "depends_on": [
-    "t068"
+    "t068",
+    "n008"
    ],
    "notes": "extremly high workload for PCC, APC and TVCG liason;\n\npotential high workload for APC",
    "pcs_note": null,
@@ -1417,7 +1554,9 @@
    "start": "2027-06-21",
    "end": "2027-06-21",
    "done": false,
-   "depends_on": [],
+   "depends_on": [
+    "n008"
+   ],
    "notes": "This is an internal deadline. We could potentially inform authors a few days after",
    "pcs_note": null,
    "workload": 3,

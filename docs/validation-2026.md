@@ -41,7 +41,7 @@ Result: `seed/ismar2027.json`, simplified on 13 Dec 2026 from 94 to 59 items (se
 All new items carry a review flag in the seed.
 
 - **Confirm journal (TVCG) vs conference track timing:** 14-18 Dec 2026, TPC and TVCG. It has to be settled before the CfP goes out on 23 Dec.
-- **Conflict-of-interest handling for chairs' and APCs' own submissions:** 1-5 Mar 2027, TPC and SC. Must be done before assignment to APCs on 16 Mar.
+- **Conflict-of-interest handling for chairs' and APCs' own submissions:** 1-5 Mar 2027, TPC and STC. Must be done before assignment to APCs on 16 Mar.
 - **Similarity / plagiarism and dual-submission screening:** 16-19 Mar 2027, TPC and APC. Runs alongside the desk-reject recommendations and feeds into processing them.
 - **Best-paper nominations:** 17-20 Jun 2027 (placeholder).
 - **Hand-offs:**
@@ -94,9 +94,9 @@ Merging t007 also dropped the external contact's name from the seed.
 - **TPC**, Technical Program Chairs: interface with the steering committee, TVCG and the other chairs only.
 - **PC**, now **Paper Chairs** (before: the IPC): run most of the process (PCS, the IPC, the APCs) and make the decisions.
 - **APC**, Associate Program Chairs: support the heavy-workload steps, such as review checks, desk and early rejects, and chasing.
-- **TVCG** and **SC** are unchanged.
+- **TVCG** and the steering committee are unchanged (the steering committee's code is `STC` since F_20; it was `SC`).
 
-Milestones (deadlines and hand-off dates) carry no roles, workload or message: they concern everyone and stay visible under every role filter (owner's decision, 13 Dec 2026). Roles were reassigned to match. TPC keeps the items that face the SC, TVCG or other chairs: the conflict-of-interest policy, the TVCG items, the IPC list for the web chairs and the hand-offs. APC takes the screening, the desk-reject recommendations, the chasing and the quality checks, together with PC where a decision follows. The IPC's own review periods are PC and APC, as they are monitored and chased. The authors' periods and the conference itself have no role. Everything else is PC.
+Milestones (deadlines and hand-off dates) carry no roles, workload or message: they concern everyone and stay visible under every role filter (owner's decision, 13 Dec 2026). Roles were reassigned to match. TPC keeps the items that face the steering committee (STC), TVCG or other chairs: the conflict-of-interest policy, the TVCG items, the IPC list for the web chairs and the hand-offs. APC takes the screening, the desk-reject recommendations, the chasing and the quality checks, together with PC where a decision follows. The IPC's own review periods are PC and APC, as they are monitored and chased. The authors' periods and the conference itself have no role. Everything else is PC.
 
 ## Phases (13 Dec 2026)
 

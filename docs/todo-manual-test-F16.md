@@ -86,4 +86,4 @@ This follows Anthropic's published model guidance; it has not been measured on t
 
 ## Not tested yet
 
-- [ ] Archive and purge (it wipes the plan; test on a throwaway database), Export, Access & privacy, iCal feeds, snapshots, Print/import, Simple view, mobile layout.
+Moved to [AddiFunctionalReqTodo.md](AddiFunctionalReqTodo.md#manual-tests-still-to-do-from-the-f_16-manual-test) as separate to-dos: archive and purge, export, access and privacy, iCal feeds, snapshots, print and import, Simple view, mobile layout.

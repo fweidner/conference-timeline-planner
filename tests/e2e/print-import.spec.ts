@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { login } from './helpers.ts';
 
-// Print (A4 / A3 landscape) and spreadsheet import (manual test list: AddiFunctionalReqTodo.md).
+// Print (A4 / A3 landscape) and spreadsheet import (from the F_16 manual-test list).
 
 const printable = (mm: number) => Math.floor(((mm - 16) * 96) / 25.4); // landscape width at 96 dpi, 8 mm margins
 

@@ -1,0 +1,39 @@
+# To-do
+
+What is still open after the F_16 manual test and the follow-up rounds (F_17–F_22, merged 14 Dec 2026).
+Finished items are in the git history; the to-do lists they came from (`todo-manual-test-F16.md`,
+`AddiFunctionalReqTodo.md`) were removed. Keyboard/accessibility polish and drag-and-drop reordering of
+tasks were dropped by decision.
+
+## Decisions
+
+- [ ] **Archive and purge keeps no copy.** Admin → Plan → "Archive and purge" only deletes the change log and
+  snapshots older than a date. Either download them first (for example as one JSON file), or rename the button
+  to "Purge" so it doesn't promise an archive.
+- [ ] **A purge leaves no trace.** Afterwards Changes says "No changes yet", with no record of who purged what.
+  Log it as a settings entry ("Removed N change-log entries and M snapshots from before …")?
+
+## Live plan (after the next deploy)
+
+- [ ] Migrations 008 and 009 run on deploy: check that the steering committee shows as `STC` (tasks, users'
+  roles, calendar feeds) and that the `SPC` role is there.
+- [ ] Add the four supercommittee tasks to the live plan; they are only in the seed, which loads into an empty
+  database: n005 PC invites the SPC (13–20 Jan 2027), n006 review quality before the rebuttal (17–22 May),
+  n007 post-rebuttal reviews (31 May–5 Jun), n008 meta-reviews before the final decision (7–13 Jun), with the
+  dependencies in `seed/ismar2027.json`.
+- [ ] Check those dates with the committee: they are first guesses (each carries a "New … adjust if wrong" review
+  flag), and the split with "Quality-check reviews and meta-reviews" (APC/PC) needs agreeing.
+
+## Features
+
+- [ ] **SPC invitation message.** Write a message template on n005 once the wording is known.
+- [ ] **Re-import with updates.** Re-importing the tool's own export now skips rows the plan already has. Edits
+  made to those rows in the spreadsheet are not applied; offer "update" for matched rows if that is wanted.
+
+## Checks by hand
+
+- [ ] **Calendar apps.** Subscribe to a personal feed and the public feed once each in Outlook, Apple Calendar and
+  Google Calendar; check an AoE deadline (all-day, with "= 11:59 UTC on …" in the description) and that a moved
+  date updates. The feeds themselves are tested against RFC 5545 in `tests/e2e/feeds.spec.ts`.
+- [ ] **A real PDF.** Print the timeline to PDF at A4 and A3 landscape and look at it; the tests check the layout
+  in print emulation only (`tests/e2e/print-import.spec.ts`).

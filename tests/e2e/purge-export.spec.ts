@@ -4,7 +4,7 @@ import { login } from './helpers.ts';
 import { readXlsx } from '../../src/lib/server/sheets.ts';
 import { parseCSV } from '../../src/lib/core/csv.ts';
 
-// Archive and purge, and every export, through the real pages (manual test list: AddiFunctionalReqTodo.md).
+// Archive and purge, and every export, through the real pages (from the F_16 manual-test list).
 
 type PlanTask = { id: string; title: string; start: string | null; kind: string };
 const planTasks = (page: Page) => page.evaluate(async () => ((await (await fetch('/api/plan')).json()) as { data: { tasks: PlanTask[] } }).data.tasks);

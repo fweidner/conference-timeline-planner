@@ -1,6 +1,6 @@
 # Manual test protocol: F_16-phases-in-timeline
 
-A by-hand test of phases, the task drawer, filters, rescheduling, keyboard use and create/read/update/delete (CRUD), clicking and typing as a user would. The first part lets anyone repeat the test; the record at the end holds the results of the first run. The fixes are tracked in [todo-manual-test-F16.md](todo-manual-test-F16.md).
+A by-hand test of phases, the task drawer, filters, rescheduling, keyboard use and create/read/update/delete (CRUD), clicking and typing as a user would. The first part lets anyone repeat the test; the record at the end holds the results of the first run. The fixes were made in F_17–F_19 (see the git history); what is still open is in [TODO.md](TODO.md).
 
 ## Run record
 

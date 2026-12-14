@@ -2,7 +2,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { login } from './helpers.ts';
 
-// Access and privacy (manual test list: AddiFunctionalReqTodo.md). Accounts made here have their own names.
+// Access and privacy (from the F_16 manual-test list). Accounts made here have their own names.
 
 const PASSWORD = 'e2e-password-1';
 const PAGES = ['/', '/timeline', '/tasks', '/heatmap', '/log', '/account', '/admin', '/admin/plan', '/admin/export', '/admin/invites', '/feeds', '/snapshots', '/import', '/privacy'];

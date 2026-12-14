@@ -48,4 +48,10 @@
 	.files .btn {
 		justify-self: start;
 	}
+	@media (max-width: 767px) {
+		.files li {
+			grid-template-columns: 1fr;
+			gap: 6px;
+		}
+	}
 </style>

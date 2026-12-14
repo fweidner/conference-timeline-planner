@@ -37,6 +37,8 @@ test('Tasks view: no sideways page scroll at 1440 px', async ({ page }) => {
 	expect(over, 'the page itself does not scroll sideways').toBe(0);
 	const flags = page.locator('tr[data-task] .flags').first();
 	expect(await flags.evaluate((e) => e.scrollWidth <= e.clientWidth + 1), 'Flags are not clipped').toBe(true);
+	const headerAbove = await page.evaluate(() => document.querySelector('table.tasks thead th')!.getBoundingClientRect().bottom <= document.querySelector('tr[data-task]')!.getBoundingClientRect().top + 1);
+	expect(headerAbove, 'the column header sits above the rows, not over them').toBe(true);
 });
 
 test('heatmap: empty cells are not clickable, and the filter is in the address', async ({ page }) => {

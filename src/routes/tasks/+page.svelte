@@ -306,17 +306,34 @@
 	}
 	.search input {
 		width: 240px;
+		max-width: 100%;
+	}
+	@media (max-width: 767px) {
+		.toolbar {
+			flex-wrap: wrap;
+			padding: 10px 12px;
+		}
+		.search {
+			flex: 1 1 100%;
+		}
+		.search input {
+			width: 100%;
+		}
+		.wrap {
+			padding: 0 12px 48px;
+		}
 	}
 	.wrap {
 		padding: 0 24px 64px;
+		position: relative; /* contains absolutely placed bits (screen-reader labels), so they scroll with the table, not the page */
 	}
 	/* narrower windows scroll the table inside its own box, never the whole page (the top bar stays in view) */
 	@media (max-width: 1500px) {
 		.wrap {
 			overflow-x: auto;
 		}
-		.tasks thead th {
-			position: static; /* a sticky header would stick inside the table box, not under the top bar */
+		.wrap .tasks thead th {
+			position: static; /* a sticky header would stick inside the table box, not under the top bar (.wrap: beats the rule below) */
 		}
 	}
 	.tasks {

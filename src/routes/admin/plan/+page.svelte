@@ -121,6 +121,13 @@
 		align-items: end;
 		margin-top: 10px;
 	}
+	/* narrower windows: the form fields wrap into as many columns as fit */
+	@media (max-width: 1023px) {
+		.grid4,
+		.addrow {
+			grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+		}
+	}
 	.small {
 		font-size: 11.5px;
 	}

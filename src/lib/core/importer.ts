@@ -116,8 +116,10 @@ const ROLE_ALIASES: Record<string, string | null> = {
 	'2ac': 'PC',
 	tvcg: 'TVCG',
 	'tvcg liaison': 'TVCG',
-	sc: 'SC',
-	'steering committee': 'SC',
+	// "SC" in older sheets (2026) is the steering committee
+	sc: 'STC',
+	stc: 'STC',
+	'steering committee': 'STC',
 	aut: null,
 	authors: null,
 	rev: null,

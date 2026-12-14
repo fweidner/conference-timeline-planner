@@ -5,7 +5,7 @@ import { convertRows, findHeaderRow, guessMapping, parseDate } from '../../src/l
 import { parseCSV } from '../../src/lib/core/csv.ts';
 import type { PlanData } from '../../src/lib/core/types.ts';
 
-const ROLES = ['TPC', 'APC', 'PC', 'TVCG', 'SC'];
+const ROLES = ['TPC', 'APC', 'PC', 'TVCG', 'STC'];
 const load = async () => {
 	const buf = readFileSync('tests/fixtures/timeline-synthetic.xlsx');
 	const [sheet] = await readXlsx(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));

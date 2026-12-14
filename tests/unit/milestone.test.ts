@@ -7,7 +7,7 @@ describe('making an item a milestone', () => {
 	it('names what it removes', () => {
 		expect(droppedByMilestone(work)).toBeNull();
 		expect(droppedByMilestone({ ...work, roles: ['PC'] })).toBe('its role PC');
-		expect(droppedByMilestone({ ...work, roles: ['PC', 'APC', 'SC'] })).toBe('its roles PC, APC and SC');
+		expect(droppedByMilestone({ ...work, roles: ['PC', 'APC', 'STC'] })).toBe('its roles PC, APC and STC');
 		expect(droppedByMilestone({ roles: ['PC'], workload: 4, messageTemplate: { subject: 's', body: 'b' } })).toBe(
 			'its role PC, its workload (4 · High) and its message template'
 		);

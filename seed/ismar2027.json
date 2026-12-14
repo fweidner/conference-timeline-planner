@@ -34,7 +34,7 @@
    "description": "Journal side: approval of accepted papers for TVCG."
   },
   {
-   "code": "SC",
+   "code": "STC",
    "name": "Steering Committee",
    "description": "Oversight; consulted on policy, such as conflicts of interest."
   }
@@ -503,7 +503,7 @@
    "title": "Agree conflict-of-interest handling for chairs' and APCs' own submissions",
    "roles": [
     "TPC",
-    "SC"
+    "STC"
    ],
    "start": "2027-03-01",
    "end": "2027-03-05",
@@ -514,7 +514,7 @@
    "workload": 3,
    "track": "both",
    "review_flags": [
-    "New. Must be settled before assignment to APCs on 16 Mar. SC added as the usual escalation point; adjust if wrong."
+    "New. Must be settled before assignment to APCs on 16 Mar. steering committee (STC) added as the usual escalation point; adjust if wrong."
    ],
    "kind": "task",
    "pinned": false,

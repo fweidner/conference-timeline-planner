@@ -149,15 +149,15 @@ test('8. The dependency editor says when a new link or lag leaves a dependency b
 	await expect(toasts).toContainText(/Linked · 1 dependency left broken \(see Checks\): “P2 dep item” starts \d+ d before “Paper Submission” ends/);
 	await drawer(page).getByRole('button', { name: 'Remove dependency' }).click();
 
-	// a fine link says nothing; a lag of 400 days breaks it
-	await drawer(page).getByPlaceholder('Add: comes after…').fill('Check IEEE templates');
-	await page.getByRole('option', { name: /Check IEEE templates/ }).first().click();
-	await expect(drawer(page).getByRole('button', { name: /Check IEEE templates/ })).toBeVisible();
+	// a fine link says nothing (the hand-off of the deadline list is on 22 Dec, before the new item); a lag of 400 days breaks it
+	await drawer(page).getByPlaceholder('Add: comes after…').fill('Public deadline list');
+	await page.getByRole('option', { name: /Public deadline list/ }).first().click();
+	await expect(drawer(page).getByRole('button', { name: /Public deadline list/ })).toBeVisible();
 	await expect(toasts.getByText(/left broken/)).toHaveCount(0);
 	const lag = drawer(page).getByRole('spinbutton', { name: 'Lag in days' });
 	await lag.fill('400');
 	await lag.press('Tab');
-	await expect(toasts).toContainText(/Lag saved · 1 dependency left broken \(see Checks\): “P2 dep item” starts \d+ d before “Check IEEE templates and release the CfP” ends \+ 400 d lag/);
+	await expect(toasts).toContainText(/Lag saved · 1 dependency left broken \(see Checks\): “P2 dep item” starts \d+ d before “Public deadline list to web chairs for the CfP page” ends \+ 400 d lag/);
 
 	// its Undo puts the lag back
 	await toasts.getByRole('button', { name: 'Undo' }).last().click();

@@ -31,7 +31,7 @@ A by-hand test of phases, the task drawer, filters, rescheduling, keyboard use a
 5. Keep the browser console and the network log open for the whole run.
 6. Afterwards, stop the server (on Windows, also the `node …vite.js` child process on the port), close the browser, and delete the throwaway database.
 
-Seed facts the expected results below rely on: 8 phases; 58 items, 3 of them unscheduled; the anchor is Paper Submission on 15 Mar 2027; "Rebuttal phase" (t062, 23–30 May) leads into the pinned public milestone "Rebuttal Due" (30 May).
+Seed facts the expected results below rely on (as of the first run, 13 Dec 2026; since 14 Dec the seed has 11 phases and 65 items, see validation-2026.md): 8 phases; 58 items, 3 of them unscheduled; the anchor is Paper Submission on 15 Mar 2027; "Rebuttal phase" (t062, 23–30 May) leads into the pinned public milestone "Rebuttal Due" (30 May).
 
 ## 2. Test cases
 

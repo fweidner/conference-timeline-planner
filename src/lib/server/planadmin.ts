@@ -6,6 +6,7 @@ import { currentPlan } from './plan.ts';
 import { isISODate } from '../core/dates.ts';
 import { ChangeError, commit, nextPhaseId, phaseRow, type Op, type PhasePatch } from './changes.ts';
 import { publish } from './events.ts';
+import { purgeBefore } from './snapshots.ts';
 import { PHASE_COLORS, type ConferenceType } from '../core/types.ts';
 
 function logAdmin(userId: number, summary: string): void {
@@ -167,6 +168,18 @@ export function restoreDefaultHolidays(userId: number): number {
 	})();
 	if (n) logAdmin(userId, `Restored ${n} default holiday${n === 1 ? '' : 's'}`);
 	return n;
+}
+
+/**
+ * Purge (brief §8, "archive and purge"): removes change-log entries and snapshots from before a date. It keeps no
+ * copy, so it is called Purge; download a JSON backup first. The purge itself is logged afterwards, so the log
+ * says who removed what and when.
+ */
+export function purgeHistory(userId: number, before: string): { actions: number; snapshots: number } {
+	need(isISODate(before), 'Choose a date.');
+	const r = purgeBefore(before);
+	logAdmin(userId, `Purged ${r.actions} change-log entr${r.actions === 1 ? 'y' : 'ies'} and ${r.snapshots} snapshot${r.snapshots === 1 ? '' : 's'} from before ${before}`);
+	return r;
 }
 
 export function deleteHoliday(userId: number, id: number): void {

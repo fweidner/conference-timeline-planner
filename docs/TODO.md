@@ -7,11 +7,11 @@ tasks were dropped by decision.
 
 ## Decisions
 
-- [ ] **Archive and purge keeps no copy.** Admin → Plan → "Archive and purge" only deletes the change log and
+- [x] **Archive and purge keeps no copy.** Admin → Plan → "Archive and purge" only deletes the change log and
   snapshots older than a date. Either download them first (for example as one JSON file), or rename the button
-  to "Purge" so it doesn't promise an archive. --> rename to purge
-- [ ] **A purge leaves no trace.** Afterwards Changes says "No changes yet", with no record of who purged what.
-  Log it as a settings entry ("Removed N change-log entries and M snapshots from before …")? --> yes
+  to "Purge" so it doesn't promise an archive. --> rename to purge. **Done (F_24):** the button and heading say Purge; the page, privacy notice and DEPLOY.md say it keeps no copy.
+- [x] **A purge leaves no trace.** Afterwards Changes says "No changes yet", with no record of who purged what.
+  Log it as a settings entry ("Removed N change-log entries and M snapshots from before …")? --> yes. **Done (F_24):** logged as a settings entry (not undoable).
 
 ## Live plan (after the next deploy)
 

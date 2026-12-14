@@ -45,7 +45,7 @@ describe('snapshots', () => {
 		undoLast(u);
 		expect(visible(loadPlanData()!.tasks)).toEqual(changed);
 	});
-	it('archive and purge removes old log entries and snapshots', () => {
+	it('purge removes old log entries and snapshots', () => {
 		createSnapshot(u, 'old');
 		db().prepare(`UPDATE snapshots SET created_at = '2027-01-01T00:00:00.000Z'`).run();
 		db().prepare(`UPDATE change_actions SET at = '2027-01-01T00:00:00.000Z'`).run();

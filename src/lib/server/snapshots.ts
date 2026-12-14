@@ -84,7 +84,7 @@ export function restoreSnapshot(userId: number, id: number): { actionId: number;
 	return { actionId: res.actionId, backupId, changed: ops.length };
 }
 
-/** Admin "archive and purge" (brief §8): removes change-log entries and snapshots older than a date. */
+/** Removes change-log entries and snapshots older than a date (brief §8; admins call purgeHistory, which also logs it). */
 export function purgeBefore(date: string): { actions: number; snapshots: number } {
 	if (!currentPlan()) return { actions: 0, snapshots: 0 };
 	const iso = `${date}T00:00:00.000Z`;

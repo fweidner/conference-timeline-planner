@@ -4,7 +4,7 @@ import { login } from './helpers.ts';
 import { readXlsx } from '../../src/lib/server/sheets.ts';
 import { parseCSV } from '../../src/lib/core/csv.ts';
 
-// Archive and purge, and every export, through the real pages (from the F_16 manual-test list).
+// Purge, and every export, through the real pages (from the F_16 manual-test list).
 
 type PlanTask = { id: string; title: string; start: string | null; kind: string };
 const planTasks = (page: Page) => page.evaluate(async () => ((await (await fetch('/api/plan')).json()) as { data: { tasks: PlanTask[] } }).data.tasks);
@@ -89,14 +89,14 @@ test('Timeline → Print: A4 and A3 landscape scale the chart to the page width;
 	await page.emulateMedia({ media: 'screen' });
 });
 
-test('archive and purge: refuses without the plan name, then removes old log entries and keeps the plan', async ({ page }) => {
+test('purge: refuses without the plan name, removes old log entries, keeps the plan, and logs itself', async ({ page }) => {
 	await login(page);
 	const before = await planTasks(page);
 	await page.goto('/admin/plan');
 	const form = page.locator('form.purge');
 	await form.getByLabel('Remove everything before').fill('2099-01-01');
 	await form.getByLabel(/^Type “ISMAR 2027” to confirm/).fill('ISMAR 2026');
-	await form.getByRole('button', { name: 'Archive and purge' }).click();
+	await form.getByRole('button', { name: 'Purge', exact: true }).click();
 	const err = page.getByRole('alert');
 	await expect(err).toContainText('Type the plan name (ISMAR 2027) to confirm.');
 	await expect(err, 'the refusal is visible where the button was clicked').toBeInViewport();
@@ -105,18 +105,19 @@ test('archive and purge: refuses without the plan name, then removes old log ent
 	// a date before everything removes nothing
 	await form.getByLabel('Remove everything before').fill('2000-01-01');
 	await form.getByLabel(/^Type “ISMAR 2027” to confirm/).fill('ISMAR 2027');
-	await form.getByRole('button', { name: 'Archive and purge' }).click();
+	await form.getByRole('button', { name: 'Purge', exact: true }).click();
 	await expect(page.getByRole('status').filter({ hasText: 'Removed 0 change-log entries and 0 snapshots' })).toBeVisible();
 
 	// tomorrow: the whole log so far goes, the plan stays
 	const tomorrow = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
 	await form.getByLabel('Remove everything before').fill(tomorrow);
 	await form.getByLabel(/^Type “ISMAR 2027” to confirm/).fill('ISMAR 2027');
-	await form.getByRole('button', { name: 'Archive and purge' }).click();
+	await form.getByRole('button', { name: 'Purge', exact: true }).click();
 	await expect(page.getByRole('status').filter({ hasText: /^Removed [1-9]\d* change-log entries/ })).toBeVisible();
-	expect(await logCount(page)).toBe(0);
+	expect(await logCount(page), 'only the purge itself is left').toBe(1);
 	expect((await planTasks(page)).map((t) => [t.id, t.start])).toEqual(before.map((t) => [t.id, t.start]));
 	await page.goto('/log');
-	await expect(page.getByText('No changes yet')).toBeVisible();
-	await expect(page.getByRole('button', { name: /^Undo/ })).toBeDisabled();
+	await expect(page.locator('.item').first()).toContainText(new RegExp(`e2e-admin \\(you\\) · Purged [1-9]\\d* change-log entries and \\d+ snapshots? from before ${tomorrow}`));
+	await expect(page.locator('.item').first()).not.toContainText('undone');
+	await expect(page.getByRole('button', { name: /^Undo/ }), 'a purge cannot be undone').toBeDisabled();
 });

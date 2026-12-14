@@ -15,7 +15,7 @@
 		<li><b>Calendar feeds you create:</b> a name, a filter and a hash of the secret link.</li>
 		<li><b>One cookie:</b> a session cookie that keeps you signed in (HttpOnly, Secure, SameSite=Lax). No analytics, tracking, or third-party cookies.</li>
 	</ul>
-	<p>We don't ask for an email address or your real name. We don't store IP addresses; the login rate limiter keeps them in memory for at most 15 minutes. Tasks are assigned to committee roles, not to people.</p>
+	<p>We don't ask for an email address or your real name. We don't store IP addresses. To slow down password guessing, they are kept in memory only: for about 20 minutes after a sign-in attempt, and about an hour after an access request or the use of an invite link. Tasks are assigned to committee roles, not to people.</p>
 
 	<h2>Why</h2>
 	<p>To organise the conference: share the timeline, track who changed what, and undo mistakes (GDPR Art. 6(1)(f), the committee's legitimate interest in organising the event, and Art. 6(1)(b) for running your account).</p>

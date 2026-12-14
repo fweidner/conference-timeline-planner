@@ -12,15 +12,19 @@ function housekeeping() {
 	try {
 		purgeStalePending();
 		db().prepare('DELETE FROM sessions WHERE expires_at < ?').run(new Date().toISOString());
-		loginByUser.sweep();
-		loginByAddress.sweep();
-		signupByAddress.sweep();
 	} catch (e) {
 		logError('housekeeping', '-', e);
 	}
 }
+/** IP addresses live only in the limiters' memory; dropping them every 5 minutes keeps the privacy notice true. */
+function sweepLimiters() {
+	loginByUser.sweep();
+	loginByAddress.sweep();
+	signupByAddress.sweep();
+}
 housekeeping();
 setInterval(housekeeping, 60 * 60_000).unref();
+setInterval(sweepLimiters, 5 * 60_000).unref();
 
 /** Routes that work without a session. */
 const PUBLIC = [/^\/login\/?$/, /^\/invite\//, /^\/request-access\/?$/, /^\/privacy\/?$/, /^\/feeds\//];

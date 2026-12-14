@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { freshDb } from './helpers.ts';
-import { seedPlan, type HolidayFile, type SeedFile } from '../../src/lib/server/seed.ts';
+import { checkSeed, seedPlan, type HolidayFile, type SeedFile } from '../../src/lib/server/seed.ts';
 import { createUser } from '../../src/lib/server/users.ts';
 import { ChangeError, commit, itemTitle, listLog, undoLast, VersionConflict, type NewTask } from '../../src/lib/server/changes.ts';
 import { getTask, loadPlanData, nextTaskId } from '../../src/lib/server/plan.ts';
@@ -27,10 +27,13 @@ beforeEach(async () => {
 });
 
 describe('the seed', () => {
+	it('is consistent: dates, offsets, roles, references, no cycles and no broken dependencies', () => {
+		expect(checkSeed(seed)).toEqual([]);
+	});
 	it('loads every item, dependency and holiday', () => {
 		const d = loadPlanData()!;
-		expect(d.tasks).toHaveLength(58);
-		expect(d.deps).toHaveLength(46);
+		expect(d.tasks).toHaveLength(59);
+		expect(d.deps).toHaveLength(48);
 		expect(d.holidays).toHaveLength(13);
 		expect(d.plan.anchorTaskId).toBe('t034');
 		expect(d.tasks.filter((t) => t.pinned)).toHaveLength(5);

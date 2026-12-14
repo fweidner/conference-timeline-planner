@@ -1139,6 +1139,38 @@
    "recurrence": null
   },
   {
+   "id": "n006",
+   "source_row": null,
+   "phase": "Review - Review",
+   "title": "SPC: check review quality before the rebuttal",
+   "roles": [
+    "SPC"
+   ],
+   "start": "2027-05-17",
+   "end": "2027-05-22",
+   "done": false,
+   "depends_on": [
+    "t058"
+   ],
+   "notes": "The supercommittee reads a sample of the reviews (and every review flagged as short or off-topic) and asks for fixes before authors see them in the rebuttal. Runs alongside the APCs chasing incomplete reviews (t060).",
+   "pcs_note": null,
+   "workload": 3,
+   "track": "both",
+   "review_flags": [
+    "New (supercommittee). Dates are a first guess: between Reviews Due (16 May) and the rebuttal (23 May); adjust if wrong."
+   ],
+   "kind": "task",
+   "pinned": false,
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null,
+   "offset_start": 63,
+   "offset_end": 68
+  },
+  {
    "id": "t062",
    "source_row": 62,
    "phase": "Review - Rebuttal",
@@ -1150,7 +1182,8 @@
    "end": "2027-05-30",
    "done": false,
    "depends_on": [
-    "t060"
+    "t060",
+    "n006"
    ],
    "notes": null,
    "pcs_note": null,

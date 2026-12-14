@@ -37,6 +37,11 @@
    "code": "STC",
    "name": "Steering Committee",
    "description": "Oversight; consulted on policy, such as conflicts of interest."
+  },
+  {
+   "code": "SPC",
+   "name": "Supercommittee",
+   "description": "Checks the quality of reviews before the rebuttal, of post-rebuttal reviews, and of meta-reviews before the final decision. Chosen and invited by the PC."
   }
  ],
  "phases": [

@@ -47,3 +47,25 @@ describe('the steering committee is STC', () => {
 		expect(e).toBe('["STC"]');
 	});
 });
+
+describe('the supercommittee is SPC', () => {
+	it('the seed has the role, with a name and description', () => {
+		const r = loadPlanData()!.roles.find((x) => x.code === 'SPC');
+		expect(r).toMatchObject({ name: 'Supercommittee', color: '#D55E00' });
+		expect(r!.description).toMatch(/meta-reviews/);
+	});
+	it('migration 009 adds it to an existing plan once, after the other roles', () => {
+		const d = db();
+		d.prepare(`DELETE FROM roles WHERE code = 'SPC'`).run();
+		d.exec(sql('009_role_spc.sql'));
+		d.exec(sql('009_role_spc.sql'));
+		const roles = loadPlanData()!.roles;
+		expect(roles.filter((r) => r.code === 'SPC')).toHaveLength(1);
+		expect(roles.at(-1)!.code).toBe('SPC');
+	});
+	it('the importer reads "Supercommittee" as SPC and the old "SC" as STC', async () => {
+		const { parseRoles } = await import('../../src/lib/core/importer.ts');
+		const known = loadPlanData()!.roles.map((r) => r.code);
+		expect(parseRoles('Supercommittee, SC', known).roles.sort()).toEqual(['SPC', 'STC']);
+	});
+});

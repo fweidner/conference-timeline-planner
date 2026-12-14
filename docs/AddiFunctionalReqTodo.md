@@ -5,7 +5,7 @@
 Decided: the steering committee is `STC`, the supercommittee is `SPC`. Plain "SC" is no longer used, so the two can't be confused.
 
 - [x] **Rename the steering committee's role code from `SC` to `STC`.** (F_20, migration 008) In `seed/ismar2027.json` (the role and "Agree conflict-of-interest handling…"), and a migration that renames the code in existing databases: the `roles` table, every task's `roles`, users' roles, and saved calendar-feed filters. Check the importer and exports still recognise it.
-- [ ] **Add the supercommittee role `SPC`** with a name ("Supercommittee") and a description (checks review and meta-review quality before the rebuttal and the final decision), in the seed and through the same migration.
+- [x] **Add the supercommittee role `SPC`** (F_20, migration 009) with a name ("Supercommittee") and a description (checks review and meta-review quality before the rebuttal and the final decision), in the seed and through the same migration.
 - [ ] **SPC: check review quality before the rebuttal.** A task in the Review phase, ending before the rebuttal opens ("Rebuttal phase (advance PCS to rebuttal…)"), with a dependency so the rebuttal comes after it.
 - [ ] **SPC: check meta-reviews before the final decision.** A task after "Recommendations – Discussion Finished and Meta-Reviews Due" and before "Final Decision (Overall Conference)", with dependencies on both. Check whether it overlaps "Quality-check reviews and meta-reviews; chase missing recommendations" (APC/PC) and split the work clearly.
 - [ ] **SPC: check that all post-rebuttal reviews are of good quality.** A task after the rebuttal / discussion phase and before the recommendations are due.

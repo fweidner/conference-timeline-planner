@@ -9,9 +9,10 @@ export const ROLE_COLORS: Record<string, string> = {
 	APC: '#E69F00',
 	PC: '#009E73',
 	TVCG: '#CC79A7',
-	STC: '#56B4E9'
+	STC: '#56B4E9',
+	SPC: '#D55E00'
 };
-const EXTRA_ROLE_COLORS = ['#D55E00', '#F0E442', '#000000'];
+const EXTRA_ROLE_COLORS = ['#F0E442', '#000000'];
 
 type SeedTask = {
 	id: string;

@@ -3,11 +3,11 @@
  * Nothing that can't be parsed is dropped silently: it is listed as a problem.
  */
 import { fromDay, isISODate, type ISODate } from './dates.ts';
-import { toWorkload, WORKLOAD_DEFAULT, type Kind, type Workload } from './types.ts';
+import { toWorkload, WORKLOAD_DEFAULT, type Kind, type Task, type Workload } from './types.ts';
 
 export type Cell = string | number | boolean | Date | null;
 
-export const TARGETS = ['phase', 'title', 'roles', 'start', 'end', 'done', 'notes', 'pcsNote', 'workload', 'kind', 'visibility', 'pinned', 'aoe', 'locked'] as const;
+export const TARGETS = ['phase', 'title', 'roles', 'start', 'end', 'done', 'notes', 'pcsNote', 'workload', 'kind', 'visibility', 'pinned', 'aoe', 'locked', 'id'] as const;
 export type Target = (typeof TARGETS)[number];
 export const TARGET_LABEL: Record<Target, string> = {
 	phase: 'Phase',
@@ -23,7 +23,8 @@ export const TARGET_LABEL: Record<Target, string> = {
 	visibility: 'Visibility (milestones)',
 	pinned: 'Pinned (milestones)',
 	aoe: 'AoE (milestones)',
-	locked: 'Length locked (tasks)'
+	locked: 'Length locked (tasks)',
+	id: 'Id (from this tool’s own export)'
 };
 /** column index for each target, or null */
 export type Mapping = Record<Target, number | null>;
@@ -43,7 +44,8 @@ const KNOWN: Record<Target, RegExp> = {
 	visibility: /^visibility$/i,
 	pinned: /^pinned$/i,
 	aoe: /^(aoe|anywhere on earth)$/i,
-	locked: /^(locked|length locked)$/i
+	locked: /^(locked|length locked)$/i,
+	id: /^id$/i
 };
 
 export function guessMapping(headers: string[]): Mapping {
@@ -150,6 +152,8 @@ const truthy = (v: Cell) => (typeof v === 'boolean' ? v : /^(y|yes|true|x|1|done
 
 export type Draft = {
 	row: number; // 1-based sheet row
+	/** The item's id, when the sheet is this tool's own export. */
+	id: string | null;
 	kind: Kind;
 	title: string;
 	phase: string;
@@ -165,6 +169,37 @@ export type Draft = {
 	aoe: boolean;
 	durationLocked: boolean;
 };
+/** An imported row that is already in the plan. */
+export type Duplicate = { item: Draft; taskId: string; by: 'id' | 'content' };
+
+/**
+ * Splits the converted rows into new items and items the plan already has, so importing the tool's own export
+ * (or the same sheet twice) adds nothing twice. A row matches an existing item by its exported id, or, without an
+ * id, by phase, title, dates and kind together.
+ */
+export function splitDuplicates(
+	items: Draft[],
+	existing: Pick<Task, 'id' | 'title' | 'phaseId' | 'start' | 'end' | 'kind'>[],
+	phases: { id: number; name: string }[]
+): { fresh: Draft[]; duplicates: Duplicate[] } {
+	const ids = new Set(existing.map((t) => t.id));
+	const phaseName = new Map(phases.map((p) => [p.id, p.name.toLowerCase()]));
+	const key = (phase: string, title: string, start: string | null, end: string | null, kind: string) =>
+		[phase.toLowerCase(), title.trim().toLowerCase(), start ?? '', end ?? '', kind].join('\u0000');
+	const byContent = new Map(existing.map((t) => [key(phaseName.get(t.phaseId) ?? '', t.title, t.start, t.end, t.kind), t.id]));
+	const fresh: Draft[] = [];
+	const duplicates: Duplicate[] = [];
+	for (const it of items) {
+		if (it.id && ids.has(it.id)) duplicates.push({ item: it, taskId: it.id, by: 'id' });
+		else {
+			const match = byContent.get(key(it.phase, it.title, it.start, it.end, it.kind));
+			if (match) duplicates.push({ item: it, taskId: match, by: 'content' });
+			else fresh.push(it);
+		}
+	}
+	return { fresh, duplicates };
+}
+
 export type Problem = { row: number; field: Target | 'row'; value: string; message: string };
 
 export function convertRows(rows: Cell[][], mapping: Mapping, opts: { headerRow: number; roles: string[]; defaultPhase: string }): { items: Draft[]; problems: Problem[] } {
@@ -221,6 +256,7 @@ export function convertRows(rows: Cell[][], mapping: Mapping, opts: { headerRow:
 		const notes = [String(get(r, 'notes') ?? '').trim(), apc && !level ? `APC: ${apc}` : ''].filter(Boolean).join(' | ') || null;
 		items.push({
 			row: rowNo,
+			id: String(get(r, 'id') ?? '').trim() || null,
 			kind,
 			title: title.slice(0, 300),
 			phase: lastPhase,

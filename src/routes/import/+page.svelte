@@ -3,7 +3,7 @@
 	import { plan } from '#lib/client/plan.svelte.ts';
 	import { api, ApiError } from '#lib/client/api.ts';
 	import { toasts } from '#lib/client/toast.svelte.ts';
-	import { convertRows, TARGETS, TARGET_LABEL, type Cell, type Mapping } from '#lib/core/importer.ts';
+	import { convertRows, splitDuplicates, TARGETS, TARGET_LABEL, type Cell, type Mapping } from '#lib/core/importer.ts';
 	import { fmtRange, plural } from '#lib/core/format.ts';
 	import EmptyPlan from '#lib/ui/EmptyPlan.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -26,8 +26,11 @@
 	const result = $derived(
 		sheet && plan.data ? convertRows(sheet.rows, sheet.mapping, { headerRow: sheet.headerRow, roles: plan.data.roles.map((r) => r.code), defaultPhase: 'Imported' }) : null
 	);
+	/** Rows the plan already has (by exported id, or same phase, title, dates and kind): listed, not imported. */
+	const split = $derived(result && plan.data ? splitDuplicates(result.items, plan.data.tasks, plan.data.phases) : null);
+	const toImport = $derived(split?.fresh ?? []);
 	const newPhases = $derived(
-		result && plan.data ? [...new Set(result.items.map((i) => i.phase))].filter((p) => !plan.data!.phases.some((x) => x.name.toLowerCase() === p.toLowerCase())) : []
+		result && plan.data ? [...new Set(toImport.map((i) => i.phase))].filter((p) => !plan.data!.phases.some((x) => x.name.toLowerCase() === p.toLowerCase())) : []
 	);
 
 	async function upload(e: Event) {
@@ -53,13 +56,13 @@
 		if (!sheet) return;
 		busy = true;
 		try {
-			const r = await api<{ imported: number; problems: number; phasesCreated: string[] }>('POST', '/api/import/commit', {
+			const r = await api<{ imported: number; skipped: number; problems: number; phasesCreated: string[] }>('POST', '/api/import/commit', {
 				rows: sheet.rows,
 				headerRow: sheet.headerRow,
 				mapping: sheet.mapping,
 				source: fileName
 			});
-			toasts.show(`Imported ${plural(r.imported, 'item')}. Each carries a review flag; undo removes them all.`, 'ok', { label: 'Undo', run: () => plan.undo() });
+			toasts.show(`Imported ${plural(r.imported, 'item')}${r.skipped ? ` (${r.skipped} already in the plan, skipped)` : ''}. Each carries a review flag; undo removes them all.`, 'ok', { label: 'Undo', run: () => plan.undo() });
 			await goto('/tasks');
 		} catch (e) {
 			err = e instanceof ApiError ? e.message : 'Import failed.';
@@ -119,10 +122,11 @@
 				</tbody>
 			</table>
 			<p class="hint">Titles starting with “Deadline:” become milestones. A phase cell that is empty takes the phase above (merged cells).</p>
-			<div class="row"><button class="btn" onclick={() => (step = 1)}>Back</button><button class="btn primary" disabled={sheet.mapping.title === null} onclick={() => (step = 3)}>Review {result ? plural(result.items.length, 'item') : ''}</button></div>
+			<div class="row"><button class="btn" onclick={() => (step = 1)}>Back</button><button class="btn primary" disabled={sheet.mapping.title === null} onclick={() => (step = 3)}>Review {result ? plural(result.items.length, 'row') : ''}</button></div>
 		{:else if step === 3 && result}
 			<div class="summary">
-				<span class="tag ok">{plural(result.items.length, 'item')} to import</span>
+				<span class="tag ok">{plural(toImport.length, 'item')} to import</span>
+				{#if split?.duplicates.length}<span class="tag">{plural(split.duplicates.length, 'item')} already in the plan, skipped</span>{/if}
 				<span class="tag {result.problems.length ? 'warn' : ''}">{plural(result.problems.length, 'problem')}</span>
 				{#if newPhases.length}<span class="tag">new phases: {newPhases.join(', ')}</span>{/if}
 			</div>
@@ -137,7 +141,7 @@
 			<table class="t">
 				<thead><tr><th>Row</th><th>Phase</th><th>Title</th><th>Roles</th><th>Dates</th><th>Done</th></tr></thead>
 				<tbody>
-					{#each result.items as it (it.row)}
+					{#each toImport as it (it.row)}
 						<tr>
 							<td class="num muted">{it.row}</td>
 							<td>{it.phase}</td>
@@ -149,7 +153,17 @@
 					{/each}
 				</tbody>
 			</table>
-			<div class="row sticky"><button class="btn" onclick={() => (step = 2)}>Back</button><button class="btn primary" disabled={busy || !result.items.length} onclick={doImport}>{busy ? 'Importing…' : `Import ${plural(result.items.length, 'item')}`}</button></div>
+			{#if split?.duplicates.length}
+				<details class="dups">
+					<summary>{plural(split.duplicates.length, 'row')} already in the plan (not imported)</summary>
+					<table class="t">
+						<thead><tr><th>Row</th><th>Title</th><th>Matches</th></tr></thead>
+						<tbody>{#each split.duplicates as d (d.item.row)}<tr><td class="num muted">{d.item.row}</td><td>{d.item.title}</td><td><span class="mono">{d.taskId}</span> <span class="muted">{d.by === 'id' ? 'same id' : 'same phase, title and dates'}</span></td></tr>{/each}</tbody>
+					</table>
+				</details>
+			{/if}
+			{#if !toImport.length}<p class="notice">Every row is already in the plan: there is nothing to import.</p>{/if}
+			<div class="row sticky"><button class="btn" onclick={() => (step = 2)}>Back</button><button class="btn primary" disabled={busy || !toImport.length} onclick={doImport}>{busy ? 'Importing…' : `Import ${plural(toImport.length, 'item')}`}</button></div>
 		{/if}
 	</div>
 {/if}
@@ -157,6 +171,14 @@
 <style>
 	.wide {
 		max-width: 1100px;
+	}
+	.dups {
+		margin: 12px 0;
+		font-size: 13px;
+	}
+	.dups summary {
+		cursor: pointer;
+		color: var(--ink-2);
 	}
 	.steps {
 		display: flex;

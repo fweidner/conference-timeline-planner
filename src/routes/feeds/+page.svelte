@@ -3,6 +3,7 @@
 	import { untrack } from 'svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import RoleChip from '#lib/ui/RoleChip.svelte';
+	import ConfirmSubmit from '#lib/ui/ConfirmSubmit.svelte';
 	import { fmtDate } from '#lib/core/format.ts';
 	import type { Feed } from '#lib/server/feeds.ts';
 
@@ -34,9 +35,9 @@
 		<td class="r actions">
 			{#if !f.revoked}
 				<form method="POST" action="?/regenerate" use:enhance><input type="hidden" name="id" value={f.id} /><button class="btn sm" title="New URL; the old one stops working">New URL</button></form>
-				<form method="POST" action="?/revoke" use:enhance><input type="hidden" name="id" value={f.id} /><button class="btn sm ghost danger">Revoke</button></form>
+				<form method="POST" action="?/revoke" use:enhance><input type="hidden" name="id" value={f.id} /><ConfirmSubmit label="Revoke" aria="Revoke {f.name}" question="Revoke? Calendars using it stop updating." /></form>
 			{:else}
-				<form method="POST" action="?/delete" use:enhance><input type="hidden" name="id" value={f.id} /><button class="btn sm ghost" aria-label="Remove {f.name}"><Icon name="trash" /></button></form>
+				<form method="POST" action="?/delete" use:enhance><input type="hidden" name="id" value={f.id} /><ConfirmSubmit label="" aria="Remove {f.name}" question="Remove it?" cls="btn sm ghost"><Icon name="trash" /></ConfirmSubmit></form>
 			{/if}
 		</td>
 	</tr>

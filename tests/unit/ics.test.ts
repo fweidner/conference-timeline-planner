@@ -47,6 +47,10 @@ describe('iCal feeds', () => {
 		const ev = events(generateICS(tasks, { ...opts, filter: { roles: [], visibility: 'public', scope: 'milestones' } }))[0];
 		expect(prop(ev, 'SUMMARY')).toBe('Paper Submission (AoE)');
 		expect(prop(ev, 'DESCRIPTION')).toContain('23:59 Anywhere on Earth');
+		expect(ev.replace(/\r\n /g, '')).toContain('(UTC−12) = 11:59 UTC on 2027-03-16.');
+		// all-day on the deadline date itself
+		expect(prop(ev, 'DTSTART')).toBe('VALUE=DATE:20270315');
+		expect(prop(ev, 'DTEND')).toBe('VALUE=DATE:20270316');
 	});
 	it('filters by role, visibility and scope', () => {
 		const ids = (f: Parameters<typeof generateICS>[1]['filter']) => events(generateICS(tasks, { ...opts, filter: f })).map((e) => prop(e, 'UID')!.split('.')[0]);

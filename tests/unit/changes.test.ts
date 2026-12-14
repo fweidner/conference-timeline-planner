@@ -32,8 +32,8 @@ describe('the seed', () => {
 	});
 	it('loads every item, dependency and holiday', () => {
 		const d = loadPlanData()!;
-		expect(d.tasks).toHaveLength(62);
-		expect(d.deps).toHaveLength(56);
+		expect(d.tasks).toHaveLength(65);
+		expect(d.deps).toHaveLength(57);
 		expect(d.holidays).toHaveLength(13);
 		expect(d.plan.anchorTaskId).toBe('t034');
 		expect(d.tasks.filter((t) => t.pinned)).toHaveLength(5);
@@ -194,5 +194,31 @@ describe('task ids', () => {
 		db().prepare('UPDATE plans SET task_seq = 0').run();
 		db().exec(readFileSync('migrations/008_task_seq.sql', 'utf8').split('\n').filter((l) => !l.startsWith('ALTER')).join('\n'));
 		expect(nextTaskId()).not.toBe(a);
+	});
+});
+
+describe('the seed follows the review cycle', () => {
+	const order = (ids: string[]) => {
+		const d = loadPlanData()!;
+		const at = (id: string) => d.tasks.find((t) => t.id === id)!;
+		for (let i = 1; i < ids.length; i++) expect(at(ids[i - 1]).end! <= at(ids[i]).start!, `${ids[i - 1]} before ${ids[i]}`).toBe(true);
+	};
+	it('has a phase for each stage, in order', () => {
+		expect(loadPlanData()!.phases.map((p) => p.name)).toEqual([
+			'Prepare', 'Call for Papers', 'Submission', 'Desk Reject', 'Early Reject', 'Review', 'Rebuttal', 'Discussion', 'PC Meeting and Decisions', 'Camera-Ready', 'Hand-Off'
+		]);
+	});
+	it('runs the stages in the agreed order, each check confirmed by the PC', () => {
+		order(['t002', 'n009', 't003']); // CfP drafted, released, circulated in early January
+		order(['t037', 't038', 't041']); // desk-reject recommendations, PC confirms, authors notified
+		order(['t048', 't049', 't051', 't050']); // early-reject reviewing, consolidation, decision, authors notified
+		order(['t058', 't060', 'n010', 't062']); // reviews due, quality check, PC confirms, rebuttal
+		order(['n006', 'n010']);
+		order(['t063', 't065', 't066', 't068', 'n011', 't073']); // rebuttal, discussion, quality check, PC confirms, meeting
+		order(['n008', 'n011']);
+		order(['t073', 't076', 'n012', 't078']); // meeting, decision, conditional accepts, TVCG decisions
+		const d = loadPlanData()!;
+		for (const id of ['n010', 'n011', 'n012', 't038', 't078']) expect(d.tasks.find((t) => t.id === id)!.roles, id).toEqual(['PC']);
+		expect(d.tasks.find((t) => t.id === 't073')!.roles.sort()).toEqual(['APC', 'PC']);
 	});
 });

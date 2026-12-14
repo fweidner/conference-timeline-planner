@@ -17,10 +17,12 @@ tasks were dropped by decision.
 
 - [ ] Migrations 008 and 009 run on deploy: check that the steering committee shows as `STC` (tasks, users'
   roles, calendar feeds) and that the `SPC` role is there.
-- [ ] Add the four supercommittee tasks to the live plan; they are only in the seed, which loads into an empty
-  database: n005 PC invites the SPC (13–20 Jan 2027), n006 review quality before the rebuttal (17–22 May),
-  n007 post-rebuttal reviews (31 May–5 Jun), n008 meta-reviews before the final decision (7–13 Jun), with the
-  dependencies in `seed/ismar2027.json`.
+- [ ] Bring the live plan in line with the seed; the seed only loads into an empty database. Since 14 Dec the
+  seed follows the review cycle (`docs/review cycle.md`; changes listed in `docs/validation-2026.md`, "Phases"):
+  11 phases instead of 8; new items n005 (PC invites the SPC), n006 and n008 (SPC checks), n009 (release the CfP),
+  n010 and n011 (PC confirms the quality checks), n012 (conditional accepts); renamed items, changed roles and
+  dependencies; the CfP draft on 4–6 Jan. Either re-seed before real use (if the live plan holds nothing worth
+  keeping), or apply the changes by hand.
 - [x] Check those dates with the committee: they are first guesses (each carries a "New … adjust if wrong" review
   flag), and the split with "Quality-check reviews and meta-reviews" (APC/PC) needs agreeing. --> remove "adjust is wrong". **Done (F_24):** the four flags now just say where each task sits.
 

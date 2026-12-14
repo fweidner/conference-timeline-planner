@@ -98,20 +98,32 @@ Merging t007 also dropped the external contact's name from the seed.
 
 Milestones (deadlines and hand-off dates) carry no roles, workload or message: they concern everyone and stay visible under every role filter (owner's decision, 13 Dec 2026). Roles were reassigned to match. TPC keeps the items that face the steering committee (STC), TVCG or other chairs: the conflict-of-interest policy, the TVCG items, the IPC list for the web chairs and the hand-offs. APC takes the screening, the desk-reject recommendations, the chasing and the quality checks, together with PC where a decision follows. The IPC's own review periods are PC and APC, as they are monitored and chased. The authors' periods and the conference itself have no role. Everything else is PC.
 
-## Phases (13 Dec 2026)
+## Phases (14 Dec 2026: the review cycle)
 
-At the owner's request, the plan has eight phases. Items keep their dates.
+The phases follow the review cycle as the committee runs it (owner's schedule, 14 Dec 2026). The 1ACs and 2ACs stay
+in titles and notes; their periods are tagged PC and APC, who monitor and chase them (no separate IPC role).
 
 | Phase | Items |
 | --- | --- |
-| Prepare | PCS set-up and forms, building the IPC: list, invitations, reminders, response deadline, final list, welcome |
-| Call for Papers | release and circulate the CfP, author guidelines |
+| Prepare | PCS set-up and forms, building the IPC: list, invitations, reminders, response deadline, final list, welcome; inviting the supercommittee |
+| Call for Papers | draft the CfP and check the templates, release it (early January), circulate it, author guidelines |
 | Submission | open PCS, submission window, abstract and paper deadlines, conflict-of-interest handling, bidding and conflicts |
-| Review - Early Reject | desk-reject policy, screening, desk rejects, 2AC and 1AC reviewing, early rejects (decisions, labelling in PCS, notifying authors) |
-| Review - Review | external reviewer assignments, external reviews, chasing, the reviews deadline, the buffer for late reviews |
-| Review - Rebuttal | rebuttal, discussion and meta-reviews, quality checks, PC meeting, best papers, TVCG approval, final decision and notification |
-| Review - Camera-Ready | camera-ready instructions, authors' versions, deadline, final check, CPS upload |
+| Desk Reject | desk-reject policy, screening, desk-reject recommendations (1ACs, APCs), PC confirms, desk-rejected authors notified |
+| Early Reject | 2AC and 1AC reviewing, early-reject consolidation (APCs, PC), the decision, early-rejected authors notified |
+| Review | external reviewers (the 1AC and 2AC each invite one per paper), external reviews, the reviews deadline, the review quality check (1ACs, 2ACs, APCs, supercommittee), PC confirms, the buffer for late reviews |
+| Rebuttal | the rebuttal and its deadline |
+| Discussion | discussion, meta-reviews and recommendations by the 1ACs, the discussion quality check incl. meta-reviews (APCs, supercommittee), PC confirms |
+| PC Meeting and Decisions | PC meeting (APCs, PC), best papers, final decision, conditional accepts to authors, TVCG approval, TVCG decisions sent out |
+| Camera-Ready | camera-ready instructions, authors' versions, deadline, final check, CPS upload |
 | Hand-Off | hand-offs to and from other chairs |
+
+New items for the cycle: "Release the CfP" (n009, 7 Jan), "Confirm the review quality check" (n010, 23 May),
+"Confirm the discussion quality check" (n011, 14 Jun), "Send the conditional accepts to the authors" (n012, 21–22 Jun).
+The supercommittee's separate post-rebuttal check (n007) became part of its discussion quality check (n008). The CfP
+draft moved from 22–23 Dec to 4–6 Jan; no other item changed its dates.
+
+Earlier (13 Dec 2026) the plan had eight phases: Prepare, Call for Papers, Submission, four "Review - …" phases
+(Early Reject, Review, Rebuttal, Camera-Ready) and Hand-Off.
 
 The "ISMAR 2027 conference" item was removed. The plan's conference dates (11-15 Oct 2027) already show it in the Conferences lane.
 

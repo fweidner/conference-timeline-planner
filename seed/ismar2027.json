@@ -48,10 +48,13 @@
   "Prepare",
   "Call for Papers",
   "Submission",
-  "Review - Early Reject",
-  "Review - Review",
-  "Review - Rebuttal",
-  "Review - Camera-Ready",
+  "Desk Reject",
+  "Early Reject",
+  "Review",
+  "Rebuttal",
+  "Discussion",
+  "PC Meeting and Decisions",
+  "Camera-Ready",
   "Hand-Off"
  ],
  "tasks": [
@@ -93,12 +96,12 @@
    "id": "t002",
    "source_row": 2,
    "phase": "Call for Papers",
-   "title": "Check IEEE templates and release the CfP",
+   "title": "Draft the CfP and check the IEEE templates",
    "roles": [
     "PC"
    ],
-   "start": "2026-12-22",
-   "end": "2026-12-23",
+   "start": "2027-01-04",
+   "end": "2027-01-06",
    "done": false,
    "depends_on": [
     "h001"
@@ -109,8 +112,8 @@
    "track": "both",
    "review_flags": [],
    "kind": "task",
-   "offset_start": -83,
-   "offset_end": -82,
+   "offset_start": -70,
+   "offset_end": -68,
    "pinned": false,
    "duration_locked": false,
    "handoff": null,
@@ -118,6 +121,38 @@
    "checklist": [],
    "links": [],
    "recurrence": null
+  },
+  {
+   "id": "n009",
+   "source_row": null,
+   "phase": "Call for Papers",
+   "title": "Release the CfP",
+   "roles": [
+    "PC"
+   ],
+   "start": "2027-01-07",
+   "end": "2027-01-07",
+   "done": false,
+   "depends_on": [
+    "t002"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": 3,
+   "track": "both",
+   "review_flags": [
+    "New (review cycle). The CfP is drafted and released in early January."
+   ],
+   "kind": "task",
+   "pinned": false,
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null,
+   "offset_start": -67,
+   "offset_end": -67
   },
   {
    "id": "t005",
@@ -151,15 +186,15 @@
    "id": "t003",
    "source_row": 3,
    "phase": "Call for Papers",
-   "title": "Begin circulating the CFP",
+   "title": "Begin circulating the CfP",
    "roles": [
     "PC"
    ],
-   "start": "2027-01-04",
-   "end": "2027-01-04",
+   "start": "2027-01-08",
+   "end": "2027-01-08",
    "done": false,
    "depends_on": [
-    "t002"
+    "n009"
    ],
    "notes": null,
    "pcs_note": null,
@@ -167,8 +202,8 @@
    "track": "both",
    "review_flags": [],
    "kind": "task",
-   "offset_start": -70,
-   "offset_end": -70,
+   "offset_start": -66,
+   "offset_end": -66,
    "pinned": false,
    "duration_locked": false,
    "handoff": null,
@@ -275,7 +310,7 @@
    "end": "2027-01-20",
    "done": false,
    "depends_on": [],
-   "notes": "Choose the supercommittee members, invite them, and give them access in PCS. They check review quality before the rebuttal, post-rebuttal reviews, and meta-reviews before the final decision (n006, n007, n008).",
+   "notes": "Choose the supercommittee members, invite them, and give them access in PCS. They check the reviews before the rebuttal (n006) and the discussion, including post-rebuttal reviews and meta-reviews (n008).",
    "pcs_note": null,
    "workload": 3,
    "track": "both",
@@ -506,7 +541,7 @@
   {
    "id": "t026",
    "source_row": 26,
-   "phase": "Review - Early Reject",
+   "phase": "Desk Reject",
    "title": "Draft the desk reject policies",
    "roles": [
     "PC"
@@ -683,7 +718,7 @@
   {
    "id": "n003",
    "source_row": null,
-   "phase": "Review - Early Reject",
+   "phase": "Desk Reject",
    "title": "Similarity / plagiarism and dual-submission screening",
    "roles": [
     "APC"
@@ -715,7 +750,7 @@
   {
    "id": "t036",
    "source_row": 36,
-   "phase": "Review - Early Reject",
+   "phase": "Desk Reject",
    "title": "Remove incomplete submissions and assign papers to APCs",
    "roles": [
     "PC"
@@ -746,8 +781,8 @@
   {
    "id": "t037",
    "source_row": 37,
-   "phase": "Review - Early Reject",
-   "title": "APC Desk Reject Recommendations",
+   "phase": "Desk Reject",
+   "title": "Desk-reject recommendations (1ACs and APCs)",
    "roles": [
     "APC"
    ],
@@ -776,8 +811,8 @@
   {
    "id": "t038",
    "source_row": 38,
-   "phase": "Review - Early Reject",
-   "title": "Decide desk-reject requests",
+   "phase": "Desk Reject",
+   "title": "Confirm desk rejects",
    "roles": [
     "PC"
    ],
@@ -807,7 +842,7 @@
   {
    "id": "t040",
    "source_row": 40,
-   "phase": "Review - Early Reject",
+   "phase": "Desk Reject",
    "title": "Decision Phase1 (Desk Rejects)",
    "roles": [],
    "start": "2027-03-22",
@@ -837,8 +872,8 @@
   {
    "id": "t041",
    "source_row": 41,
-   "phase": "Review - Early Reject",
-   "title": "Label desk rejects, assign papers to IPC, advance to reviewing",
+   "phase": "Desk Reject",
+   "title": "Label desk rejects and notify their authors; assign papers to the IPC and advance to reviewing",
    "roles": [
     "PC"
    ],
@@ -867,7 +902,7 @@
   {
    "id": "t044",
    "source_row": 44,
-   "phase": "Review - Early Reject",
+   "phase": "Early Reject",
    "title": "2AC reviewing (with reminders); further desk-reject requests",
    "roles": [
     "PC",
@@ -898,7 +933,7 @@
   {
    "id": "t046",
    "source_row": 46,
-   "phase": "Review - Early Reject",
+   "phase": "Early Reject",
    "title": "2AC Reviews Due",
    "roles": [],
    "start": "2027-04-06",
@@ -928,7 +963,7 @@
   {
    "id": "t048",
    "source_row": 48,
-   "phase": "Review - Early Reject",
+   "phase": "Early Reject",
    "title": "1AC reviewing (with reminders); flag early rejects",
    "roles": [
     "PC",
@@ -959,8 +994,8 @@
   {
    "id": "t049",
    "source_row": 49,
-   "phase": "Review - Early Reject",
-   "title": "Handle early reject requests",
+   "phase": "Early Reject",
+   "title": "Early-reject consolidation: handle early-reject requests",
    "roles": [
     "APC",
     "PC"
@@ -990,7 +1025,7 @@
   {
    "id": "t051",
    "source_row": 51,
-   "phase": "Review - Early Reject",
+   "phase": "Early Reject",
    "title": "Decision Phase2 (Early Rejects)",
    "roles": [],
    "start": "2027-04-15",
@@ -1020,8 +1055,8 @@
   {
    "id": "t054",
    "source_row": 54,
-   "phase": "Review - Review",
-   "title": "External reviewer assignments by 1ACs and 2ACs (with newsletters)",
+   "phase": "Review",
+   "title": "Invite external reviewers: the 1AC and the 2AC each invite one per paper (with newsletters)",
    "roles": [
     "PC"
    ],
@@ -1050,7 +1085,7 @@
   {
    "id": "t055",
    "source_row": 55,
-   "phase": "Review - Review",
+   "phase": "Review",
    "title": "External reviews (with reminder)",
    "roles": [
     "PC",
@@ -1081,8 +1116,8 @@
   {
    "id": "t050",
    "source_row": 50,
-   "phase": "Review - Early Reject",
-   "title": "Label early rejects in PCS; notify desk- and early-rejected authors",
+   "phase": "Early Reject",
+   "title": "Label early rejects in PCS and notify their authors",
    "roles": [
     "PC"
    ],
@@ -1111,7 +1146,7 @@
   {
    "id": "t058",
    "source_row": 58,
-   "phase": "Review - Review",
+   "phase": "Review",
    "title": "Reviews Due",
    "roles": [],
    "start": "2027-05-16",
@@ -1141,8 +1176,8 @@
   {
    "id": "t060",
    "source_row": 60,
-   "phase": "Review - Review",
-   "title": "Chase incomplete or insufficient reviews",
+   "phase": "Review",
+   "title": "Review quality check: 1ACs and 2ACs check their reviews; APCs chase incomplete or insufficient ones",
    "roles": [
     "APC"
    ],
@@ -1171,7 +1206,7 @@
   {
    "id": "n006",
    "source_row": null,
-   "phase": "Review - Review",
+   "phase": "Review",
    "title": "SPC: check review quality before the rebuttal",
    "roles": [
     "SPC"
@@ -1202,9 +1237,42 @@
    "offset_end": 68
   },
   {
+   "id": "n010",
+   "source_row": null,
+   "phase": "Review",
+   "title": "Confirm the review quality check",
+   "roles": [
+    "PC"
+   ],
+   "start": "2027-05-23",
+   "end": "2027-05-23",
+   "done": false,
+   "depends_on": [
+    "t060",
+    "n006"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": 3,
+   "track": "both",
+   "review_flags": [
+    "New (review cycle). The PC confirms the review quality check before the rebuttal opens."
+   ],
+   "kind": "task",
+   "pinned": false,
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null,
+   "offset_start": 69,
+   "offset_end": 69
+  },
+  {
    "id": "t062",
    "source_row": 62,
-   "phase": "Review - Rebuttal",
+   "phase": "Rebuttal",
    "title": "Rebuttal phase (advance PCS to rebuttal)",
    "roles": [
     "PC"
@@ -1213,8 +1281,7 @@
    "end": "2027-05-30",
    "done": false,
    "depends_on": [
-    "t060",
-    "n006"
+    "n010"
    ],
    "notes": null,
    "pcs_note": null,
@@ -1235,7 +1302,7 @@
   {
    "id": "t063",
    "source_row": 63,
-   "phase": "Review - Rebuttal",
+   "phase": "Rebuttal",
    "title": "Rebuttal Due",
    "roles": [],
    "start": "2027-05-30",
@@ -1265,8 +1332,8 @@
   {
    "id": "t065",
    "source_row": 65,
-   "phase": "Review - Rebuttal",
-   "title": "Discussion (advance PCS to discussion)",
+   "phase": "Discussion",
+   "title": "Discussion: reviewers discuss; 1ACs write meta-reviews and recommendations (advance PCS to discussion)",
    "roles": [
     "PC"
    ],
@@ -1293,50 +1360,16 @@
    "recurrence": null
   },
   {
-   "id": "n007",
-   "source_row": null,
-   "phase": "Review - Rebuttal",
-   "title": "SPC: check that all post-rebuttal reviews are of good quality",
-   "roles": [
-    "SPC"
-   ],
-   "start": "2027-05-31",
-   "end": "2027-06-05",
-   "done": false,
-   "depends_on": [
-    "t063",
-    "n005"
-   ],
-   "notes": "During the discussion: every review updated after the rebuttal is read for tone and substance, so the recommendations rest on sound reviews.",
-   "pcs_note": null,
-   "workload": 3,
-   "track": "both",
-   "review_flags": [
-    "New (supercommittee). Between Rebuttal Due (30 May) and the recommendations (6 Jun)."
-   ],
-   "kind": "task",
-   "pinned": false,
-   "duration_locked": false,
-   "handoff": null,
-   "message_template": null,
-   "checklist": [],
-   "links": [],
-   "recurrence": null,
-   "offset_start": 77,
-   "offset_end": 82
-  },
-  {
    "id": "t066",
    "source_row": 66,
-   "phase": "Review - Rebuttal",
+   "phase": "Discussion",
    "title": "Recommendations - Discussion Finished and Meta-Reviews Due",
    "roles": [],
    "start": "2027-06-06",
    "end": "2027-06-06",
    "done": false,
    "depends_on": [
-    "t065",
-    "n007"
+    "t065"
    ],
    "notes": "high workload for APC, PCC in this phase | APC: Discussion finished, Meta reviews due, Meta review chasing, Emergency reviews, Meta review quality check; Involve in initial recommendation discussion?",
    "pcs_note": "Phase: Meeting  (M) to check initial recommendations, quality, etc.",
@@ -1359,11 +1392,10 @@
   {
    "id": "t068",
    "source_row": 68,
-   "phase": "Review - Rebuttal",
-   "title": "Quality-check reviews and meta-reviews; chase missing recommendations",
+   "phase": "Discussion",
+   "title": "Discussion quality check (incl. meta-reviews): APCs check and chase missing recommendations",
    "roles": [
-    "APC",
-    "PC"
+    "APC"
    ],
    "start": "2027-06-07",
    "end": "2027-06-13",
@@ -1371,7 +1403,7 @@
    "depends_on": [
     "t066"
    ],
-   "notes": "Merged from three overlapping 2026 tasks: review quality sign-off, meta-review quality checks, conference-or-journal decision. The supercommittee signs off meta-review quality afterwards (n008).",
+   "notes": "The supercommittee checks the same discussion in parallel (n008); the PC confirms both (n011).",
    "pcs_note": null,
    "workload": 4,
    "track": "both",
@@ -1390,8 +1422,8 @@
   {
    "id": "n008",
    "source_row": null,
-   "phase": "Review - Rebuttal",
-   "title": "SPC: check meta-reviews before the final decision",
+   "phase": "Discussion",
+   "title": "SPC: discussion quality check (post-rebuttal reviews and meta-reviews)",
    "roles": [
     "SPC"
    ],
@@ -1402,12 +1434,12 @@
     "t066",
     "n005"
    ],
-   "notes": "Split with t068: the APCs and PCs check the meta-reviews first and chase missing recommendations; the supercommittee then signs off their quality before the PC meeting.",
+   "notes": "After the discussion, alongside the APCs (t068): every review updated after the rebuttal is read for tone and substance, and the meta-reviews are checked before the PC meeting.",
    "pcs_note": null,
    "workload": 4,
    "track": "both",
    "review_flags": [
-    "New (supercommittee). Runs alongside t068 (APC/PC quality check), before the PC meeting and the Final Decision (21 Jun)."
+    "New (supercommittee). After the discussion, alongside the APCs (t068), before the PC meeting."
    ],
    "kind": "task",
    "pinned": false,
@@ -1421,21 +1453,52 @@
    "offset_end": 90
   },
   {
+   "id": "n011",
+   "source_row": null,
+   "phase": "Discussion",
+   "title": "Confirm the discussion quality check",
+   "roles": [
+    "PC"
+   ],
+   "start": "2027-06-14",
+   "end": "2027-06-14",
+   "done": false,
+   "depends_on": [
+    "t068",
+    "n008"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": 3,
+   "track": "both",
+   "review_flags": [
+    "New (review cycle). The PC confirms the discussion quality check as the PC meeting starts."
+   ],
+   "kind": "task",
+   "pinned": false,
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null,
+   "offset_start": 91,
+   "offset_end": 91
+  },
+  {
    "id": "t073",
    "source_row": 73,
-   "phase": "Review - Rebuttal",
+   "phase": "PC Meeting and Decisions",
    "title": "PC meeting, 3 days (advance PCS; emergency reviews by APCs)",
    "roles": [
     "PC",
-    "APC",
-    "TVCG"
+    "APC"
    ],
    "start": "2027-06-14",
    "end": "2027-06-17",
    "done": false,
    "depends_on": [
-    "t068",
-    "n008"
+    "n011"
    ],
    "notes": "extremly high workload for PCC, APC and TVCG liason;\n\npotential high workload for APC",
    "pcs_note": null,
@@ -1456,7 +1519,7 @@
   {
    "id": "n004",
    "source_row": null,
-   "phase": "Review - Rebuttal",
+   "phase": "PC Meeting and Decisions",
    "title": "Collect best-paper nominations",
    "roles": [
     "PC"
@@ -1486,7 +1549,7 @@
   {
    "id": "t074",
    "source_row": 74,
-   "phase": "Review - Rebuttal",
+   "phase": "PC Meeting and Decisions",
    "title": "PC Meeting Finalization (Prepare PDFs + Anonymized Reviews for TVCG Approval)",
    "roles": [
     "TPC",
@@ -1517,7 +1580,7 @@
   {
    "id": "t075",
    "source_row": 75,
-   "phase": "Review - Rebuttal",
+   "phase": "PC Meeting and Decisions",
    "title": "TVCG Approval",
    "roles": [
     "TVCG",
@@ -1548,14 +1611,14 @@
   {
    "id": "t076",
    "source_row": 76,
-   "phase": "Review - Rebuttal",
+   "phase": "PC Meeting and Decisions",
    "title": "Final Decision (Overall Conference)",
    "roles": [],
    "start": "2027-06-21",
    "end": "2027-06-21",
    "done": false,
    "depends_on": [
-    "n008"
+    "t073"
    ],
    "notes": "This is an internal deadline. We could potentially inform authors a few days after",
    "pcs_note": null,
@@ -1576,9 +1639,41 @@
    "recurrence": null
   },
   {
+   "id": "n012",
+   "source_row": null,
+   "phase": "PC Meeting and Decisions",
+   "title": "Send the conditional accepts to the authors",
+   "roles": [
+    "PC"
+   ],
+   "start": "2027-06-21",
+   "end": "2027-06-22",
+   "done": false,
+   "depends_on": [
+    "t076"
+   ],
+   "notes": null,
+   "pcs_note": null,
+   "workload": 3,
+   "track": "both",
+   "review_flags": [
+    "New (review cycle). Conditional accepts go out after the PC meeting, before the TVCG decisions."
+   ],
+   "kind": "task",
+   "pinned": false,
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null,
+   "offset_start": 98,
+   "offset_end": 99
+  },
+  {
    "id": "t077",
    "source_row": 77,
-   "phase": "Review - Rebuttal",
+   "phase": "PC Meeting and Decisions",
    "title": "Final Notification (Including TVCG)",
    "roles": [],
    "start": "2027-07-04",
@@ -1609,8 +1704,8 @@
   {
    "id": "t078",
    "source_row": 78,
-   "phase": "Review - Rebuttal",
-   "title": "Send out Final Decision",
+   "phase": "PC Meeting and Decisions",
+   "title": "Send out the TVCG decisions (final notification)",
    "roles": [
     "PC"
    ],
@@ -1675,7 +1770,7 @@
   {
    "id": "t079",
    "source_row": 79,
-   "phase": "Review - Camera-Ready",
+   "phase": "Camera-Ready",
    "title": "Advance PCS to camera-ready; send instructions; thank reviewers",
    "roles": [
     "PC"
@@ -1705,7 +1800,7 @@
   {
    "id": "t082",
    "source_row": 82,
-   "phase": "Review - Camera-Ready",
+   "phase": "Camera-Ready",
    "title": "AUT: Authors prepare camera ready version",
    "roles": [],
    "start": "2027-07-06",
@@ -1733,7 +1828,7 @@
   {
    "id": "t083",
    "source_row": 83,
-   "phase": "Review - Camera-Ready",
+   "phase": "Camera-Ready",
    "title": "Camera Ready Version",
    "roles": [],
    "start": "2027-07-20",
@@ -1763,7 +1858,7 @@
   {
    "id": "t084",
    "source_row": 84,
-   "phase": "Review - Camera-Ready",
+   "phase": "Camera-Ready",
    "title": "Final quality check of camera-ready versions (1ACs, chairs)",
    "roles": [
     "APC",
@@ -1900,7 +1995,7 @@
   {
    "id": "b001",
    "source_row": null,
-   "phase": "Review - Review",
+   "phase": "Review",
    "title": "Buffer: late and emergency reviews",
    "roles": [
     "PC",
@@ -1931,7 +2026,7 @@
   {
    "id": "t086",
    "source_row": 86,
-   "phase": "Review - Camera-Ready",
+   "phase": "Camera-Ready",
    "title": "CPS upload deadline",
    "roles": [],
    "start": null,

@@ -10,7 +10,7 @@ Decided: the steering committee is `STC`, the supercommittee is `SPC`. Plain "SC
 - [x] **SPC: check meta-reviews before the final decision.** (F_20: n008, 7–13 Jun 2027; split noted on t068) A task after "Recommendations – Discussion Finished and Meta-Reviews Due" and before "Final Decision (Overall Conference)", with dependencies on both. Check whether it overlaps "Quality-check reviews and meta-reviews; chase missing recommendations" (APC/PC) and split the work clearly.
 - [x] **SPC: check that all post-rebuttal reviews are of good quality.** (F_20: n007, 31 May–5 Jun 2027) A task after the rebuttal / discussion phase and before the recommendations are due.
 - [x] **PC decides on and invites the SPC members.** A PC task early in Prepare (alongside the IPC invitations), with the SPC tasks above depending on it. (F_20: n005, 13–20 Jan 2027.) Not done: a message template; the IPC invitation tasks have none to copy, so write one when the wording is known.
-- [ ] Check the new tasks on the Workload view (SPC load per week) and in the role filter, and that SPC members get them in their calendar feed.
+- [x] Check the new tasks on the Workload view (SPC load per week) and in the role filter, and that SPC members get them in their calendar feed. (F_20: unit tests in `tests/unit/roles.test.ts`)
 
 ## Reordering tasks
 

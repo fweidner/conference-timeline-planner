@@ -69,3 +69,34 @@ describe('the supercommittee is SPC', () => {
 		expect(parseRoles('Supercommittee, SC', known).roles.sort()).toEqual(['SPC', 'STC']);
 	});
 });
+
+describe('the supercommittee in the views', () => {
+	const SPC_TASKS = ['n006', 'n007', 'n008'];
+	it('has its three checks in the plan, after the PC invites its members', () => {
+		const d = loadPlanData()!;
+		expect(d.tasks.filter((t) => t.roles.includes('SPC')).map((t) => t.id).sort()).toEqual(SPC_TASKS);
+		for (const id of SPC_TASKS) expect(d.deps.some((x) => x.from === 'n005' && x.to === id)).toBe(true);
+	});
+	it('shows on the Workload view in the weeks of its checks, and nowhere else', async () => {
+		const { heatmap, cellKey } = await import('../../src/lib/core/heatmap.ts');
+		const d = loadPlanData()!;
+		const h = heatmap(d.tasks, d.roles.map((r) => r.code), '2027-01-01', '2027-07-31');
+		expect(h.roles).toContain('SPC');
+		const busy = h.weeks.filter((w) => (h.cells.get(cellKey('SPC', w.start))?.score ?? 0) > 0).map((w) => w.start);
+		expect(busy).toEqual(['2027-05-17', '2027-05-31', '2027-06-07']);
+	});
+	it('the role filter shows its checks (and the milestones everyone sees)', async () => {
+		const { matches, NO_FILTERS } = await import('../../src/lib/core/filters.ts');
+		const d = loadPlanData()!;
+		const shown = d.tasks.filter((t) => matches(t, { ...NO_FILTERS, roles: ['SPC'] }, '2027-01-01'));
+		expect(shown.filter((t) => t.kind !== 'milestone').map((t) => t.id).sort()).toEqual(SPC_TASKS);
+	});
+	it('a calendar feed for SPC carries its checks', async () => {
+		const { createFeed, renderFeed } = await import('../../src/lib/server/feeds.ts');
+		const u = await createUser({ username: 'spc', password: 'longenough1' });
+		const { token } = createFeed(u, 'SPC', { roles: ['SPC'], visibility: 'both', scope: 'all' });
+		const ics = renderFeed(token)!.ics;
+		for (const id of SPC_TASKS) expect(ics).toContain(`UID:${id}.`);
+		expect(ics).not.toContain('UID:t011.');
+	});
+});

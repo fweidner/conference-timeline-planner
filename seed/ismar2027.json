@@ -264,6 +264,36 @@
    "recurrence": null
   },
   {
+   "id": "n005",
+   "source_row": null,
+   "phase": "Prepare",
+   "title": "Decide on and invite the supercommittee (SPC) members",
+   "roles": [
+    "PC"
+   ],
+   "start": "2027-01-13",
+   "end": "2027-01-20",
+   "done": false,
+   "depends_on": [],
+   "notes": "Choose the supercommittee members, invite them, and give them access in PCS. They check review quality before the rebuttal, post-rebuttal reviews, and meta-reviews before the final decision (n006, n007, n008).",
+   "pcs_note": null,
+   "workload": 3,
+   "track": "both",
+   "review_flags": [
+    "New (supercommittee). Alongside the IPC invitations; adjust if wrong."
+   ],
+   "kind": "task",
+   "pinned": false,
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null,
+   "offset_start": -61,
+   "offset_end": -54
+  },
+  {
    "id": "t013",
    "source_row": 13,
    "phase": "Prepare",
@@ -1150,7 +1180,8 @@
    "end": "2027-05-22",
    "done": false,
    "depends_on": [
-    "t058"
+    "t058",
+    "n005"
    ],
    "notes": "The supercommittee reads a sample of the reviews (and every review flagged as short or off-topic) and asks for fixes before authors see them in the rebuttal. Runs alongside the APCs chasing incomplete reviews (t060).",
    "pcs_note": null,
@@ -1273,7 +1304,8 @@
    "end": "2027-06-05",
    "done": false,
    "depends_on": [
-    "t063"
+    "t063",
+    "n005"
    ],
    "notes": "During the discussion: every review updated after the rebuttal is read for tone and substance, so the recommendations rest on sound reviews.",
    "pcs_note": null,
@@ -1367,7 +1399,8 @@
    "end": "2027-06-13",
    "done": false,
    "depends_on": [
-    "t066"
+    "t066",
+    "n005"
    ],
    "notes": "Split with t068: the APCs and PCs check the meta-reviews first and chase missing recommendations; the supercommittee then signs off their quality before the PC meeting.",
    "pcs_note": null,

@@ -9,9 +9,9 @@ tasks were dropped by decision.
 
 - [ ] **Archive and purge keeps no copy.** Admin → Plan → "Archive and purge" only deletes the change log and
   snapshots older than a date. Either download them first (for example as one JSON file), or rename the button
-  to "Purge" so it doesn't promise an archive.
+  to "Purge" so it doesn't promise an archive. --> rename to purge
 - [ ] **A purge leaves no trace.** Afterwards Changes says "No changes yet", with no record of who purged what.
-  Log it as a settings entry ("Removed N change-log entries and M snapshots from before …")?
+  Log it as a settings entry ("Removed N change-log entries and M snapshots from before …")? --> yes
 
 ## Live plan (after the next deploy)
 
@@ -22,13 +22,13 @@ tasks were dropped by decision.
   n007 post-rebuttal reviews (31 May–5 Jun), n008 meta-reviews before the final decision (7–13 Jun), with the
   dependencies in `seed/ismar2027.json`.
 - [ ] Check those dates with the committee: they are first guesses (each carries a "New … adjust if wrong" review
-  flag), and the split with "Quality-check reviews and meta-reviews" (APC/PC) needs agreeing.
+  flag), and the split with "Quality-check reviews and meta-reviews" (APC/PC) needs agreeing. --> remove "adjust is wrong"
 
 ## Features
 
 - [ ] **SPC invitation message.** Write a message template on n005 once the wording is known.
 - [ ] **Re-import with updates.** Re-importing the tool's own export now skips rows the plan already has. Edits
-  made to those rows in the spreadsheet are not applied; offer "update" for matched rows if that is wanted.
+  made to those rows in the spreadsheet are not applied; offer "update" for matched rows if that is wanted. --> yes
 
 ## Checks by hand
 

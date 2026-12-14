@@ -12,15 +12,6 @@ Decided: the steering committee is `STC`, the supercommittee is `SPC`. Plain "SC
 - [x] **PC decides on and invites the SPC members.** A PC task early in Prepare (alongside the IPC invitations), with the SPC tasks above depending on it. (F_20: n005, 13–20 Jan 2027.) Not done: a message template; the IPC invitation tasks have none to copy, so write one when the wording is known.
 - [x] Check the new tasks on the Workload view (SPC load per week) and in the role filter, and that SPC members get them in their calendar feed. (F_20: unit tests in `tests/unit/roles.test.ts`)
 
-## Reordering tasks
-
-- [ ] **Move tasks up and down, and to another phase, by drag and drop.** Today a drag moves a bar's dates only, and the phase is changed in the drawer. Design questions:
-  - Where to grab: a handle in the item column of the timeline, and the rows of the Tasks view.
-  - Moving within a phase sets the item's order (`sort`); dropping on another phase also changes `phaseId`. Neither changes dates, so the rescheduling engine is not involved.
-  - One drop = one logged change and one undo step.
-  - Keyboard alternative: "Move up / Move down / Move to phase…" in a menu (keyboard and accessibility items are out of scope for now, but don't make this drag-only by design).
-  - Behaviour while filters hide rows (move past the neighbour on screen, as phases do).
-
 ## Manual tests still to do (from the F_16 manual test)
 
 Test in Chrome at 1440×900 on a freshly seeded throwaway database (`DATABASE_PATH=test-results/manual-e2e.sqlite`, prepared with `scripts/e2e-prepare.ts`), never on the real one. Note each problem found as a to-do with steps to reproduce.

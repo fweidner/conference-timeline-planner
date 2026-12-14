@@ -32,8 +32,8 @@ describe('the seed', () => {
 	});
 	it('loads every item, dependency and holiday', () => {
 		const d = loadPlanData()!;
-		expect(d.tasks).toHaveLength(59);
-		expect(d.deps).toHaveLength(48);
+		expect(d.tasks).toHaveLength(60);
+		expect(d.deps).toHaveLength(51);
 		expect(d.holidays).toHaveLength(13);
 		expect(d.plan.anchorTaskId).toBe('t034');
 		expect(d.tasks.filter((t) => t.pinned)).toHaveLength(5);

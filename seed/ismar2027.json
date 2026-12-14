@@ -1306,7 +1306,7 @@
    "depends_on": [
     "t066"
    ],
-   "notes": "Merged from three overlapping 2026 tasks: review quality sign-off, meta-review quality checks, conference-or-journal decision.",
+   "notes": "Merged from three overlapping 2026 tasks: review quality sign-off, meta-review quality checks, conference-or-journal decision. The supercommittee signs off meta-review quality afterwards (n008).",
    "pcs_note": null,
    "workload": 4,
    "track": "both",
@@ -1323,6 +1323,38 @@
    "recurrence": null
   },
   {
+   "id": "n008",
+   "source_row": null,
+   "phase": "Review - Rebuttal",
+   "title": "SPC: check meta-reviews before the final decision",
+   "roles": [
+    "SPC"
+   ],
+   "start": "2027-06-07",
+   "end": "2027-06-13",
+   "done": false,
+   "depends_on": [
+    "t066"
+   ],
+   "notes": "Split with t068: the APCs and PCs check the meta-reviews first and chase missing recommendations; the supercommittee then signs off their quality before the PC meeting.",
+   "pcs_note": null,
+   "workload": 4,
+   "track": "both",
+   "review_flags": [
+    "New (supercommittee). Runs alongside t068 (APC/PC quality check), before the PC meeting and the Final Decision (21 Jun); adjust if wrong."
+   ],
+   "kind": "task",
+   "pinned": false,
+   "duration_locked": false,
+   "handoff": null,
+   "message_template": null,
+   "checklist": [],
+   "links": [],
+   "recurrence": null,
+   "offset_start": 84,
+   "offset_end": 90
+  },
+  {
    "id": "t073",
    "source_row": 73,
    "phase": "Review - Rebuttal",
@@ -1336,7 +1368,8 @@
    "end": "2027-06-17",
    "done": false,
    "depends_on": [
-    "t068"
+    "t068",
+    "n008"
    ],
    "notes": "extremly high workload for PCC, APC and TVCG liason;\n\npotential high workload for APC",
    "pcs_note": null,
@@ -1455,7 +1488,9 @@
    "start": "2027-06-21",
    "end": "2027-06-21",
    "done": false,
-   "depends_on": [],
+   "depends_on": [
+    "n008"
+   ],
    "notes": "This is an internal deadline. We could potentially inform authors a few days after",
    "pcs_note": null,
    "workload": 3,

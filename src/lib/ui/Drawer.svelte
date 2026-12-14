@@ -35,6 +35,15 @@
 	});
 	const others = $derived(live.others(id));
 	let drawerEl = $state<HTMLElement>();
+	/** Sizes a textarea to its text (browsers with field-sizing do it by themselves; this covers the rest). */
+	const fit = (el: HTMLTextAreaElement) => {
+		el.style.height = 'auto';
+		el.style.height = el.scrollHeight + (el.offsetHeight - el.clientHeight) + 'px'; // plus the borders
+	};
+	const grow = (el: HTMLTextAreaElement, _text: string) => {
+		fit(el);
+		return { update: () => fit(el) };
+	};
 	/** Closing keeps what was typed: the focused field saves first, as it does when you click elsewhere (Escape used to drop it). */
 	function close() {
 		const a = document.activeElement;
@@ -177,11 +186,15 @@
 		{/if}
 		<div class="body">
 			{@render extra?.(t)}
-			<input class="input title" value={t.title} aria-label="Title" onchange={(e) => {
-				const v = e.currentTarget.value.trim();
-				if (v) save({ title: v });
-				else e.currentTarget.value = t.title; // a title is required: put it back
-			}} />
+			<!-- a textarea, so a long title wraps at words and the box grows with it; Enter saves instead of adding a line -->
+			<textarea class="input title" rows="1" maxlength="300" value={t.title} aria-label="Title" use:grow={t.title}
+				onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }}
+				oninput={(e) => fit(e.currentTarget)}
+				onchange={(e) => {
+					const v = e.currentTarget.value.replace(/\s+/g, ' ').trim();
+					if (v) save({ title: v });
+					else e.currentTarget.value = t.title; // a title is required: put it back
+				}}></textarea>
 
 			{#if t.reviewFlags.length}
 				<div class="flag">
@@ -419,6 +432,11 @@
 		padding: 4px 6px;
 		margin: 0 -6px;
 		letter-spacing: -0.01em;
+		resize: none;
+		overflow: hidden;
+		overflow-wrap: anywhere; /* a long word still wraps, but words break only when they must */
+		line-height: 1.3;
+		font-family: inherit;
 	}
 	.title:hover {
 		border-color: var(--line-2);

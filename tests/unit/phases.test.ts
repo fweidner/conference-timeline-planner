@@ -6,7 +6,7 @@ import { seedPlan, type HolidayFile, type SeedFile } from '../../src/lib/server/
 import { createUser } from '../../src/lib/server/users.ts';
 import { getTask, loadPlanData } from '../../src/lib/server/plan.ts';
 import { addPhase, deleteHoliday, deletePhase, movePhase, updatePhase } from '../../src/lib/server/planadmin.ts';
-import { ChangeError, commit, lastUndoable, listLog, undoLast, type NewTask } from '../../src/lib/server/changes.ts';
+import { ChangeError, commit, lastUndoable, listLog, nextPhaseId, undoLast, type NewTask } from '../../src/lib/server/changes.ts';
 
 const seed = JSON.parse(readFileSync('seed/ismar2027.json', 'utf8')) as SeedFile;
 const holidays = JSON.parse(readFileSync('seed/holidays.json', 'utf8')) as HolidayFile;
@@ -202,5 +202,33 @@ describe('phase names', () => {
 		addPhase(bob, 'd');
 		expect(() => undoLast(u)).toThrow(/Another phase is called “d” now/);
 		expect(order()).toEqual(['A', 'B', 'C', 'E']);
+	});
+});
+
+describe('undoing an action that added phases and their items together (an import)', () => {
+	it('removes the items and the phases in one step', () => {
+		const before = loadPlanData()!;
+		const id = nextPhaseId();
+		const { version: _v, updatedAt: _a, updatedBy: _b, ...base } = getTask('t005')!;
+		commit(u, 'import', 'Imported 2 items', [
+			{ op: 'addPhase', phase: { id, name: 'Imported', color: 0, sort: 99, isHandoff: false } },
+			{ op: 'create', task: { ...base, id: 'x101', title: 'One', phaseId: id } },
+			{ op: 'create', task: { ...base, id: 'x102', title: 'Two', phaseId: id } }
+		]);
+		undoLast(u);
+		const after = loadPlanData()!;
+		expect(after.phases).toEqual(before.phases);
+		expect(after.tasks.map((t) => t.id)).toEqual(before.tasks.map((t) => t.id));
+	});
+	it('still refuses when someone else has put an item into the new phase since', async () => {
+		const bob = await createUser({ username: 'bob2', password: 'longenough1', isAdmin: true });
+		const id = nextPhaseId();
+		const { version: _v, updatedAt: _a, updatedBy: _b, ...base } = getTask('t005')!;
+		commit(u, 'import', 'Imported 1 item', [
+			{ op: 'addPhase', phase: { id, name: 'Imported', color: 0, sort: 99, isHandoff: false } },
+			{ op: 'create', task: { ...base, id: 'x103', title: 'Mine', phaseId: id } }
+		]);
+		commit(bob, 'create', 'bob adds', [{ op: 'create', task: { ...base, id: 'x104', title: 'Bob', phaseId: id } }]);
+		expect(() => undoLast(u)).toThrow(/“Imported” has items now/);
 	});
 });

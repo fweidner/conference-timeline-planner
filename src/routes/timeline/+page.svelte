@@ -293,6 +293,15 @@
 		border-bottom: 1px solid var(--line);
 		flex: none;
 	}
+	/* tablets: the toolbar wraps onto a second line instead of widening the page */
+	@media (max-width: 1023px) {
+		.toolbar {
+			flex-wrap: wrap;
+			height: auto;
+			min-height: 48px;
+			padding: 6px 16px;
+		}
+	}
 	.toolbar.hidden {
 		display: none;
 	}

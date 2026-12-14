@@ -1,8 +1,8 @@
 import type { RequestHandler } from './$types';
 import { body, handle, userId } from '#lib/server/api.ts';
 import { ChangeError, commit, nextPhaseId, type NewTask, type Op } from '#lib/server/changes.ts';
-import { currentPlan, listPhases, listRoles, nextTaskId } from '#lib/server/plan.ts';
-import { convertRows, TARGETS, type Cell, type Mapping } from '#lib/core/importer.ts';
+import { currentPlan, listPhases, listRoles, listTasks, nextTaskId } from '#lib/server/plan.ts';
+import { convertRows, splitDuplicates, TARGETS, type Cell, type Mapping } from '#lib/core/importer.ts';
 import { PHASE_COLORS } from '#lib/core/types.ts';
 
 type B = { rows: Cell[][]; headerRow: number; mapping: Mapping; source: string };
@@ -18,8 +18,11 @@ export const POST: RequestHandler = async (event) => {
 		for (const t of TARGETS) if (b.mapping?.[t] !== null && !Number.isInteger(b.mapping?.[t])) throw new ChangeError('Invalid mapping.', 'invalid');
 		if (b.mapping.title === null) throw new ChangeError('Map a column to Title.', 'invalid');
 		const roles = listRoles(plan.id).map((r) => r.code);
-		const { items, problems } = convertRows(b.rows, b.mapping, { headerRow: b.headerRow, roles, defaultPhase: 'Imported' });
-		if (!items.length) throw new ChangeError('Nothing to import.', 'invalid');
+		const converted = convertRows(b.rows, b.mapping, { headerRow: b.headerRow, roles, defaultPhase: 'Imported' });
+		const problems = converted.problems;
+		// rows the plan already has (e.g. re-importing our own export) are skipped, never added twice
+		const { fresh: items, duplicates } = splitDuplicates(converted.items, listTasks(plan.id), listPhases(plan.id));
+		if (!items.length) throw new ChangeError(duplicates.length ? 'Every row is already in the plan: nothing to import.' : 'Nothing to import.', 'invalid');
 
 		// phases by name; unknown ones are created before the Hand-offs lane, in the same undoable action
 		const phases = listPhases(plan.id);
@@ -69,6 +72,6 @@ export const POST: RequestHandler = async (event) => {
 			return { op: 'create' as const, task };
 		});
 		const res = commit(uid, 'import', `Imported ${items.length} items from ${source}`, [...phaseOps, ...ops]);
-		return { imported: items.length, problems: problems.length, phasesCreated: created, actionId: res.actionId };
+		return { imported: items.length, skipped: duplicates.length, problems: problems.length, phasesCreated: created, actionId: res.actionId };
 	});
 };

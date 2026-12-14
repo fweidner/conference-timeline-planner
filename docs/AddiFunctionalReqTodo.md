@@ -24,24 +24,25 @@ Test in Chrome at 1440×900 on a freshly seeded throwaway database (`DATABASE_PA
 - [x] **Export** (Admin → Export; the timeline menu is Print only now). Tested (F_21), same files. Excel, CSV, JSON, templates and print pass; re-importing fails (below).
   - Excel, CSV, JSON and PDF each download and open; dates, phases, roles, pinned and public flags match the plan. (PDF: A4 and A3 print scale the chart to the page width; checked by zoom, not by opening the PDF.)
   - Re-import the Excel export: it reads back without problems (passes), but it does **not** create nothing twice:
-  - [ ] **Bug: re-importing an export duplicates the whole plan.** The importer has no duplicate check: given the Excel export, it offers every item again. Fix idea: export the item id, and on import match on it (or on phase + title + dates), offering "update" or "skip" for matches. The e2e test "re-importing the Excel export creates nothing twice" is marked `test.fail()` until then.
+  - [x] **Bug: re-importing an export duplicates the whole plan.** Fixed (F_22): the importer reads the exported Id column; rows the plan already has (same id, or same phase, title, dates and kind) are listed as "already in the plan" and skipped. No "update" option yet: edits made in the spreadsheet to existing items are not applied.
   - Templates export (Markdown) contains every message template, with its placeholders filled in (the seed has no templates; the test adds one).
-- [ ] **Access and privacy**
+- [x] **Access and privacy** — tested (F_22: `tests/unit/privacy.test.ts`, `tests/e2e/access-privacy.spec.ts`); all pass. Fixed on the way: the privacy notice now mentions the note sent with an access request, and IP addresses no longer stay in memory longer than it says (the limiters were swept hourly, so up to ~75 min instead of 15; now every 5 min, and the notice gives the real times).
   - Privacy notice is reachable without signing in and matches what is stored (no emails or real names required).
   - Account → Your data downloads JSON with the account, sessions, changes and feeds, and no password hash, session ids or feed tokens.
   - Delete account: the account goes, its log entries show as "deleted user", and its feeds stop working.
-  - Request access → admin approves → user signs in; invite links work once and expire after 7 days; a revoked link is refused.
+  - Request access → admin approves → user signs in; invite links work once and expire after 7 days; a revoked link is refused. (Requests are off by default: Admin → Access & privacy.)
   - Only the session cookie is set; no third-party requests (check the Network tab).
-- [ ] **iCal feeds** (Calendar feeds)
-  - A personal feed (by role) and the public feed subscribe in a calendar app and show the right items; AoE deadlines show the correct time.
-  - A date change shows in the feed after the next refresh; a revoked feed returns an error; the token never appears in server logs.
-- [ ] **Snapshots**
+- [x] **iCal feeds** (Calendar feeds) — tested (F_22: `tests/e2e/feeds.spec.ts`, unit tests); all pass. Changed: AoE deadlines stay all-day on their date, and the description now gives the exact moment ("= 11:59 UTC on the next day"); revoking or removing a feed asks first.
+  - A personal feed (by role) and the public feed subscribe in a calendar app and show the right items; AoE deadlines show the correct time. (Checked as a calendar app fetches them, against RFC 5545; not in a real calendar app.)
+  - [ ] Still by hand: subscribe in Outlook, Apple Calendar and Google Calendar once, and check that an AoE deadline and a moved date look right there.
+  - A date change shows in the feed after the next refresh; a revoked feed returns an error; the token never appears in server logs (redaction is unit-tested; errors are the only thing logged).
+- [x] **Snapshots** — tested (F_22: `tests/e2e/snapshots.spec.ts`; restore also unit-tested); all pass. Deleting a snapshot now asks first (it can't be undone).
   - Save a snapshot, change some dates, then Compare: ghost bars show the old dates, and the added / moved / removed counts are right.
   - Restore: a backup snapshot is made first, the plan returns to the snapshot exactly, and the restore is one undo step.
-- [ ] **Print and import**
-  - Print A4 and A3 (landscape): the chart fits the page width, the legend prints, filters and zoom are kept, nothing is cut off.
+- [x] **Print and import** — tested (F_22: `tests/e2e/print-import.spec.ts`); pass after two fixes: undoing an import refused to remove the phases it had created ("has items now"), and the phase row's + and ⋯ buttons printed.
+  - Print A4 and A3 (landscape): the chart fits the page width, the legend prints, filters and zoom are kept, nothing is cut off. (Checked in print emulation; print one real PDF by hand to be sure.)
   - Import a spreadsheet (`tests/fixtures/timeline-synthetic.xlsx`): column mapping, problem list, unknown phases created; the whole import is one undo step that also removes the phases it created.
-- [ ] **Simple view**
+- [x] **Simple view** — tested (F_22: `tests/e2e/simple-mobile.spec.ts`); passes.
   - Every phase shows with the right progress; clicking a phase opens Full view filtered to it; it prints cleanly.
-- [ ] **Mobile layout** (about 390×844, and a tablet around 800 px wide)
-  - The list view replaces the chart; items, dates and the drawer can be read and edited; nothing scrolls sideways; the top bar and menus fit.
+- [x] **Mobile layout** (about 390×844, and a tablet around 800 px wide) — tested (F_22, same file); passes after fixes: several pages scrolled sideways on phones (Upcoming, Tasks, all Admin pages) and the timeline on tablets; and the Tasks table header sat over the first row in narrower windows.
+  - The list view replaces the chart; items and dates can be read; nothing scrolls sideways; the top bar and menus fit. (Correction: the brief says read-only on mobile, editing from 1024 px up, so editing on a phone is not expected.)

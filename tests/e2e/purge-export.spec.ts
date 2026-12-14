@@ -44,9 +44,6 @@ test('Admin → Export: Excel, CSV, JSON and templates download, and hold the wh
 });
 
 test('re-importing the Excel export creates nothing twice', async ({ page }) => {
-	// Known bug (AddiFunctionalReqTodo.md): the importer has no duplicate check and offers every item again.
-	// test.fail() keeps this running; it will report "passed unexpectedly" once the importer is fixed.
-	test.fail();
 	await login(page);
 	const before = await planTasks(page);
 	await page.goto('/admin/export');
@@ -58,6 +55,9 @@ test('re-importing the Excel export creates nothing twice', async ({ page }) => 
 	await expect(importBtn).toBeVisible();
 	const offered = Number((await importBtn.textContent())!.match(/\d+/)![0]);
 	expect(offered, 'items the importer offers to add again').toBe(0);
+	await expect(page.getByText(/^\d+ items? already in the plan, skipped$/)).toBeVisible();
+	await expect(importBtn).toBeDisabled();
+	await expect(page.getByText('Every row is already in the plan')).toBeVisible();
 	expect((await planTasks(page)).length).toBe(before.length);
 });
 

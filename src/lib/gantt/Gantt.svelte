@@ -434,8 +434,10 @@
 								<span class="pbar" aria-hidden="true"><i style:width="{r.items.length ? (r.done / r.items.length) * 100 : 0}%"></i></span>
 								<span class="prog num" aria-label="{r.done} of {r.items.length} done">{r.done} / {r.items.length}</span>
 								{#if interactive}
-									<button class="addbtn" aria-label="Add an item to {r.phase.name}" title="Add an item to {r.phase.name}" onclick={() => addItem(r.phase.id)}><Icon name="plus" size={12} /></button>
-									{#if managePhases}<PhaseMenu phase={r.phase} shown={shownPhases} onrename={() => renamePhase(r.phase.id)} />{/if}
+									<span class="no-print phase-actions">
+										<button class="addbtn" aria-label="Add an item to {r.phase.name}" title="Add an item to {r.phase.name}" onclick={() => addItem(r.phase.id)}><Icon name="plus" size={12} /></button>
+										{#if managePhases}<PhaseMenu phase={r.phase} shown={shownPhases} onrename={() => renamePhase(r.phase.id)} />{/if}
+									</span>
 								{/if}
 							</div>
 							<div class="g-track" style:width="{scale.width}px" role="gridcell">
@@ -904,6 +906,10 @@
 		flex-wrap: nowrap;
 		min-height: 22px;
 		padding: 1px 3px;
+	}
+	/* the add button and the phase menu, as if they were direct children of the phase row; hidden in print */
+	.phase-actions {
+		display: contents;
 	}
 	.addbtn {
 		border: 1px solid transparent;

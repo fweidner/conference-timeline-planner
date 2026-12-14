@@ -529,6 +529,13 @@ table.t {
 	border-collapse: collapse;
 	font-size: 12.5px;
 }
+/* on a phone a wide table scrolls inside its own box, never the whole page */
+@media (max-width: 767px) {
+	table.t {
+		display: block;
+		overflow-x: auto;
+	}
+}
 table.t th {
 	text-align: left;
 	font-weight: 500;
@@ -574,6 +581,29 @@ table.t tr:hover td {
 .pagewrap {
 	display: flex;
 	min-height: calc(100vh - 48px);
+}
+/* phones: the side menu becomes a row of links above the page */
+@media (max-width: 767px) {
+	.pagewrap {
+		flex-direction: column;
+	}
+	.pagewrap > .sidenav {
+		width: auto;
+		flex-direction: row;
+		display: flex;
+		gap: 4px;
+		overflow-x: auto;
+		border-right: 0;
+		border-bottom: 1px solid var(--line);
+		padding: 8px 12px;
+		white-space: nowrap;
+	}
+	.pagewrap > .sidenav .grp {
+		display: none;
+	}
+	.content {
+		padding: 20px 16px 48px;
+	}
 }
 .sidenav {
 	width: 210px;

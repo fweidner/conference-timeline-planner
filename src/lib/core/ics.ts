@@ -82,7 +82,8 @@ export function generateICS(tasks: Task[], o: FeedOptions): string {
 			const aoe = t.kind === 'milestone' && t.aoe;
 			const title = `${t.title}${aoe ? ' (AoE)' : ''}`;
 			const desc: string[] = [];
-			if (aoe) desc.push('Deadline: 23:59 Anywhere on Earth (UTC−12).');
+			// the event stays all-day on the deadline date, as conference calendars show it; the text gives the exact moment
+			if (aoe) desc.push(`Deadline: 23:59 Anywhere on Earth (UTC−12) = 11:59 UTC on ${addDays(oc.end, 1)}.`);
 			if (!o.isPublic) {
 				if (t.roles.length) desc.push(`Roles: ${t.roles.join(', ')}`);
 				const ph = o.phaseName?.(t.phaseId);

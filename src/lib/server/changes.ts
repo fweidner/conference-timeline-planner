@@ -394,9 +394,14 @@ export function undoLast(userId: number): CommitResult & { undoneId: number; sum
 				const ov = parse(e.old_value) as Phase | null;
 				const cur = phaseRow((nv ?? ov).id);
 				if (nv && !ov) {
-					// undoing an add removes the phase: it must still be there, and empty
+					// undoing an add removes the phase: it must still be there, and empty once this undo has removed the
+					// items the same action created (an import adds phases and their items together)
+					const removedHere = entries.filter((x) => x.field === '__task' && x.task_id && parse(x.old_value) === null && parse(x.new_value) !== null).map((x) => x.task_id!);
+					const others = removedHere.length
+						? (db().prepare(`SELECT COUNT(*) FROM tasks WHERE phase_id = ? AND id NOT IN (${removedHere.map(() => '?').join(',')})`).pluck().get(cur?.id, ...removedHere) as number)
+						: cur ? tasksInPhase(cur.id) : 0;
 					if (!cur) conflicts.push(`The phase “${nv.name}” was deleted since.`);
-					else if (tasksInPhase(cur.id)) conflicts.push(`The phase “${cur.name}” has items now.`);
+					else if (others) conflicts.push(`The phase “${cur.name}” has items now.`);
 				} else if (ov && !nv) {
 					if (cur) conflicts.push(`Another phase now has the id of “${ov.name}”.`);
 					else if (phaseNamed(ov.name)) conflicts.push(`Another phase is called “${phaseNamed(ov.name)!.name}” now.`);

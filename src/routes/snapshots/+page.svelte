@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import Icon from '#lib/ui/Icon.svelte';
+	import ConfirmSubmit from '#lib/ui/ConfirmSubmit.svelte';
 	import EmptyPlan from '#lib/ui/EmptyPlan.svelte';
 	import { fmtDate } from '#lib/core/format.ts';
 
@@ -45,7 +46,7 @@
 									{:else}
 										<button class="btn sm" onclick={() => (confirm = s.id)}><Icon name="history" /> Restore…</button>
 									{/if}
-									<form method="POST" action="?/delete" use:enhance><input type="hidden" name="id" value={s.id} /><button class="btn sm ghost" aria-label="Delete {s.name}"><Icon name="trash" /></button></form>
+									<form method="POST" action="?/delete" use:enhance><input type="hidden" name="id" value={s.id} /><ConfirmSubmit label="" aria="Delete {s.name}" question="Delete it? It cannot be undone." cls="btn sm ghost"><Icon name="trash" /></ConfirmSubmit></form>
 								</div>
 							</td>
 						</tr>

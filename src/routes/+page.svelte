@@ -116,6 +116,7 @@
 	}
 	.roles {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 4px;
 		margin: -6px 0 8px;

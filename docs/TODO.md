@@ -27,8 +27,8 @@ tasks were dropped by decision.
 ## Features
 
 - [ ] **SPC invitation message.** Write a message template on n005 once the wording is known.
-- [ ] **Re-import with updates.** Re-importing the tool's own export now skips rows the plan already has. Edits
-  made to those rows in the spreadsheet are not applied; offer "update" for matched rows if that is wanted. --> yes
+- [x] **Re-import with updates.** Re-importing the tool's own export now skips rows the plan already has. Edits
+  made to those rows in the spreadsheet are not applied; offer "update" for matched rows if that is wanted. --> yes. **Done (F_24):** the review step offers "Update N items … with the sheet's values" (off by default) and lists each change; dates go through the engine moving only that item; pinned items, the anchor, empty dates and kind changes are listed as not applied; one undo reverts the whole import.
 
 ## Checks by hand
 

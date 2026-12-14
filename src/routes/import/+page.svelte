@@ -8,6 +8,7 @@
 	import EmptyPlan from '#lib/ui/EmptyPlan.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import RoleChip from '#lib/ui/RoleChip.svelte';
+	import { planReimportUpdates } from '#lib/core/reimport.ts';
 
 	let { data } = $props();
 	$effect.pre(() => {
@@ -29,8 +30,20 @@
 	/** Rows the plan already has (by exported id, or same phase, title, dates and kind): listed, not imported. */
 	const split = $derived(result && plan.data ? splitDuplicates(result.items, plan.data.tasks, plan.data.phases) : null);
 	const toImport = $derived(split?.fresh ?? []);
+	/** Apply the sheet's values to the items the plan already has (off: they are skipped). */
+	let update = $state(false);
+	const upd = $derived(
+		split && plan.data && split.duplicates.length
+			? planReimportUpdates(split.duplicates, { tasks: plan.data.tasks, deps: plan.data.deps, phases: plan.data.phases, anchorTaskId: plan.data.plan.anchorTaskId })
+			: null
+	);
+	const changing = $derived(upd?.updates.filter((u) => u.changes.length) ?? []);
+	const toUpdate = $derived(update ? changing.length : 0);
+	const actionLabel = $derived(
+		[toImport.length ? `Import ${plural(toImport.length, 'item')}` : '', toUpdate ? `${toImport.length ? 'update' : 'Update'} ${plural(toUpdate, 'item')}` : ''].filter(Boolean).join(' and ') || `Import ${plural(0, 'item')}`
+	);
 	const newPhases = $derived(
-		result && plan.data ? [...new Set(toImport.map((i) => i.phase))].filter((p) => !plan.data!.phases.some((x) => x.name.toLowerCase() === p.toLowerCase())) : []
+		result && plan.data ? [...new Set([...toImport.map((i) => i.phase), ...(update ? changing.flatMap((u) => (u.newPhase ? [u.newPhase] : [])) : [])])].filter((p) => !plan.data!.phases.some((x) => x.name.toLowerCase() === p.toLowerCase())) : []
 	);
 
 	async function upload(e: Event) {
@@ -56,13 +69,15 @@
 		if (!sheet) return;
 		busy = true;
 		try {
-			const r = await api<{ imported: number; skipped: number; problems: number; phasesCreated: string[] }>('POST', '/api/import/commit', {
+			const r = await api<{ imported: number; updated: number; skipped: number; broken: number; problems: number; phasesCreated: string[] }>('POST', '/api/import/commit', {
 				rows: sheet.rows,
 				headerRow: sheet.headerRow,
 				mapping: sheet.mapping,
-				source: fileName
+				source: fileName,
+				update
 			});
-			toasts.show(`Imported ${plural(r.imported, 'item')}${r.skipped ? ` (${r.skipped} already in the plan, skipped)` : ''}. Each carries a review flag; undo removes them all.`, 'ok', { label: 'Undo', run: () => plan.undo() });
+			const parts = [r.imported ? `Imported ${plural(r.imported, 'item')}` : '', r.updated ? `updated ${plural(r.updated, 'item')}` : ''].filter(Boolean).join(', ');
+			toasts.show(`${parts[0].toUpperCase()}${parts.slice(1)}${r.skipped ? ` (${r.skipped} already in the plan, skipped)` : ''}${r.broken ? ` · ${plural(r.broken, 'dependency', 'dependencies')} left broken (see Checks)` : ''}. One undo reverts it all.`, 'ok', { label: 'Undo', run: () => plan.undo() });
 			await goto('/tasks');
 		} catch (e) {
 			err = e instanceof ApiError ? e.message : 'Import failed.';
@@ -126,7 +141,8 @@
 		{:else if step === 3 && result}
 			<div class="summary">
 				<span class="tag ok">{plural(toImport.length, 'item')} to import</span>
-				{#if split?.duplicates.length}<span class="tag">{plural(split.duplicates.length, 'item')} already in the plan, skipped</span>{/if}
+				{#if split?.duplicates.length}<span class="tag">{plural(split.duplicates.length - toUpdate, 'item')} already in the plan, skipped</span>{/if}
+				{#if toUpdate}<span class="tag warn">{plural(toUpdate, 'item')} to update</span>{/if}
 				<span class="tag {result.problems.length ? 'warn' : ''}">{plural(result.problems.length, 'problem')}</span>
 				{#if newPhases.length}<span class="tag">new phases: {newPhases.join(', ')}</span>{/if}
 			</div>
@@ -162,8 +178,35 @@
 					</table>
 				</details>
 			{/if}
-			{#if !toImport.length}<p class="notice">Every row is already in the plan: there is nothing to import.</p>{/if}
-			<div class="row sticky"><button class="btn" onclick={() => (step = 2)}>Back</button><button class="btn primary" disabled={busy || !toImport.length} onclick={doImport}>{busy ? 'Importing…' : `Import ${plural(toImport.length, 'item')}`}</button></div>
+			{#if upd && (changing.length || upd.updates.some((u) => u.notApplied.length))}
+				<section class="upd">
+					<label class="check"><input type="checkbox" bind:checked={update} disabled={!changing.length} /> Update {plural(changing.length, 'item')} the plan already has with the sheet's values{#if upd.unchanged} ({upd.unchanged} unchanged){/if}</label>
+					<p class="hint">Date changes go through the rescheduling engine and move only that item. Pinned deadlines and the anchor are never moved by an import, and an empty date never unschedules an item. One undo reverts the whole import.</p>
+					{#if update}
+						<table class="t">
+							<thead><tr><th>Item</th><th>Field</th><th>Now</th><th></th><th>From the sheet</th></tr></thead>
+							<tbody>
+								{#each changing as u (u.taskId)}
+									{#each u.changes as c, i (i)}
+										<tr><td>{#if i === 0}<span class="mono muted">{u.taskId}</span> {u.title}{/if}</td><td>{c.field}</td><td class="o">{c.from}</td><td>→</td><td>{c.to}</td></tr>
+									{/each}
+								{/each}
+							</tbody>
+						</table>
+						{#if upd.broken.length}<p class="notice warn" role="status"><Icon name="alert" /> These date changes leave {plural(upd.broken.length, 'dependency', 'dependencies')} broken: {upd.broken.map((v) => `${v.from} → ${v.to}`).join(', ')}. They will show in Checks.</p>{/if}
+					{/if}
+					{#if upd.updates.some((u) => u.notApplied.length)}
+						<h3>Not applied</h3>
+						<ul class="small">
+							{#each upd.updates.filter((u) => u.notApplied.length) as u (u.taskId)}
+								{#each u.notApplied as n, i (i)}<li><span class="mono muted">{u.taskId}</span> {u.title}: {n}</li>{/each}
+							{/each}
+						</ul>
+					{/if}
+				</section>
+			{/if}
+			{#if !toImport.length && !toUpdate}<p class="notice">Every row is already in the plan: there is nothing to import{changing.length ? ' unless you update them' : ''}.</p>{/if}
+			<div class="row sticky"><button class="btn" onclick={() => (step = 2)}>Back</button><button class="btn primary" disabled={busy || (!toImport.length && !toUpdate)} onclick={doImport}>{busy ? 'Importing…' : actionLabel}</button></div>
 		{/if}
 	</div>
 {/if}
@@ -171,6 +214,20 @@
 <style>
 	.wide {
 		max-width: 1100px;
+	}
+	.upd {
+		margin: 14px 0;
+		padding: 12px 14px;
+		border: 1px solid var(--line-2);
+		border-radius: 8px;
+	}
+	.upd h3 {
+		font-size: 12.5px;
+		margin: 12px 0 4px;
+	}
+	.upd .o {
+		color: var(--ink-3);
+		text-decoration: line-through;
 	}
 	.dups {
 		margin: 12px 0;

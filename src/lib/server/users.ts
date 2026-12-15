@@ -64,11 +64,17 @@ export function deleteUser(id: number): void {
 	db().prepare('DELETE FROM users WHERE id = ?').run(id);
 }
 
-export function setAdmin(id: number, admin: boolean): void {
-	if (!admin && activeAdminCount() <= 1 && getUser(id)?.is_admin) {
+/** What an account may do: look only, also edit the plan, or also manage people and plan settings. */
+export const ACCESS = ['read', 'edit', 'admin'] as const;
+export type Access = (typeof ACCESS)[number];
+
+export const accessOf = (u: Pick<UserRow, 'is_admin' | 'read_only'>): Access => (u.is_admin ? 'admin' : u.read_only ? 'read' : 'edit');
+
+export function setAccess(id: number, access: Access): void {
+	if (access !== 'admin' && activeAdminCount() <= 1 && getUser(id)?.is_admin) {
 		throw new UserError('There must be at least one admin.');
 	}
-	db().prepare('UPDATE users SET is_admin = ? WHERE id = ?').run(admin ? 1 : 0, id);
+	db().prepare('UPDATE users SET is_admin = ?, read_only = ? WHERE id = ?').run(access === 'admin' ? 1 : 0, access === 'read' ? 1 : 0, id);
 }
 
 export async function setPassword(id: number, password: string): Promise<void> {

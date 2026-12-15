@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { plan } from '#lib/client/plan.svelte.ts';
+	import { canEdit } from '#lib/client/access.ts';
 	import { view } from '#lib/gantt/view.svelte.ts';
 	import { makeScale, planRange, ZOOM_PX, ZOOMS, type Zoom } from '#lib/gantt/scale.ts';
 	import { todayLocal, toDay } from '#lib/core/dates.ts';
@@ -139,7 +140,8 @@
 			pageSize = null;
 		}, 50);
 	}
-	const interactive = $derived(width >= 1024);
+	const wide = $derived(width >= 1024);
+	const interactive = $derived(wide && canEdit());
 
 	// Drag an unscheduled item from the tray onto the chart.
 	let ghost = $state<{ id: string; title: string; x: number; y: number; date: string | null } | null>(null);
@@ -204,14 +206,14 @@
 					<button class="btn" onclick={newPhase} title="Add a phase (before Hand-offs). Rename, recolour, reorder or delete a phase from the ⋯ on its row."><Icon name="plus" /> Phase</button>
 				{/if}
 			{/if}
-			<button class="btn ghost" onclick={() => plan.undo()} disabled={!plan.undoLabel} title="Undo your last change (Ctrl+Z)"><Icon name="undo" /> Undo</button>
-			<Popover label="Print or import" width={240} align="right">
+			{#if canEdit()}<button class="btn ghost" onclick={() => plan.undo()} disabled={!plan.undoLabel} title="Undo your last change (Ctrl+Z)"><Icon name="undo" /> Undo</button>{/if}
+			<Popover label={canEdit() ? 'Print or import' : 'Print'} width={240} align="right">
 				{#snippet button()}<Icon name="dl" /> Print{/snippet}
 				<h3>This view as PDF</h3>
 				<button class="opt-l pbtn" onclick={() => printAs('A4')}>A4 landscape <span class="meta">fits the width</span></button>
 				<button class="opt-l pbtn" onclick={() => printAs('A3')}>A3 landscape <span class="meta">larger</span></button>
 				<p class="hint">PDF uses the current zoom and filters: choose “Save as PDF” in the print dialog.</p>
-				<a class="opt-l pbtn" href={resolve('/import')}><Icon name="up" /> Import a spreadsheet…</a>
+				{#if canEdit()}<a class="opt-l pbtn" href={resolve('/import')}><Icon name="up" /> Import a spreadsheet…</a>{/if}
 			</Popover>
 		</div>
 		{#if data.compare && compareStats}
@@ -226,11 +228,11 @@
 			<SimpleView {today} issueCount={issues.length} />
 		{:else}
 			<div class="body">
-				<Gantt bind:this={gantt} {scale} {today} onopen={open} {interactive} {ghosts} />
+				<Gantt bind:this={gantt} {scale} {today} onopen={open} {interactive} details={wide} {ghosts} />
 				{#if view.drawerId}<Drawer id={view.drawerId} />{:else if view.checksOpen}<ValidationPanel {issues} />{/if}
 			</div>
 			<Tray ondragstart={interactive ? trayDrag : undefined} />
-			{#if !interactive}<p class="ro no-print">Read-only on small screens: editing needs a window at least 1024 px wide.</p>{/if}
+			{#if !wide && canEdit()}<p class="ro no-print">Read-only on small screens: editing needs a window at least 1024 px wide.</p>{/if}
 		{/if}
 	</div>
 {/if}

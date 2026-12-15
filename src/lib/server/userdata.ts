@@ -14,6 +14,7 @@ export function exportUserData(userId: number): Record<string, unknown> {
 			username: u.username,
 			display_name: u.display_name,
 			admin: !!u.is_admin,
+			read_only: !!u.read_only,
 			status: u.status,
 			request_note: u.request_note,
 			roles: JSON.parse(u.roles),

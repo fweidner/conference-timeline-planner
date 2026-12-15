@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { freshDb } from './helpers.ts';
 import type { DB } from '../../src/lib/server/db.ts';
 import { authenticate, createSession, deleteSession, validateSession } from '../../src/lib/server/auth.ts';
-import { createUser, deleteUser, purgeStalePending, setAdmin, UserError } from '../../src/lib/server/users.ts';
+import { createUser, deleteUser, purgeStalePending, setAccess, UserError } from '../../src/lib/server/users.ts';
 import { createInvite, findOpenInvite, redeemInvite, revokeInvite } from '../../src/lib/server/invites.ts';
 import { RateLimiter } from '../../src/lib/server/ratelimit.ts';
 import { redactPath } from '../../src/lib/server/log.ts';
@@ -35,7 +35,7 @@ describe('accounts', () => {
 	it('keeps at least one admin', async () => {
 		const a = await createUser({ username: 'admin', password: 'longenough1', isAdmin: true });
 		expect(() => deleteUser(a)).toThrow(/last admin/);
-		expect(() => setAdmin(a, false)).toThrow(UserError);
+		expect(() => setAccess(a, 'edit')).toThrow(UserError);
 		const b = await createUser({ username: 'admin2', password: 'longenough1', isAdmin: true });
 		deleteUser(a);
 		expect(db.prepare('SELECT COUNT(*) n FROM users').get()).toEqual({ n: 1 });

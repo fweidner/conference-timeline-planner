@@ -17,7 +17,7 @@
 		<div class="notice ok" style="margin-bottom:20px"><Icon name="check" /> Welcome, your account is ready. Tell us which roles you hold, and Upcoming tasks opens with the items of those roles.</div>
 	{/if}
 	<h1>Account</h1>
-	<p class="sub">Signed in as <b>{me.username}</b>{me.isAdmin ? ' · admin' : ''}. We store only what's on this page, plus the changes you make to the plan.</p>
+	<p class="sub">Signed in as <b>{me.username}</b>{me.isAdmin ? ' · admin' : me.readOnly ? ' · read-only: you can see the plan but not change it' : ''}. We store only what's on this page, plus the changes you make to the plan.</p>
 
 	<section class="card sec">
 		<h2>Profile</h2>

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { invalidateAll } from '$app/navigation';
+	import { canEdit } from '#lib/client/access.ts';
 	import { api, ApiError } from '#lib/client/api.ts';
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import { fmtDate } from '#lib/core/format.ts';
@@ -72,11 +73,11 @@
 				<p class="sub">Changes to this item and its dependencies, newest first. <a href={resolve('/log')}>Show all changes</a></p>
 			{:else}
 				<h1>Changes</h1>
-				<p class="sub">Who changed what, grouped per action. Undo reverts your own last action.</p>
+				<p class="sub">Who changed what, grouped per action.{canEdit() ? ' Undo reverts your own last action.' : ''}</p>
 			{/if}
 		</div>
 		<a class="btn ghost" href={resolve('/snapshots')}><Icon name="camera" /> Snapshots</a>
-		<button class="btn" onclick={undo} disabled={!data.undo}><Icon name="undo" /> Undo {data.undo ? `“${data.undo.summary}”` : ''}</button>
+		{#if canEdit()}<button class="btn" onclick={undo} disabled={!data.undo}><Icon name="undo" /> Undo {data.undo ? `“${data.undo.summary}”` : ''}</button>{/if}
 	</div>
 	{#each data.actions as a (a.id)}
 		<!-- on an item's history page its own entries show at once; the rest of the action stays folded -->

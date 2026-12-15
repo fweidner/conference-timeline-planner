@@ -44,6 +44,7 @@
 		{/if}
 	</nav>
 	<div class="spacer"></div>
+	{#if user.readOnly}<span class="tag" title="You can see the whole plan but not change it. Ask an admin if you need to edit it.">Read-only</span>{/if}
 	<div class="who">
 		<button
 			class="whobtn"

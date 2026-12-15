@@ -7,6 +7,7 @@ import { db } from '#lib/server/db.ts';
 import { purgeStalePending } from '#lib/server/users.ts';
 import { loginByAddress, loginByUser, signupByAddress } from '#lib/server/ratelimit.ts';
 import { logError } from '#lib/server/log.ts';
+import { READ_ONLY_MESSAGE, refusedAsReadOnly } from '#lib/server/access.ts';
 
 // Open the database (and run migrations) at startup, then housekeeping every hour.
 db();
@@ -57,6 +58,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	}
 	// by matched route, not by URL text: /%61dmin reaches the same pages
 	if (event.route.id?.startsWith('/admin') && !event.locals.user?.isAdmin) error(403, 'Admins only.');
+	if (refusedAsReadOnly(event.locals.user, event.request.method, event.route.id)) error(403, READ_ONLY_MESSAGE);
 
 	const theme = event.locals.user?.prefs.theme ?? 'system';
 	const response = await resolve(event, {

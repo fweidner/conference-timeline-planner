@@ -16,18 +16,20 @@
 		label?: string;
 		/** Roles to offer; defaults to the loaded plan's roles. */
 		roles?: RoleInfo[];
+		/** Shows the roles as plain chips: nothing to open. */
 		disabled?: boolean;
 	} = $props();
 	const options = $derived(roles ?? plan.data?.roles ?? []);
 	let open = $state(false);
 	let root: HTMLElement;
 	let popEl = $state<HTMLElement>();
-	let btn: HTMLButtonElement;
+	let btn = $state<HTMLButtonElement>();
 	let pos = $state('');
 	const toggle = (code: string) => onchange(value.includes(code) ? value.filter((c) => c !== code) : [...value, code]);
 
 	// The list sits on <body> with fixed coordinates: inside a timeline row it would be covered by the rows below.
 	function show() {
+		if (!btn) return;
 		const r = btn.getBoundingClientRect();
 		const width = 340;
 		const left = Math.max(8, Math.min(r.left, window.innerWidth - width - 8));
@@ -46,10 +48,14 @@
 />
 
 <div class="rp" bind:this={root}>
-	<button type="button" class="rbtn" aria-haspopup="true" aria-expanded={open} aria-label="{label}: {value.join(', ') || 'none'}" {disabled} bind:this={btn} onclick={() => (open ? (open = false) : show())}>
+	{#if disabled}
+		<span class="rbtn static">{#each value as r (r)}<RoleChip code={r} />{:else}<span class="muted">—</span>{/each}</span>
+	{:else}
+	<button type="button" class="rbtn" aria-haspopup="true" aria-expanded={open} aria-label="{label}: {value.join(', ') || 'none'}" bind:this={btn} onclick={() => (open ? (open = false) : show())}>
 		{#each value as r (r)}<RoleChip code={r} />{:else}<span class="none">no role</span>{/each}
 	</button>
-	{#if open}
+	{/if}
+	{#if open && !disabled}
 		<div class="pop rpop" use:portal bind:this={popEl} style={pos} role="group" aria-label={label}>
 			{#each options as r (r.code)}
 				<label class="opt-l">
@@ -85,10 +91,10 @@
 		font-size: 11px;
 		color: var(--warn);
 	}
-	.rbtn:disabled {
-		cursor: default;
+	.rbtn.static {
+		cursor: inherit;
 	}
-	.rbtn:disabled:hover {
+	.rbtn.static:hover {
 		border-color: transparent;
 	}
 	.rpop {

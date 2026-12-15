@@ -19,6 +19,8 @@ export type SessionUser = {
 	username: string;
 	displayName: string | null;
 	isAdmin: boolean;
+	/** Sees everything, changes nothing in the plan (see access.ts). Never set for an admin. */
+	readOnly: boolean;
 	roles: string[];
 	prefs: UserPrefs;
 };
@@ -29,6 +31,7 @@ export type UserRow = {
 	password_hash: string;
 	display_name: string | null;
 	is_admin: number;
+	read_only: number;
 	status: 'active' | 'pending';
 	request_note: string | null;
 	roles: string;
@@ -63,6 +66,7 @@ export function toSessionUser(r: UserRow): SessionUser {
 		username: r.username,
 		displayName: r.display_name,
 		isAdmin: !!r.is_admin,
+		readOnly: !!r.read_only,
 		roles: JSON.parse(r.roles),
 		prefs: JSON.parse(r.prefs)
 	};

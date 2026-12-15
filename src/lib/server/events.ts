@@ -5,6 +5,7 @@
 export type LiveEvent =
 	| { type: 'change'; by: number | null; actionId: number; tasks: string[]; removed: string[]; summary: string }
 	| { type: 'plan'; by: number | null }
+	| { type: 'account' }
 	| { type: 'presence'; viewers: Record<string, { id: number; name: string }[]> };
 
 type Client = { userId: number; send: (ev: LiveEvent) => void };
@@ -23,6 +24,18 @@ export function publish(ev: LiveEvent): void {
 	for (const c of clients) {
 		try {
 			c.send(ev);
+		} catch {
+			clients.delete(c);
+		}
+	}
+}
+
+/** Tells one user's open pages that their rights changed, so the edit controls come or go without a reload. */
+export function publishAccount(userId: number): void {
+	for (const c of clients) {
+		if (c.userId !== userId) continue;
+		try {
+			c.send({ type: 'account' });
 		} catch {
 			clients.delete(c);
 		}

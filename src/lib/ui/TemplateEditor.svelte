@@ -12,7 +12,7 @@
 	import type { MessageTemplate, Task } from '#lib/core/types.ts';
 	import Icon from './Icon.svelte';
 
-	let { task }: { task: Task } = $props();
+	let { task, editable = true }: { task: Task; editable?: boolean } = $props();
 	const tpl = $derived(task.messageTemplate);
 	const find = (id: string) => plan.task(id);
 	const both = $derived(tpl ? `${tpl.subject}\n${tpl.body}` : '');
@@ -112,15 +112,17 @@
 			toasts.show('The browser did not allow copying. Select the preview text and copy it by hand.', 'err');
 			return;
 		}
+		if (!editable) return toasts.show('Copied as rich text and plain text.', 'ok'); // when it was copied is kept with the item, which this account can't change
 		const values = Object.fromEntries(Object.entries(r.values).filter(([, v]) => v !== null)) as Record<string, string>;
 		await plan.patch(task.id, { messageTemplate: { ...tpl, copiedValues: values, copiedAt: new Date().toISOString() } }, `Copied the message of “${task.title}”`);
 		toasts.show('Copied as rich text and plain text. The tool never sends email.', 'ok');
 	}
 </script>
 
+{#if editable || tpl}
 <section class="tpl">
 	<h3><Icon name="mail" size={13} /> Message template</h3>
-	{#if editing}
+	{#if editing && editable}
 		<div class="field">
 			<label for="tpl-subject">Subject</label>
 			<input class="input" id="tpl-subject" bind:this={subjectEl} bind:value={subject} oninput={(e) => detect(e.currentTarget)} onclick={(e) => detect(e.currentTarget)} onkeydown={keys} placeholder="e.g. ISMAR 2027: rebuttal phase opens {'{{'}date:t062}}" />
@@ -163,7 +165,7 @@
 		</div>
 		<div class="row">
 			<button class="btn sm primary" onclick={copy}><Icon name="copy" /> Copy</button>
-			<button class="btn sm" onclick={start}><Icon name="edit" /> Edit</button>
+			{#if editable}<button class="btn sm" onclick={start}><Icon name="edit" /> Edit</button>{/if}
 			{#if tpl.copiedAt}<span class="muted small">last copied {fmtDate(tpl.copiedAt.slice(0, 10))}</span>{/if}
 		</div>
 	{:else}
@@ -171,6 +173,7 @@
 		<p class="hint">Draft an email or newsletter here. Dates come from the plan, so the text stays right when things move.</p>
 	{/if}
 </section>
+{/if}
 
 <style>
 	.tpl {

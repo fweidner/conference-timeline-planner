@@ -36,6 +36,12 @@ export const actions: Actions = {
 		const fd = await request.formData();
 		return run(() => admin.setRoleColor(locals.user!.id, str(fd, 'code'), str(fd, 'color')));
 	},
+	workload: async ({ request, locals }) => {
+		const fd = await request.formData();
+		// an empty field is not 0 hours
+		const h = (w: number) => Number(str(fd, `h${w}`).trim() || NaN);
+		return run(() => admin.setWorkloadHours(locals.user!.id, { 1: h(1), 2: h(2), 3: h(3), 4: h(4), 5: h(5) }));
+	},
 	saveConference: async ({ request, locals }) => {
 		const fd = await request.formData();
 		return run(() =>

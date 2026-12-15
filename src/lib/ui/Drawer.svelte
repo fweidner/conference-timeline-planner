@@ -318,7 +318,7 @@
 					<div class="field">
 						<label for="d-work">Workload</label>
 						<select class="input" id="d-work" value={t.workload} onchange={(e) => save({ workload: Number(e.currentTarget.value) as Task['workload'] })}>
-							{#each WORKLOADS as w (w)}<option value={w}>{WORKLOAD_LABEL[w]}</option>{/each}
+							{#each WORKLOADS as w (w)}<option value={w}>{WORKLOAD_LABEL[w]}{plan.data ? ` (${plan.data.workloadHours[w]} h/day)` : ''}</option>{/each}
 						</select>
 					</div>
 					<div class="field done">

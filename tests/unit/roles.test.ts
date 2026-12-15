@@ -139,7 +139,7 @@ describe('the supercommittee in the views', () => {
 		const d = loadPlanData()!;
 		const h = heatmap(d.tasks, d.roles.map((r) => r.code), '2027-01-01', '2027-07-31');
 		expect(h.roles).toContain('SPC');
-		const busy = h.weeks.filter((w) => (h.cells.get(cellKey('SPC', w.start))?.score ?? 0) > 0).map((w) => w.start);
+		const busy = h.weeks.filter((w) => (h.cells.get(cellKey('SPC', w.start))?.hours ?? 0) > 0).map((w) => w.start);
 		expect(busy).toEqual(['2027-05-17', '2027-06-07']);
 	});
 	it('the role filter shows its checks (and the milestones everyone sees)', async () => {

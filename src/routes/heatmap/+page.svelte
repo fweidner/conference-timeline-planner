@@ -23,7 +23,7 @@
 		<div class="head">
 			<div>
 				<h1>Workload</h1>
-				<p class="sub">How much each role carries, {unit === 'day' ? 'day by day' : 'week by week'}. Set a task's workload from 1 (very light) to 5 (very high) to make crunch times stand out. Milestones carry no workload.</p>
+				<p class="sub">Estimated hours each role carries, {unit === 'day' ? 'day by day' : 'week by week'}. Set a task's workload from 1 (light) to 5 (very high) to make crunch times stand out; admins set the hours per level under Plan settings. Milestones carry no workload.</p>
 			</div>
 			<div class="seg" role="group" aria-label="Columns">
 				<button aria-pressed={unit === 'day'} onclick={() => (unit = 'day')}>Days</button>

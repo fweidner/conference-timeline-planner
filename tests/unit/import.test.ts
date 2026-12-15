@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { readXlsx, writeCSV, writeXlsx, EXPORT_HEADERS } from '../../src/lib/server/sheets.ts';
 import { convertRows, findHeaderRow, guessMapping, parseDate, splitDuplicates, type Draft } from '../../src/lib/core/importer.ts';
 import { parseCSV } from '../../src/lib/core/csv.ts';
-import type { PlanData } from '../../src/lib/core/types.ts';
+import { WORKLOAD_HOURS, type PlanData } from '../../src/lib/core/types.ts';
 
 const ROLES = ['TPC', 'APC', 'PC', 'TVCG', 'STC'];
 const load = async () => {
@@ -64,7 +64,7 @@ describe('export', () => {
 		roles: [{ code: 'TPC', name: 'TPC', description: null, color: '#000', sort: 0 }],
 		deps: [],
 		holidays: [],
-		conferences: [],
+		conferences: [], workloadHours: WORKLOAD_HOURS,
 		tasks: [
 			{ id: 'm1', kind: 'milestone', title: 'Papers', phaseId: 1, start: '2027-03-15', end: '2027-03-15', notes: 'a, "b"', pcsNote: null, workload: 3, track: 'both', done: false, sort: 0, durationLocked: false, pinned: true, visibility: 'public', aoe: true, roles: [], checklist: [], links: [], recurrence: null, messageTemplate: null, handoff: null, reviewFlags: [], sourceRow: null, version: 1, updatedAt: '', updatedBy: null }
 		]

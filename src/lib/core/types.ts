@@ -1,7 +1,7 @@
 import type { ISODate } from './dates.ts';
 
 export type Kind = 'task' | 'milestone' | 'buffer';
-/** 1 very light · 2 light · 3 normal · 4 high · 5 very high */
+/** 1 light · 2 low · 3 medium · 4 high · 5 very high */
 export type Workload = 1 | 2 | 3 | 4 | 5;
 export type Track = 'conference' | 'journal' | 'both';
 export type Visibility = 'public' | 'internal';
@@ -9,11 +9,15 @@ export type Visibility = 'public' | 'internal';
 export const KINDS: Kind[] = ['task', 'milestone', 'buffer'];
 export const WORKLOADS: Workload[] = [1, 2, 3, 4, 5];
 export const TRACKS: Track[] = ['conference', 'journal', 'both'];
-export const WORKLOAD_LABEL: Record<Workload, string> = { 1: '1 · Very light', 2: '2 · Light', 3: '3 · Normal', 4: '4 · High', 5: '5 · Very high' };
+export const WORKLOAD_LABEL: Record<Workload, string> = { 1: '1 · Light', 2: '2 · Low', 3: '3 · Medium', 4: '4 · High', 5: '5 · Very high' };
+/** Hours of work a task takes on each day it runs, per level (the workload key). */
+export type WorkloadHours = Record<Workload, number>;
+/** The key until an admin changes it (Admin → Plan settings). */
+export const WORKLOAD_HOURS: WorkloadHours = { 1: 1, 2: 2, 3: 4, 4: 6, 5: 8 };
 /** From this level up a task shows as a crunch on the timeline. */
 export const WORKLOAD_HIGH: Workload = 4;
 export const WORKLOAD_DEFAULT: Workload = 3;
-/** A level, or an old value ('normal' | 'high' | 'very_high' from snapshots, the change log or files); anything else is normal. */
+/** A level, or an old value ('normal' | 'high' | 'very_high' from snapshots, the change log or files); anything else is medium. */
 export function toWorkload(v: unknown): Workload {
 	const n = typeof v === 'string' && /^\s*[1-5]\s*$/.test(v) ? Number(v) : v;
 	if (typeof n === 'number' && WORKLOADS.includes(n as Workload)) return n as Workload;
@@ -160,6 +164,7 @@ export type PlanData = {
 	deps: Dependency[];
 	holidays: Holiday[];
 	conferences: OtherConference[];
+	workloadHours: WorkloadHours;
 };
 
 /** Number of muted pastel phase colours available (--p0 … --p{n-1}). */

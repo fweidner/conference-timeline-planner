@@ -7,7 +7,8 @@ import { isISODate } from '../core/dates.ts';
 import { ChangeError, commit, nextPhaseId, phaseRow, type Op, type PhasePatch } from './changes.ts';
 import { publish } from './events.ts';
 import { purgeBefore } from './snapshots.ts';
-import { PHASE_COLORS, ROLE_PALETTE, type ConferenceType } from '../core/types.ts';
+import { getSettings, setSetting } from './settings.ts';
+import { PHASE_COLORS, ROLE_PALETTE, WORKLOAD_LABEL, WORKLOADS, type ConferenceType, type WorkloadHours } from '../core/types.ts';
 
 function logAdmin(userId: number, summary: string): void {
 	const p = currentPlan();
@@ -115,6 +116,19 @@ export function setRoleColor(userId: number, code: string, color: string): void 
 	db().prepare('UPDATE roles SET color = ? WHERE plan_id = ? AND code = ?').run(next, p.id, code);
 	const label = (c: string) => ROLE_PALETTE.find((x) => x.color === c)?.name ?? c;
 	logAdmin(userId, `Changed the colour of role ${code} from ${label(old)} to ${label(next)}`);
+}
+
+/** Sets the workload key: the hours per day each workload level stands for. Half hours, 0 to 24. */
+export function setWorkloadHours(userId: number, hours: WorkloadHours): void {
+	for (const w of WORKLOADS) {
+		const h = hours[w];
+		need(Number.isFinite(h) && h >= 0 && h <= 24 && Number.isInteger(h * 2), `${WORKLOAD_LABEL[w]}: enter hours from 0 to 24, in steps of 0.5.`);
+	}
+	const old = getSettings().workloadHours;
+	const changed = WORKLOADS.filter((w) => hours[w] !== old[w]);
+	if (!changed.length) return;
+	setSetting('workloadHours', { 1: hours[1], 2: hours[2], 3: hours[3], 4: hours[4], 5: hours[5] });
+	logAdmin(userId, `Changed the workload key: ${changed.map((w) => `${WORKLOAD_LABEL[w]} from ${old[w]} to ${hours[w]} h per day`).join(', ')}`);
 }
 
 const TYPES: ConferenceType[] = ['submission', 'notification', 'conference'];

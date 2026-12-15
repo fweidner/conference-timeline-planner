@@ -6,7 +6,7 @@
 	import { fmtRange } from '#lib/core/format.ts';
 	import EmptyPlan from '#lib/ui/EmptyPlan.svelte';
 	import RoleChip from '#lib/ui/RoleChip.svelte';
-	import { ROLE_PALETTE } from '#lib/core/types.ts';
+	import { ROLE_PALETTE, WORKLOAD_LABEL, WORKLOADS } from '#lib/core/types.ts';
 
 	let { data, form } = $props();
 	const d = $derived(data.planData);
@@ -25,7 +25,7 @@
 	{#if !d}
 		<EmptyPlan />
 	{:else}
-		<p class="sub">The plan's name, its anchor, the conference dates, the role colours, and the calendar layers everyone sees. Phases are managed on the timeline: use + Phase, or the ⋯ on a phase's row.</p>
+		<p class="sub">The plan's name, its anchor, the conference dates, the role colours, the workload key, and the calendar layers everyone sees. Phases are managed on the timeline: use + Phase, or the ⋯ on a phase's row.</p>
 		{#if form?.message}<div class="notice err" role="alert">{form.message}</div>{/if}
 
 		<h2>Plan</h2>
@@ -72,6 +72,15 @@
 				</li>
 			{/each}
 		</ul>
+
+		<h2>Workload key</h2>
+		<p class="hint">Hours of work a task takes on each day it runs, per workload level. The Workload view adds them up per role.</p>
+		<form class="card workkey" method="POST" action="?/workload" use:enhance={keep}>
+			{#each WORKLOADS as w (w)}
+				<div class="field"><label for="wh{w}">{WORKLOAD_LABEL[w]} (h/day)</label><input class="input num" id="wh{w}" name="h{w}" type="number" min="0" max="24" step="0.5" value={d.workloadHours[w]} required /></div>
+			{/each}
+			<div class="actions"><button class="btn primary">Save</button></div>
+		</form>
 
 		<h2>Other conferences</h2>
 		<p class="hint">Entered by hand: nothing is fetched automatically. Public deadlines within 3 days of another conference's submission deadline show up in Checks.</p>
@@ -152,6 +161,13 @@
 		gap: 12px;
 		align-items: end;
 	}
+	.workkey {
+		display: grid;
+		grid-template-columns: repeat(5, 1fr) auto;
+		gap: 12px;
+		align-items: end;
+		margin-top: 10px;
+	}
 	.addrow {
 		display: grid;
 		grid-template-columns: 2fr 1.4fr 1fr 1fr 1.4fr 1.4fr auto;
@@ -162,6 +178,7 @@
 	/* narrower windows: the form fields wrap into as many columns as fit */
 	@media (max-width: 1023px) {
 		.grid4,
+		.workkey,
 		.addrow {
 			grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
 		}

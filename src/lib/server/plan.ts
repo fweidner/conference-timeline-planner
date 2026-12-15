@@ -11,6 +11,7 @@ import type {
 	Task
 } from '../core/types.ts';
 import { toWorkload } from '../core/types.ts';
+import { getSettings } from './settings.ts';
 
 export type TaskRow = {
 	id: string;
@@ -172,7 +173,8 @@ export function loadPlanData(): PlanData | null {
 		tasks: listTasks(plan.id),
 		deps: listDeps(plan.id),
 		holidays: listHolidays(plan.id),
-		conferences: listConferences(plan.id)
+		conferences: listConferences(plan.id),
+		workloadHours: getSettings().workloadHours
 	};
 }
 

@@ -11,7 +11,7 @@
 
 	<h2>What we store</h2>
 	<ul>
-		<li><b>Your account:</b> a username (a pseudonym is fine), a password hash (argon2id; we can't read your password), an optional display name, the committee roles you pick, your display preferences, and, if you requested access, the note you sent with the request.</li>
+		<li><b>Your account:</b> a username (a pseudonym is fine), a password hash (argon2id; we can't read your password), an optional display name, the committee roles you pick, your access level (read-only, editor or admin), your display preferences, and, if you requested access, the note you sent with the request.</li>
 		<li><b>Your edits:</b> the change log records which account changed what in the plan, and when.</li>
 		<li><b>Calendar feeds you create:</b> a name, a filter and a hash of the secret link.</li>
 		<li><b>One cookie:</b> a session cookie that keeps you signed in (HttpOnly, Secure, SameSite=Lax). No analytics, tracking, or third-party cookies.</li>

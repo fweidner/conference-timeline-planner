@@ -1,5 +1,6 @@
 /** Live updates from the server (SSE): changes by other people, or by this user in another tab, appear within seconds, briefly highlighted. */
 import { resolve } from '$app/paths';
+import { invalidateAll } from '$app/navigation';
 import { plan } from './plan.svelte.ts';
 
 class Live {
@@ -24,6 +25,7 @@ class Live {
 			this.scheduleReload();
 		});
 		es.addEventListener('plan', () => this.scheduleReload());
+		es.addEventListener('account', () => void invalidateAll()); // an admin changed this user's rights
 		es.addEventListener('presence', (e) => {
 			this.viewers = (JSON.parse((e as MessageEvent).data) as { viewers: Live['viewers'] }).viewers;
 		});

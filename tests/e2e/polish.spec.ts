@@ -146,6 +146,10 @@ test('the pen on a timeline row opens the details of that row', async ({ page })
 	const pen = (i: number) => rows.nth(i).locator('.editbtn');
 	const field = drawer(page).getByRole('textbox', { name: 'Title' });
 	await expect(drawer(page)).toHaveCount(0);
+	// between the checkbox and the title
+	const x = async (sel: string) => (await rows.nth(0).locator(sel).boundingBox())!.x;
+	expect(await x('input[type=checkbox]')).toBeLessThan(await x('.editbtn'));
+	expect(await x('.editbtn')).toBeLessThan(await x('button.t'));
 	await pen(0).click();
 	await expect(field).toHaveValue(await title(0));
 	await expect(rows.nth(0)).toHaveAttribute('aria-selected', 'true');

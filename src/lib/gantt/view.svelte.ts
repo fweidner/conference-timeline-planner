@@ -12,9 +12,8 @@ const DEFAULT_LAYERS: Layers = { weekends: true, holidays: true, traditionsOff: 
 class ViewState {
 	zoom = $state<Zoom>('month');
 	#mode = $state<'full' | 'simple'>('full');
-	/** Set before the timeline first loaded (a heatmap cell): load() keeps it instead of the user's defaults. */
+	/** Set before the timeline first loaded (a heatmap cell): load() keeps it instead of the user's saved view. */
 	#modeSet = false;
-	#filtersSet = false;
 	get mode(): 'full' | 'simple' {
 		return this.#mode;
 	}
@@ -29,7 +28,6 @@ class ViewState {
 	}
 	set filters(f: Filters) {
 		this.#filters = f;
-		this.#filtersSet = true;
 		plan.mine = [];
 		this.addedPhases = [];
 	}
@@ -50,15 +48,13 @@ class ViewState {
 	private timer: ReturnType<typeof setTimeout> | undefined;
 	private loaded = false;
 
-	load(prefs: UserPrefs, roles: string[]): void {
+	load(prefs: UserPrefs): void {
 		if (this.loaded) return;
 		this.loaded = true;
 		this.zoom = prefs.zoom ?? 'month';
 		if (!this.#modeSet) this.#mode = prefs.view ?? 'full';
 		this.layers = { ...DEFAULT_LAYERS, ...(prefs.layers ?? {}) } as Layers;
 		this.labelWidth = Math.min(LABEL_MAX, Math.max(LABEL_MIN, prefs.labelWidth ?? LABEL_DEFAULT));
-		// a user's roles set their default filter
-		if (!this.#filtersSet) this.#filters = { ...NO_FILTERS, roles: [...roles] };
 	}
 
 	/**

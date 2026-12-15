@@ -110,7 +110,7 @@ test('a new item and a new phase stay visible while a role filter hides them', a
 	await login(page);
 	await page.goto('/timeline');
 	await page.getByRole('button', { name: 'Full', exact: true }).click();
-	// filter to a role, as a user with roles gets by default
+	// filter to a role
 	await page.getByRole('button', { name: 'Filter by role' }).click();
 	await page.getByRole('checkbox', { name: /^PC/ }).check();
 	await page.keyboard.press('Escape');

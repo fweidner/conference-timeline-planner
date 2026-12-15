@@ -29,7 +29,7 @@
 			urlApplied = true;
 			view.applyUrl(page.url.searchParams, data.planData?.roles.map((r) => r.code) ?? []);
 		}
-		view.load(data.prefs, data.roles);
+		view.load(data.prefs);
 	});
 	// keep the address in step with a week filter, so the view can be bookmarked or reloaded
 	$effect(() => {

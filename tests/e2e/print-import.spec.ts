@@ -1,15 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
-import { login } from './helpers.ts';
+import { filterByRole, login } from './helpers.ts';
 
 // Print (A4 / A3 landscape) and spreadsheet import (from the F_16 manual-test list).
 
 const printable = (mm: number) => Math.floor(((mm - 16) * 96) / 25.4); // landscape width at 96 dpi, 8 mm margins
 
 async function timelineFilteredToPC(page: Page) {
-	await login(page, 'e2e-pc'); // opens filtered to PC
+	await login(page, 'e2e-pc');
 	await page.goto('/timeline');
 	await page.getByRole('button', { name: 'Full', exact: true }).click();
 	await page.getByRole('button', { name: 'Quarter', exact: true }).click();
+	await filterByRole(page, 'PC');
 	await expect(page.getByRole('button', { name: 'Filter by role' })).toContainText('PC');
 	await page.locator('.g-row').first().waitFor();
 	await page.evaluate(() => {

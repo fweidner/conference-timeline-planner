@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { login } from './helpers.ts';
+import { filterByRole, login } from './helpers.ts';
 
-// Every create / update / delete and every filter, as an admin with a role (the timeline opens filtered to it).
+// Every create / update / delete and every filter, with the timeline filtered to a role.
 // These tests only change items and phases they add themselves, so the seed stays as the smoke tests expect.
 
 /** The title button of an item's row on the timeline. */
@@ -12,6 +12,8 @@ async function openTimeline(page: Page) {
 	await login(page, 'e2e-pc');
 	await page.goto('/timeline');
 	await page.getByRole('button', { name: 'Full', exact: true }).click();
+	await expect(page.getByRole('button', { name: 'Filter by role' }), 'opens with all roles, also for someone with a role').toContainText('All roles');
+	await filterByRole(page, 'PC');
 	await expect(page.getByRole('button', { name: 'Filter by role' })).toContainText('PC');
 }
 

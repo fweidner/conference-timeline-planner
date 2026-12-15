@@ -25,6 +25,7 @@
 		onopen,
 		height = '100%',
 		interactive = true,
+		details = interactive,
 		ghosts = {},
 		children
 	}: {
@@ -33,6 +34,8 @@
 		onopen?: (id: string) => void;
 		height?: string;
 		interactive?: boolean;
+		/** Rows have a button that opens the item: a pen to edit it, an eye where it can only be read. */
+		details?: boolean;
 		/** Old positions to draw as ghost bars (snapshot compare). */
 		ghosts?: Record<string, { start: string | null; end: string | null }>;
 		children?: import('svelte').Snippet<[{ rowsY: Record<string, number> }]>;
@@ -470,8 +473,8 @@
 								{#if interactive}
 									<input type="checkbox" checked={t.done} aria-label="Done: {t.title}" onchange={(e) => plan.patch(t.id, { done: e.currentTarget.checked })} />
 								{/if}
-								{#if interactive && onopen}
-									<button class="editbtn no-print" aria-label="Edit {t.title}" title="Edit details" onclick={() => { select(t.id); onopen(t.id); }}><Icon name="edit" size={12} /></button>
+								{#if details && onopen}
+									<button class="editbtn no-print" aria-label="{interactive ? 'Edit' : 'Details of'} {t.title}" title={interactive ? 'Edit details' : 'Show details'} onclick={() => { select(t.id); onopen(t.id); }}><Icon name={interactive ? 'edit' : 'eye'} size={12} /></button>
 								{/if}
 								{#if renaming === t.id}
 									<!-- svelte-ignore a11y_autofocus -->

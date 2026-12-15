@@ -7,6 +7,7 @@
 	import { cellKey, heatmap, level, type Heatmap, type Unit } from '#lib/core/heatmap.ts';
 	import { addDays, dow, isWeekend, weekStart, type ISODate } from '#lib/core/dates.ts';
 	import { fmtDate, fmtRange, MONTHS } from '#lib/core/format.ts';
+	import { WORKLOAD_HOURS, WORKLOAD_LABEL, WORKLOADS } from '#lib/core/types.ts';
 	import type { Scale } from './scale.ts';
 	import RoleChip from '#lib/ui/RoleChip.svelte';
 
@@ -14,8 +15,9 @@
 	// on the timeline band: days when a day is wide enough to see (week zoom), weeks otherwise
 	const unit = $derived<Unit>(unitProp ?? (band && scale && scale.px >= 14 ? 'day' : 'week'));
 	const roles = $derived(plan.data?.roles.map((r) => r.code) ?? []);
-	const h: Heatmap = $derived(heatmap(plan.tasks, roles, from, to, unit));
-	let hover = $state<{ x: number; y: number; role: string; start: ISODate; score: number; n: number } | null>(null);
+	const key = $derived(plan.data?.workloadHours ?? WORKLOAD_HOURS);
+	const h: Heatmap = $derived(heatmap(plan.tasks, roles, from, to, unit, key));
+	let hover = $state<{ x: number; y: number; role: string; start: ISODate; hours: number; n: number } | null>(null);
 
 	function pick(role: string, start: ISODate) {
 		// the timeline filter works by ISO week; a day opens its week
@@ -48,16 +50,16 @@
 			<span class="cells" role="cell" style:width={band && scale ? `${scale.width}px` : undefined}>
 				{#each h.weeks as w (w.start)}
 					{@const c = h.cells.get(cellKey(r, w.start))}
-					{@const lv = level(c?.score ?? 0, h.max)}
+					{@const lv = level(c?.hours ?? 0, h.max)}
 					<button
 						class="cell l{lv}"
 						class:we={weekend(w.start)}
 						style:left={band && scale ? `${scale.x(w.start)}px` : undefined}
 						style:width={band && scale ? `${w.days * scale.px - (unit === 'day' ? 1 : 0)}px` : `${CW}px`}
-						aria-label="{r}, {when(w.start)}: score {c?.score ?? 0}"
-						onmouseenter={(e) => (hover = { x: e.clientX, y: e.clientY, role: r, start: w.start, score: c?.score ?? 0, n: c?.tasks.length ?? 0 })}
+						aria-label="{r}, {when(w.start)}: {c?.hours ?? 0} h"
+						onmouseenter={(e) => (hover = { x: e.clientX, y: e.clientY, role: r, start: w.start, hours: c?.hours ?? 0, n: c?.tasks.length ?? 0 })}
 						onmouseleave={() => (hover = null)}
-						disabled={(c?.score ?? 0) === 0}
+						disabled={(c?.hours ?? 0) === 0}
 						onclick={() => pick(r, w.start)}
 					></button>
 				{/each}
@@ -70,14 +72,14 @@
 			<span class="muted">Less</span>
 			{#each [0, 1, 2, 3, 4, 5] as l (l)}<i class="cell l{l}"></i>{/each}
 			<span class="muted">More</span>
-			<span class="muted note">{unit === 'day' ? 'Score = the workload levels of the tasks running that day added up' : 'Score = task-days in the week × workload level'} (1 very light … 3 normal … 5 very high). Highest this plan: {h.max}. Click a cell to see those tasks on the timeline.</span>
+			<span class="muted note">Estimated hours per day a task runs, weekends included: {WORKLOADS.map((w) => `${WORKLOAD_LABEL[w]} ${key[w]} h`).join(', ')}. Each role of a task gets its full hours, however many people share the role. Highest {unit}: {h.max} h. Click a cell to see those tasks on the timeline.</span>
 		</div>
 	{/if}
 
 {#if hover}
 	<div class="tip" style:left="{hover.x + 12}px" style:top="{hover.y + 14}px" role="tooltip">
 		<b>{hover.role}</b> · {when(hover.start)}<br />
-		Score <b class="num">{hover.score}</b> from {hover.n} task{hover.n === 1 ? '' : 's'}
+		<b class="num">{hover.hours} h</b> from {hover.n} task{hover.n === 1 ? '' : 's'}
 	</div>
 {/if}
 

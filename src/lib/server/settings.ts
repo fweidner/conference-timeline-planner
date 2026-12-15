@@ -1,12 +1,14 @@
 import { db } from './db.ts';
+import { WORKLOAD_HOURS, type WorkloadHours } from '../core/types.ts';
 
 export type AppSettings = {
 	allowRequests: boolean;
 	privacyContact: string;
 	alwaysShiftDefault: boolean;
+	workloadHours: WorkloadHours;
 };
 
-const defaults: AppSettings = { allowRequests: false, privacyContact: '', alwaysShiftDefault: false };
+const defaults: AppSettings = { allowRequests: false, privacyContact: '', alwaysShiftDefault: false, workloadHours: WORKLOAD_HOURS };
 
 export function getSettings(): AppSettings {
 	const rows = db().prepare('SELECT key, value FROM app_settings').all() as { key: string; value: string }[];

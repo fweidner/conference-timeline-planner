@@ -12,14 +12,40 @@
 	const active = $derived(data.users.filter((u) => u.status === 'active'));
 	let confirmId = $state<number | null>(null);
 
+	/** Posts one change to an account. Returns whether it was saved; if not, a toast says why. */
+	async function post(action: 'setRoles' | 'setAccess', fd: FormData): Promise<boolean> {
+		let problem: string | null = 'Could not reach the server. Check your connection.';
+		try {
+			const res = await fetch(`?/${action}`, { method: 'POST', body: fd, headers: { 'x-sveltekit-action': 'true' } });
+			const result = deserialize(await res.text());
+			problem = result.type === 'success' ? null : String((result.type === 'failure' && result.data?.message) || 'Could not save the change.');
+		} catch {
+			/* offline: the message above */
+		}
+		if (problem) toasts.show(problem, 'err');
+		await invalidateAll();
+		return !problem;
+	}
 	async function setRoles(id: number, roles: string[]) {
 		const fd = new FormData();
 		fd.set('id', String(id));
 		for (const r of roles) fd.append('roles', r);
-		const res = await fetch('?/setRoles', { method: 'POST', body: fd, headers: { 'x-sveltekit-action': 'true' } });
-		const result = deserialize(await res.text());
-		if (result.type === 'failure') toasts.show(String(result.data?.message ?? 'Could not save the roles.'), 'err');
-		await invalidateAll();
+		await post('setRoles', fd);
+	}
+
+	const ACCESS = [
+		{ id: 'read', label: 'Read-only' },
+		{ id: 'edit', label: 'Editor' },
+		{ id: 'admin', label: 'Admin' }
+	] as const;
+	async function setAccess(u: (typeof data.users)[number], select: HTMLSelectElement) {
+		const label = ACCESS.find((a) => a.id === select.value)?.label;
+		const fd = new FormData();
+		fd.set('id', String(u.id));
+		fd.set('access', select.value);
+		const before = u.access;
+		if (await post('setAccess', fd)) toasts.show(`Access of ${u.username}: ${label}`, 'ok');
+		else select.value = before;
 	}
 </script>
 
@@ -27,7 +53,7 @@
 
 <div class="content">
 	<h1>People</h1>
-	<p class="sub">Everyone with an active account can edit the plan. Admins also manage invites, approvals, roles and plan settings.</p>
+	<p class="sub">Read-only accounts see the whole plan but can’t change it. Editors can change the plan; new accounts start as editors. Admins also manage invites, approvals, roles and plan settings.</p>
 	{#if form?.message}<div class="notice err" role="alert">{form.message}</div>{/if}
 	{#if form?.ok}<div class="notice ok" role="status">{form.ok}</div>{/if}
 
@@ -57,7 +83,7 @@
 
 	<h2>Accounts</h2>
 	<table class="t">
-		<thead><tr><th>Username</th><th>Display name</th><th>Roles</th><th>Since</th><th>Admin</th><th></th></tr></thead>
+		<thead><tr><th>Username</th><th>Display name</th><th>Roles</th><th>Since</th><th>Access</th><th></th></tr></thead>
 		<tbody>
 			{#each active as u (u.id)}
 				<tr>
@@ -66,10 +92,9 @@
 					<td><RolePicker value={u.roles} roles={data.roles} label="Roles of {u.username}" onchange={(roles) => setRoles(u.id, roles)} /></td>
 					<td class="tnum">{fmtDate(u.createdAt.slice(0, 10), { year: true })}</td>
 					<td>
-						<form method="POST" action="?/toggleAdmin" use:enhance>
-							<input type="hidden" name="id" value={u.id} />
-							<button class="btn sm ghost" disabled={u.id === data.me} aria-label="{u.isAdmin ? 'Remove admin from' : 'Make admin'} {u.username}">{u.isAdmin ? 'Admin ✓' : 'Make admin'}</button>
-						</form>
+						<select class="input sm access" value={u.access} disabled={u.id === data.me} title={u.id === data.me ? 'You cannot change your own access' : undefined} aria-label="Access of {u.username}" onchange={(e) => setAccess(u, e.currentTarget)}>
+							{#each ACCESS as a (a.id)}<option value={a.id}>{a.label}</option>{/each}
+						</select>
 					</td>
 					<td><div class="actions">
 						{#if u.id !== data.me}
@@ -99,6 +124,9 @@
 </div>
 
 <style>
+	.access {
+		width: auto;
+	}
 	.actions {
 		display: flex;
 		gap: 6px;

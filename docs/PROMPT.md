@@ -12,7 +12,7 @@ Work through the milestones at the end **in order, and stop after each one** for
 - **Registration is invite-only, or self-registration with manual approval.**
   - An admin creates one-time invite links (expiry 7 days, revocable). Opening one lets the person pick a username and password, and the account is active at once.
   - A "request access" form is available when the admin enables it. It creates a *pending* account that an admin approves or rejects. Pending accounts can't see anything, and rejected or long-pending ones (more than 30 days) are deleted.
-- **Permissions:** every active user is an **editor**. On top of that, `admin` is a flag that adds invites, approvals, user deletion and plan settings. The first account is created through a CLI command (`npm run create-admin`).
+- **Permissions:** every active user is an **editor**, unless an admin makes the account **read-only** (it sees the whole plan but changes nothing in it). On top of that, `admin` is a flag that adds invites, approvals, user deletion and plan settings. The first account is created through a CLI command (`npm run create-admin`).
 - **Sessions** use one HttpOnly, Secure, SameSite=Lax session cookie. Nothing else: no analytics, no third-party scripts, fonts or CDNs. Everything is self-hosted.
 - **Passwords** are hashed with argon2id. Login attempts are rate-limited.
 - **Account self-service:** change password, download my data (JSON), delete my account. When an account is deleted, its entries in the change log are attributed to "deleted user".

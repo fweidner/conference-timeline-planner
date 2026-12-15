@@ -1,8 +1,9 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { approveUser, deleteUser, getUser, listUsers, setAdmin, updateProfile, UserError } from '#lib/server/users.ts';
+import { ACCESS, accessOf, approveUser, deleteUser, getUser, listUsers, setAccess, updateProfile, UserError, type Access } from '#lib/server/users.ts';
 import { currentPlan, listRoles } from '#lib/server/plan.ts';
 import { deleteUserSessions } from '#lib/server/auth.ts';
+import { publishAccount } from '#lib/server/events.ts';
 
 const planRoles = () => {
 	const p = currentPlan();
@@ -16,7 +17,7 @@ export const load: PageServerLoad = ({ locals }) => ({
 		id: u.id,
 		username: u.username,
 		displayName: u.display_name,
-		isAdmin: !!u.is_admin,
+		access: accessOf(u),
 		status: u.status,
 		note: u.request_note,
 		createdAt: u.created_at,
@@ -45,18 +46,21 @@ export const actions: Actions = {
 		updateProfile(uid, { roles });
 		return { ok: 'Roles updated.' };
 	},
-	toggleAdmin: async ({ request, locals }) => {
-		const uid = await id(request);
-		const u = getUser(uid);
-		if (!u) return fail(404, { message: 'No such user.' });
-		if (uid === locals.user!.id) return fail(400, { message: 'You cannot change your own admin flag.' });
+	setAccess: async ({ request, locals }) => {
+		const fd = await request.formData();
+		const uid = Number(fd.get('id'));
+		const access = String(fd.get('access')) as Access;
+		if (!getUser(uid)) return fail(404, { message: 'No such user.' });
+		if (!ACCESS.includes(access)) return fail(400, { message: 'No such access level.' });
+		if (uid === locals.user!.id) return fail(400, { message: 'You cannot change your own access.' });
 		try {
-			setAdmin(uid, !u.is_admin);
+			setAccess(uid, access);
+			publishAccount(uid);
 		} catch (e) {
 			if (e instanceof UserError) return fail(400, { message: e.message });
 			throw e;
 		}
-		return { ok: 'Updated.' };
+		return { ok: 'Access updated.' };
 	},
 	delete: async ({ request, locals }) => {
 		const uid = await id(request);

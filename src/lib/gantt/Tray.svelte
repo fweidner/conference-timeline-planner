@@ -13,13 +13,14 @@
 		{#each items as t (t.id)}
 			<button
 				class="item"
+				class:still={!ondragstart}
 				class:sel={view.selected === t.id}
 				title="{t.title}{ondragstart ? ' · drag onto the chart to schedule it' : ''}"
 				onpointerdown={(e) => ondragstart?.(e, t.id)}
 				onclick={() => view.select(t.id)}
 				ondblclick={() => (view.drawerId = t.id)}
 			>
-				<Icon name="grip" size={12} />
+				{#if ondragstart}<Icon name="grip" size={12} />{/if}
 				{#if t.kind === 'buffer'}<span class="tag">buffer</span>{:else if t.handoff}<span class="tag">{t.handoff.direction === 'in' ? '←' : '→'} {t.handoff.counterpart}</span>{:else if t.kind === 'milestone'}<span class="ms"></span>{/if}
 				<span class="t">{t.title}</span>
 			</button>
@@ -58,6 +59,10 @@
 		max-width: 340px;
 		flex: none;
 		touch-action: none;
+	}
+	.item.still {
+		cursor: pointer;
+		padding-left: 10px;
 	}
 	.item.sel {
 		border-color: var(--focus);

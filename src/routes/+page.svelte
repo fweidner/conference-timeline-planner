@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
 	import { plan } from '#lib/client/plan.svelte.ts';
+	import { canEdit } from '#lib/client/access.ts';
 	import { view } from '#lib/gantt/view.svelte.ts';
 	import { agenda } from '#lib/core/agenda.ts';
 	import { todayLocal } from '#lib/core/dates.ts';
@@ -69,7 +70,7 @@
 					<h2>{s.title} <span class="n num">{s.items.length}</span> <span class="hint">{s.hint}</span></h2>
 					{#each s.items as t (t.id)}
 						<div class="item" class:done={t.done} class:flash={plan.flash[t.id]}>
-							<input type="checkbox" checked={t.done} aria-label="Done: {t.title}" onchange={(e) => plan.patch(t.id, { done: e.currentTarget.checked })} />
+							<input type="checkbox" checked={t.done} disabled={!canEdit()} aria-label="Done: {t.title}" onchange={(e) => plan.patch(t.id, { done: e.currentTarget.checked })} />
 							<button class="t" onclick={() => (view.drawerId = t.id)}>
 								{#if t.kind === 'milestone'}<span class="ms" class:pub={t.visibility === 'public'}></span>{/if}
 								{#if t.handoff}<span class="tag">{t.handoff.direction === 'out' ? '→' : '←'} {t.handoff.counterpart}</span>{/if}

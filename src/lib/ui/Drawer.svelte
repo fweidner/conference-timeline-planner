@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { plan } from '#lib/client/plan.svelte.ts';
+	import { canEdit } from '#lib/client/access.ts';
 	import { view } from '#lib/gantt/view.svelte.ts';
 	import { spanDays, addDays } from '#lib/core/dates.ts';
 	import { countdown } from '#lib/core/format.ts';
@@ -56,6 +57,8 @@
 
 	let confirmDelete = $state(false);
 	let notesPreview = $state(false);
+	/** A read-only account sees the same fields, switched off; links, the history and Copy keep working. */
+	const editable = $derived(canEdit());
 	const isAdmin = $derived(!!page.data.user?.isAdmin);
 	/** Name of a phase being added from the phase list (admins); null when not adding. */
 	let newPhase = $state<string | null>(null);
@@ -202,6 +205,7 @@
 		{#key id}
 		<div class="body">
 			{@render extra?.(t)}
+			<fieldset class="fields" disabled={!editable} aria-label={editable ? undefined : 'Details (read-only)'}>
 			<!-- a textarea, so a long title wraps at words and the box grows with it; Enter saves instead of adding a line -->
 			<textarea class="input title" rows="1" maxlength="300" value={t.title} aria-label="Title" use:grow={t.title}
 				onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }}
@@ -218,7 +222,7 @@
 					<div>
 						<b>Review</b>
 						{#each t.reviewFlags as f, i (i)}<p>{f}</p>{/each}
-						<button class="btn sm" onclick={() => save({ reviewFlags: [] }, `Dismissed review flag on “${t.title}”`)}>Dismiss</button>
+						{#if editable}<button class="btn sm" onclick={() => save({ reviewFlags: [] }, `Dismissed review flag on “${t.title}”`)}>Dismiss</button>{/if}
 					</div>
 				</div>
 			{/if}
@@ -264,7 +268,7 @@
 			{#if t.kind !== 'milestone'}
 				<div class="field">
 					<span class="flabel">Roles</span>
-					<RolePicker value={t.roles} onchange={(roles) => save({ roles })} />
+					<RolePicker value={t.roles} disabled={!editable} onchange={(roles) => save({ roles })} />
 				</div>
 			{/if}
 
@@ -299,10 +303,10 @@
 						</button>
 					{/if}
 					<span class="muted small">{t.done ? 'done' : countdown(t.kind === 'milestone' ? t.start : t.end!, today)}</span>
-					<button class="btn sm ghost unsched" bind:this={unscheduleBtn} onclick={askUnschedule} title="Remove the dates: the item waits in the Unscheduled tray">Unschedule</button>
+					{#if editable}<button class="btn sm ghost unsched" bind:this={unscheduleBtn} onclick={askUnschedule} title="Remove the dates: the item waits in the Unscheduled tray">Unschedule</button>{/if}
 				</div>
 			{:else}
-				<p class="hint">No dates yet: it waits in the Unscheduled tray. Set a date here or drag it onto the chart.</p>
+				<p class="hint">No dates yet: it waits in the Unscheduled tray.{editable ? ' Set a date here or drag it onto the chart.' : ''}</p>
 			{/if}
 
 			{#if t.kind === 'milestone'}
@@ -328,44 +332,47 @@
 			{:else}
 				<label class="check"><input type="checkbox" checked={t.done} onchange={(e) => save({ done: e.currentTarget.checked })} /> Done</label>
 			{/if}
+			</fieldset>
 
 			<div class="field">
 				<div class="lrow">
-					<label for="d-notes">Notes</label>
-					<button class="btn sm ghost" onclick={() => (notesPreview = !notesPreview)}>{notesPreview ? 'Edit' : 'Preview'}</button>
+					{#if editable}
+						<label for="d-notes">Notes</label>
+						<button class="btn sm ghost" onclick={() => (notesPreview = !notesPreview)}>{notesPreview ? 'Edit' : 'Preview'}</button>
+					{:else}<span class="flabel">Notes</span>{/if}
 				</div>
-				{#if notesPreview}
+				{#if notesPreview || !editable}
 					<div class="md">{@html renderMarkdown(t.notes ?? '') || '<p class="muted">No notes.</p>'}</div>
 				{:else}
 					<textarea class="input" id="d-notes" rows="4" value={t.notes ?? ''} onchange={(e) => save({ notes: e.currentTarget.value || null })}></textarea>
 				{/if}
-				<span class="hint"><Icon name="shield" size={12} /> Avoid personal data about people outside the committee. Markdown: **bold**, *italic*, - lists, [links](https://…).</span>
+				{#if editable}<span class="hint"><Icon name="shield" size={12} /> Avoid personal data about people outside the committee. Markdown: **bold**, *italic*, - lists, [links](https://…).</span>{/if}
 			</div>
 
-			{#if t.kind !== 'milestone'}<TemplateEditor task={t} />{/if}
+			{#if t.kind !== 'milestone'}<TemplateEditor task={t} {editable} />{/if}
 
 			<section>
 				<h3>Dependencies</h3>
 				<div class="deplist">
 					{#each preds as d (d.from)}
 						<div><span class="k">after</span><button class="lnk" onclick={() => (view.drawerId = d.from)}>{title(d.from)}</button>
-							<label class="lag">lag <input class="input sm num" type="number" value={d.lag} aria-label="Lag in days" onchange={(e) => plan.dep('lag', d.from, id, Number(e.currentTarget.value))} /> d</label>
-							<button class="btn sm ghost" aria-label="Remove dependency" onclick={() => plan.dep('remove', d.from, id)}><Icon name="x" size={12} /></button></div>
+							<label class="lag">lag <input class="input sm num" type="number" value={d.lag} aria-label="Lag in days" disabled={!editable} onchange={(e) => plan.dep('lag', d.from, id, Number(e.currentTarget.value))} /> d</label>
+							{#if editable}<button class="btn sm ghost" aria-label="Remove dependency" onclick={() => plan.dep('remove', d.from, id)}><Icon name="x" size={12} /></button>{/if}</div>
 					{/each}
 					{#each succs as d (d.to)}
 						<div><span class="k">before</span><button class="lnk" onclick={() => (view.drawerId = d.to)}>{title(d.to)}</button>
-							<label class="lag">lag <input class="input sm num" type="number" value={d.lag} aria-label="Lag in days" onchange={(e) => plan.dep('lag', id, d.to, Number(e.currentTarget.value))} /> d</label>
-							<button class="btn sm ghost" aria-label="Remove dependency" onclick={() => plan.dep('remove', id, d.to)}><Icon name="x" size={12} /></button></div>
+							<label class="lag">lag <input class="input sm num" type="number" value={d.lag} aria-label="Lag in days" disabled={!editable} onchange={(e) => plan.dep('lag', id, d.to, Number(e.currentTarget.value))} /> d</label>
+							{#if editable}<button class="btn sm ghost" aria-label="Remove dependency" onclick={() => plan.dep('remove', id, d.to)}><Icon name="x" size={12} /></button>{/if}</div>
 					{/each}
 				</div>
-				<div class="grid2 addep">
+				{#if editable}<div class="grid2 addep">
 					<TaskPicker placeholder="Add: comes after…" exclude={[id, ...preds.map((d) => d.from)]} onpick={(p) => plan.dep('add', p.id, id)} />
 					<TaskPicker placeholder="Add: comes before…" exclude={[id, ...succs.map((d) => d.to)]} onpick={(s) => plan.dep('add', id, s.id)} />
-				</div>
+				</div>{:else if !preds.length && !succs.length}<p class="hint">None.</p>{/if}
 				<p class="hint">Finish-to-start: a successor may start on its predecessor's last day (lag 0).</p>
 			</section>
 
-			<div class="danger">
+			{#if editable}<div class="danger">
 				{#if confirmDelete}
 					<span class="small">Delete “{t.title}”? You can undo it.</span>
 					<button class="btn sm danger" onclick={() => { plan.remove(id); close(); }}>Delete</button>
@@ -373,11 +380,11 @@
 				{:else}
 					<button class="btn sm ghost danger" onclick={() => (confirmDelete = true)}><Icon name="trash" /> Delete item</button>
 				{/if}
-			</div>
+			</div>{/if}
 		</div>
 		{/key}
 		<div class="foot">
-			<span>Saved · changed {updated}</span>
+			<span>{editable ? 'Saved' : 'Read-only'} · changed {updated}</span>
 		</div>
 	</aside>
 {/if}
@@ -459,6 +466,19 @@
 	}
 	.title:hover {
 		border-color: var(--line-2);
+	}
+	/* only groups the fields, so a read-only account has them all switched off at once; it draws nothing */
+	.fields {
+		display: contents;
+	}
+	/* switched off, the values stay as readable as before: they are there to be read */
+	.body :is(input, select, textarea):disabled {
+		color: var(--ink);
+		opacity: 1;
+		cursor: default;
+	}
+	.title:disabled:hover {
+		border-color: transparent;
 	}
 	.flag {
 		border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent);

@@ -3,7 +3,9 @@
 	import { tick } from 'svelte';
 	import { page } from '$app/state';
 	import { plan } from '#lib/client/plan.svelte.ts';
+	import { canEdit } from '#lib/client/access.ts';
 	import { spanDays } from '#lib/core/dates.ts';
+	import { fmtDate } from '#lib/core/format.ts';
 	import { WORKLOAD_LABEL, WORKLOADS, type Task, type Workload } from '#lib/core/types.ts';
 	import Icon from '#lib/ui/Icon.svelte';
 	import RolePicker from '#lib/ui/RolePicker.svelte';
@@ -20,6 +22,10 @@
 	$effect.pre(() => {
 		plan.init(data.planData, data.undo);
 	});
+
+	/** A read-only account gets the values as text instead of fields. */
+	const editable = $derived(canEdit());
+	const KIND: Record<Task['kind'], string> = { task: 'Task', milestone: 'Milestone', buffer: 'Buffer' };
 
 	/** Text filter. Items you add or change stay listed until you next type in it. */
 	let filter = $state('');
@@ -146,8 +152,10 @@
 		<span class="spacer"></span>
 		<label class="search"><Icon name="search" /><input class="input sm" placeholder="Filter by title, id (t04…) or role" bind:value={filter} oninput={() => { plan.mine = []; view.addedPhases = []; }} aria-label="Filter tasks" /></label>
 		{#if managePhases}<button class="btn" onclick={newPhase} title="Add a phase (before Hand-offs). Rename, recolour, reorder or delete a phase from the ⋯ on its header."><Icon name="plus" /> Phase</button>{/if}
-		<a class="btn ghost" href={resolve('/import')}><Icon name="up" /> Import</a>
-		<button class="btn" onclick={() => plan.undo()} disabled={!plan.undoLabel} title="Undo your last change (Ctrl+Z)"><Icon name="undo" /> Undo</button>
+		{#if editable}
+			<a class="btn ghost" href={resolve('/import')}><Icon name="up" /> Import</a>
+			<button class="btn" onclick={() => plan.undo()} disabled={!plan.undoLabel} title="Undo your last change (Ctrl+Z)"><Icon name="undo" /> Undo</button>
+		{/if}
 	</div>
 	<div class="wrap">
 		<table class="t tasks" aria-label="All tasks">
@@ -190,57 +198,59 @@
 					</tr>
 					{#each g.items as t (t.id)}
 						<tr class:done={t.done} class:ms={t.kind === 'milestone'} data-task={t.id} onclick={(e) => rowClick(e, t.id)}>
-							<td class="c-done"><input type="checkbox" checked={t.done} aria-label="Done: {t.title}" onchange={(e) => plan.patch(t.id, { done: e.currentTarget.checked })} /></td>
+							<td class="c-done"><input type="checkbox" checked={t.done} disabled={!editable} aria-label="Done: {t.title}" onchange={(e) => plan.patch(t.id, { done: e.currentTarget.checked })} /></td>
 							<td><div class="c-title">
-								<input class="cell title" value={t.title} aria-label="Title" onchange={(e) => e.currentTarget.value.trim() && plan.patch(t.id, { title: e.currentTarget.value.trim() })} />
+								{#if editable}
+									<input class="cell title" value={t.title} aria-label="Title" onchange={(e) => e.currentTarget.value.trim() && plan.patch(t.id, { title: e.currentTarget.value.trim() })} />
+								{:else}<span class="title ro">{t.title}</span>{/if}
 								{#if t.reviewFlags.length}
 									<span class="badge-review" title={t.reviewFlags.join('\n')}>review
-										<button class="dismiss" aria-label="Dismiss review flag" onclick={() => plan.patch(t.id, { reviewFlags: [] }, `Dismissed review flag on “${t.title}”`)}>×</button>
+										{#if editable}<button class="dismiss" aria-label="Dismiss review flag" onclick={() => plan.patch(t.id, { reviewFlags: [] }, `Dismissed review flag on “${t.title}”`)}>×</button>{/if}
 									</span>
 								{/if}
 								{#if t.handoff}<span class="tag" title={t.handoff.what}>{t.handoff.direction === 'out' ? '→' : '←'} {t.handoff.counterpart}</span>{/if}
 								<span class="id mono">{t.id}</span>
 								<button class="btn sm ghost open" aria-label="Open details of {t.title}" onclick={() => (view.drawerId = t.id)}><Icon name="chevr" /></button>
 							</div></td>
-							<td>{#if t.kind !== 'milestone'}<RolePicker value={t.roles} onchange={(roles) => plan.patch(t.id, { roles })} />{:else}<span class="muted na" title="Milestones have no roles">—</span>{/if}</td>
+							<td>{#if t.kind !== 'milestone'}<RolePicker value={t.roles} disabled={!editable} onchange={(roles) => plan.patch(t.id, { roles })} />{:else}<span class="muted na" title="Milestones have no roles">—</span>{/if}</td>
 							<td>
-								<select class="cell" value={t.kind} aria-label="Kind" id="kind-{t.id}" onchange={(e) => setKind(t, e.currentTarget.value as Task['kind'], e.currentTarget)}>
+								{#if !editable}{KIND[t.kind]}{:else}<select class="cell" value={t.kind} aria-label="Kind" id="kind-{t.id}" onchange={(e) => setKind(t, e.currentTarget.value as Task['kind'], e.currentTarget)}>
 									<option value="task">Task</option>
 									<option value="milestone">Milestone</option>
 									<option value="buffer">Buffer</option>
-								</select>
+								</select>{/if}
 							</td>
-							<td><input class="cell date num" type="date" value={t.start ?? ''} aria-label="Start" use:dateField={dateOpts(t.id, 'start')} /></td>
+							<td>{#if editable}<input class="cell date num" type="date" value={t.start ?? ''} aria-label="Start" use:dateField={dateOpts(t.id, 'start')} />{:else}<span class="num ro">{fmtDate(t.start, { year: true })}</span>{/if}</td>
 							<td>
-								{#if t.kind !== 'milestone'}
+								{#if t.kind === 'milestone'}{:else if editable}
 									<input class="cell date num" type="date" value={t.end ?? ''} aria-label="End" use:dateField={dateOpts(t.id, 'end')} />
-								{/if}
+								{:else}<span class="num ro">{fmtDate(t.end, { year: true })}</span>{/if}
 							</td>
 							<td class="r num muted">{t.kind === 'milestone' ? '◆' : (len(t) ?? '—')}</td>
 							<td>
-								{#if t.kind === 'milestone'}<span class="muted na" title="Milestones carry no workload">—</span>{:else}
+								{#if t.kind === 'milestone'}<span class="muted na" title="Milestones carry no workload">—</span>{:else if !editable}{WORKLOAD_LABEL[t.workload]}{:else}
 								<select class="cell" value={t.workload} aria-label="Workload" onchange={(e) => plan.patch(t.id, { workload: Number(e.currentTarget.value) as Workload })}>
 									{#each WORKLOADS as w (w)}<option value={w}>{WORKLOAD_LABEL[w]}</option>{/each}
 								</select>{/if}
 							</td>
 							<td><div class="flags">
 								{#if t.kind === 'milestone'}
-									<label title="Public, author-facing deadline"><input type="checkbox" checked={t.visibility === 'public'} onchange={(e) => plan.patch(t.id, { visibility: e.currentTarget.checked ? 'public' : 'internal' })} /> Public</label>
-									<label title="Anywhere on Earth (23:59 UTC−12)"><input type="checkbox" checked={t.aoe} onchange={(e) => plan.patch(t.id, { aoe: e.currentTarget.checked })} /> AoE</label>
-									<label title="Fixed date: never moved by a cascade"><input type="checkbox" checked={t.pinned} onchange={(e) => plan.patch(t.id, { pinned: e.currentTarget.checked })} /> Pinned</label>
+									<label title="Public, author-facing deadline"><input type="checkbox" checked={t.visibility === 'public'} disabled={!editable} onchange={(e) => plan.patch(t.id, { visibility: e.currentTarget.checked ? 'public' : 'internal' })} /> Public</label>
+									<label title="Anywhere on Earth (23:59 UTC−12)"><input type="checkbox" checked={t.aoe} disabled={!editable} onchange={(e) => plan.patch(t.id, { aoe: e.currentTarget.checked })} /> AoE</label>
+									<label title="Fixed date: never moved by a cascade"><input type="checkbox" checked={t.pinned} disabled={!editable} onchange={(e) => plan.patch(t.id, { pinned: e.currentTarget.checked })} /> Pinned</label>
 								{:else}
-									<label title="Duration locked: moving the start moves the end"><input type="checkbox" checked={t.durationLocked} onchange={(e) => plan.patch(t.id, { durationLocked: e.currentTarget.checked })} /> Locked</label>
+									<label title="Duration locked: moving the start moves the end"><input type="checkbox" checked={t.durationLocked} disabled={!editable} onchange={(e) => plan.patch(t.id, { durationLocked: e.currentTarget.checked })} /> Locked</label>
 								{/if}
 							</div></td>
 							<td class="r">
-								{#if confirmDelete === t.id}
+								{#if !editable}{:else if confirmDelete === t.id}
 									<button class="btn sm danger" onclick={() => { plan.remove(t.id); confirmDelete = null; }}>Delete</button>
 								{:else}
 									<button class="btn sm ghost" aria-label="Delete {t.title}" onclick={() => (confirmDelete = t.id)}><Icon name="trash" /></button>
 								{/if}
 							</td>
 						</tr>
-						{#if confirmMilestone === t.id && t.kind !== 'milestone'}
+						{#if editable && confirmMilestone === t.id && t.kind !== 'milestone'}
 							<tr class="confirm-row">
 								<td></td>
 								<td colspan="9">
@@ -253,7 +263,7 @@
 							</tr>
 						{/if}
 					{/each}
-					<tr class="add no-print">
+					{#if editable}<tr class="add no-print">
 						<td></td>
 						<td colspan="9">
 							<form onsubmit={(e) => { e.preventDefault(); add(g.phase.id); }}>
@@ -261,7 +271,7 @@
 								<input class="cell" placeholder="Add an item to {g.phase.name}…" bind:value={adding[g.phase.id]} aria-label="New item in {g.phase.name}" />
 							</form>
 						</td>
-					</tr>
+					</tr>{/if}
 				</tbody>
 			{/each}
 		</table>
@@ -283,6 +293,13 @@
 		bottom: 0;
 		display: flex;
 		z-index: 20;
+	}
+	.ro {
+		white-space: nowrap;
+	}
+	.title.ro {
+		flex: 1;
+		white-space: normal;
 	}
 	.open {
 		opacity: 0.6;

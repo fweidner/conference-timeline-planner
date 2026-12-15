@@ -7,6 +7,7 @@
 	import MergeDialog from '#lib/ui/MergeDialog.svelte';
 	import OccurrenceDialog from '#lib/ui/OccurrenceDialog.svelte';
 	import { plan } from '#lib/client/plan.svelte.ts';
+	import { canEdit } from '#lib/client/access.ts';
 	import { navigating, page } from '$app/state';
 	import { live } from '#lib/client/live.svelte.ts';
 
@@ -27,7 +28,7 @@
 	function onkeydown(e: KeyboardEvent) {
 		const el = e.target as HTMLElement;
 		const typing = el.closest('input, textarea, select, [contenteditable]');
-		if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey && !typing && data.user && plan.data) {
+		if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey && !typing && canEdit() && plan.data) {
 			e.preventDefault();
 			plan.undo();
 		}

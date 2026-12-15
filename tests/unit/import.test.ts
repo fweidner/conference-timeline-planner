@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { readXlsx, writeCSV, writeXlsx, EXPORT_HEADERS } from '../../src/lib/server/sheets.ts';
+import { readXlsx, writeCSV, EXPORT_HEADERS } from '../../src/lib/server/sheets.ts';
+import { writeXlsx } from '../../src/lib/server/workbook.ts';
 import { convertRows, findHeaderRow, guessMapping, parseDate, splitDuplicates, type Draft } from '../../src/lib/core/importer.ts';
 import { parseCSV } from '../../src/lib/core/csv.ts';
 import { WORKLOAD_HOURS, type PlanData } from '../../src/lib/core/types.ts';
@@ -69,21 +70,22 @@ describe('export', () => {
 			{ id: 'm1', kind: 'milestone', title: 'Papers', phaseId: 1, start: '2027-03-15', end: '2027-03-15', notes: 'a, "b"', pcsNote: null, workload: 3, track: 'both', done: false, sort: 0, durationLocked: false, pinned: true, visibility: 'public', aoe: true, roles: [], checklist: [], links: [], recurrence: null, messageTemplate: null, handoff: null, reviewFlags: [], sourceRow: null, version: 1, updatedAt: '', updatedBy: null }
 		]
 	};
-	it('writes last year’s columns plus roles, visibility and pinned, and re-imports', async () => {
+	it('writes the committee’s columns plus the planner’s own, and re-imports', async () => {
 		const buf = await writeXlsx(data);
-		const [sheet] = await readXlsx(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer);
+		const [, sheet] = await readXlsx(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer);
+		expect(sheet.name).toBe('Test - Timeline');
 		expect(sheet.rows[0]).toEqual(EXPORT_HEADERS);
 		const mapping = guessMapping(sheet.rows[0].map(String));
 		const { items, problems } = convertRows(sheet.rows, mapping, { headerRow: 0, roles: ['TPC'], defaultPhase: 'x' });
 		expect(problems).toEqual([]);
 		expect(items[0]).toMatchObject({ kind: 'milestone', title: 'Papers', start: '2027-03-15', roles: [], phase: 'Phase A', visibility: 'public', pinned: true, aoe: true });
-		expect(sheet.rows[1].slice(10, 12)).toEqual(['public', true]);
+		expect(sheet.rows[1].slice(10)).toEqual(['m1', null, 'public', true, true, null]);
 	});
 	it('writes CSV that parses back', () => {
 		const rows = parseCSV(writeCSV(data));
 		expect(rows[0]).toEqual(EXPORT_HEADERS);
-		expect(rows[1].slice(0, 4)).toEqual(['Phase A', 'Deadline: Papers', '', '2027-03-15']);
-		expect(rows[1][6]).toBe('a, "b"');
+		expect(rows[1].slice(0, 4)).toEqual(['Phase A', 'Deadline: Papers', '2027-03-15', '2027-03-15']);
+		expect(rows[1][5]).toBe('a, "b"');
 	});
 });
 

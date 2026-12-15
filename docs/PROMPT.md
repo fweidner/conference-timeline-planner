@@ -140,7 +140,7 @@ The engine needs unit tests that cover:
   Message templates are empty; the chairs write them.
 - **Seed:** `npm run seed` loads `seed/ismar2027.json` and `seed/holidays.json`. These hold the validated 2027 draft, with offsets relative to the anchor and a `review_flags` field per task. Flags are shown as a small "review" badge until a user dismisses them. See `docs/validation-2026.md` for what was changed and why.
 - **Export:**
-  - xlsx, in the same column layout as last year's sheet, with roles, visibility and pinned added as extra columns
+  - xlsx, as the committee's 2027 workbook: How to edit, Timeline, a formula-driven Gantt and Phases. The planner's own details (id, kind, visibility, pinned, AoE, locked) are folded columns at the right, so the file can be imported again
   - CSV
   - JSON (a full backup)
   - **PDF** through a print stylesheet. Landscape A3 or A4, the current zoom and filters, and a legend.

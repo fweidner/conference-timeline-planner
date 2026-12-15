@@ -1,4 +1,4 @@
-/** Spreadsheet reading and writing (exceljs). */
+/** Spreadsheet reading (exceljs), and the rows the Excel and CSV exports share. The workbook itself: workbook.ts. */
 import ExcelJS from 'exceljs';
 import type { Cell } from '../core/importer.ts';
 import type { PlanData, Task } from '../core/types.ts';
@@ -12,6 +12,8 @@ function cellValue(v: ExcelJS.CellValue): Cell {
 	if (v instanceof Date) return v;
 	if (typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean') return v;
 	if (typeof v === 'object') {
+		// a formula that gave nothing (an empty pre-wired row) is an empty cell
+		if (('formula' in v || 'sharedFormula' in v) && !('result' in v)) return null;
 		if ('result' in v) return cellValue((v as ExcelJS.CellFormulaValue).result as ExcelJS.CellValue);
 		if ('richText' in v) return (v as ExcelJS.CellRichTextValue).richText.map((r) => r.text).join('');
 		if ('text' in v) return String((v as ExcelJS.CellHyperlinkValue).text);
@@ -38,28 +40,32 @@ export async function readXlsx(buf: ArrayBuffer): Promise<Sheet[]> {
 	});
 }
 
-/** Columns of last year's sheet, then the extra ones (the importer reads them back). */
+/**
+ * Columns of the Timeline sheet (A to J as the committee's workbook has them), then the planner's own details,
+ * which the importer reads back. New columns go at the end: the workbook's Gantt sheet reads A to J by position.
+ */
 export const EXPORT_HEADERS = [
+	'Phase',
 	'Task',
-	'Tasks',
-	'Responsible',
-	'Start Date',
-	'End Date',
+	'Start',
+	'End',
 	'Completed',
 	'Comments',
 	'PCS',
-	'Workload',
+	'Workload (1-5)',
 	'Roles',
+	'Duration (days)',
+	'Id',
+	'Kind',
 	'Visibility',
 	'Pinned',
-	'Kind',
-	'Id',
-	'Locked',
 	'AoE',
-	'Days'
+	'Locked'
 ];
+/** How many of them are the committee's own columns; the rest are folded away in the workbook. */
+export const MAIN_COLUMNS = 10;
 
-type Row = (string | number | Date | boolean | null)[];
+export type Row = (string | number | Date | boolean | null)[];
 
 function ordered(d: PlanData): Task[] {
 	const phase = new Map(d.phases.map((p) => [p.id, p]));
@@ -69,103 +75,32 @@ function ordered(d: PlanData): Task[] {
 }
 const asDate = (s: string | null) => (s ? new Date(`${s}T00:00:00Z`) : null);
 
+/** The Kind cell: only where the "Deadline:" prefix alone would be read back as the wrong kind. */
+const kindCell = (t: Task) => (t.kind === 'buffer' || (t.kind === 'task' && /^deadline\s*:/i.test(t.title)) ? t.kind : null);
+
 export function exportRows(d: PlanData): Row[] {
-	const phase = new Map(d.phases.map((p) => [p.id, p]));
-	return ordered(d).map((t: Task) => {
+	const phase = new Map(d.phases.map((p) => [p.id, p.name]));
+	return ordered(d).map((t) => {
 		const ms = t.kind === 'milestone';
 		return [
-			phase.get(t.phaseId)?.name ?? '',
+			phase.get(t.phaseId) ?? null,
 			ms ? `Deadline: ${t.title}` : t.title,
-			t.roles.join(', '),
 			asDate(t.start),
 			asDate(t.end),
 			t.done,
-			t.notes ?? '',
-			t.pcsNote ?? '',
+			t.notes || null,
+			t.pcsNote || null,
 			ms ? null : t.workload,
-			t.roles.join(', '),
-			ms ? (t.visibility ?? 'internal') : '',
-			ms ? t.pinned : '',
-			t.kind,
+			t.roles.join(', ') || null,
+			t.start && t.end ? spanDays(t.start, t.end) : null,
 			t.id,
-			ms ? '' : t.durationLocked,
-			ms ? t.aoe : '',
-			t.start && t.end ? spanDays(t.start, t.end) : null
+			kindCell(t),
+			ms ? (t.visibility ?? 'internal') : null,
+			ms ? t.pinned : null,
+			ms ? t.aoe : null,
+			ms ? null : t.durationLocked
 		];
 	});
-}
-
-const HEAD_FILL: ExcelJS.Fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEDEDE8' } };
-const BAND_FILL: ExcelJS.Fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF7F7F4' } };
-const THIN: Partial<ExcelJS.Border> = { style: 'thin', color: { argb: 'FFDDDDD6' } };
-
-function header(ws: ExcelJS.Worksheet, n: number) {
-	const h = ws.getRow(1);
-	h.font = { bold: true };
-	h.height = 20;
-	h.alignment = { vertical: 'middle' };
-	for (let c = 1; c <= n; c++) {
-		h.getCell(c).fill = HEAD_FILL;
-		h.getCell(c).border = { bottom: { style: 'thin', color: { argb: 'FF9A9A92' } } };
-	}
-}
-
-function landscape(ws: ExcelJS.Worksheet) {
-	ws.pageSetup = { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '1:1', margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 } };
-}
-
-export async function writeXlsx(d: PlanData): Promise<Buffer> {
-	const wb = new ExcelJS.Workbook();
-	wb.creator = 'Conference Timeline Planner';
-	wb.created = new Date();
-
-	// Sheet 1: the plan, in last year's layout plus the extra columns
-	const ws = wb.addWorksheet(`${d.plan.name} - Timeline`.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31), { views: [{ state: 'frozen', ySplit: 1, xSplit: 2 }] });
-	ws.addRow(EXPORT_HEADERS);
-	header(ws, EXPORT_HEADERS.length);
-	const widths = [20, 58, 16, 14, 14, 11, 44, 26, 10, 14, 11, 8, 10, 7, 8, 6, 6];
-	widths.forEach((w, i) => (ws.getColumn(i + 1).width = w));
-	[4, 5].forEach((c) => (ws.getColumn(c).numFmt = 'ddd dd mmm yyyy'));
-	[9, 17].forEach((c) => (ws.getColumn(c).alignment = { horizontal: 'center', vertical: 'top' }));
-	const tasks = ordered(d);
-	let band = false;
-	let last: number | null = null;
-	exportRows(d).forEach((r, i) => {
-		const t = tasks[i];
-		if (t.phaseId !== last) {
-			band = !band;
-			last = t.phaseId;
-		}
-		const row = ws.addRow(r);
-		row.alignment = { vertical: 'top' };
-		row.getCell(7).alignment = { vertical: 'top', wrapText: true };
-		if (t.kind === 'milestone') row.font = { bold: true };
-		if (t.done) row.font = { ...(row.font ?? {}), color: { argb: 'FF8A8A84' } };
-		for (let c = 1; c <= EXPORT_HEADERS.length; c++) {
-			const cell = row.getCell(c);
-			if (band) cell.fill = BAND_FILL;
-			cell.border = { bottom: THIN };
-		}
-	});
-	ws.autoFilter = { from: 'A1', to: { row: 1, column: EXPORT_HEADERS.length } };
-	landscape(ws);
-
-	// Sheet 2: the deadlines on their own, in date order, ready to share
-	const dl = wb.addWorksheet('Deadlines', { views: [{ state: 'frozen', ySplit: 1 }] });
-	const DL = ['Date', 'Deadline', 'Phase', 'Public', 'AoE', 'Pinned', 'Done'];
-	dl.addRow(DL);
-	header(dl, DL.length);
-	[16, 60, 20, 8, 6, 8, 7].forEach((w, i) => (dl.getColumn(i + 1).width = w));
-	dl.getColumn(1).numFmt = 'ddd dd mmm yyyy';
-	const phase = new Map(d.phases.map((p) => [p.id, p.name]));
-	for (const t of d.tasks.filter((x) => x.kind === 'milestone').sort((a, b) => (a.start ?? '9').localeCompare(b.start ?? '9'))) {
-		const row = dl.addRow([asDate(t.start), t.title + (t.aoe ? ' (AoE)' : ''), phase.get(t.phaseId) ?? '', t.visibility === 'public', t.aoe, t.pinned, t.done]);
-		if (t.visibility === 'public') row.font = { bold: true };
-	}
-	dl.autoFilter = { from: 'A1', to: { row: 1, column: DL.length } };
-	landscape(dl);
-
-	return Buffer.from(await wb.xlsx.writeBuffer());
 }
 
 export function writeCSV(d: PlanData): string {

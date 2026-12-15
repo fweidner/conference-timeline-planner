@@ -30,16 +30,16 @@ test('re-import with update applies the edited row, adds nothing, and is one und
 	const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('a[href="/admin/export/plan.xlsx"]').click()]);
 	const wb = new ExcelJS.Workbook();
 	await wb.xlsx.load(readFileSync((await dl.path())!) as unknown as ArrayBuffer);
-	const ws = wb.worksheets[0];
+	const ws = wb.worksheets[1];
 	const head = (ws.getRow(1).values as unknown[]).map(String);
 	const col = (name: string) => head.indexOf(name);
 	let edited = false;
 	ws.eachRow((r, n) => {
 		if (n === 1 || String(r.getCell(col('Id')).value) !== id) return;
-		r.getCell(col('Tasks')).value = 'Reimport item (edited)';
+		r.getCell(col('Task')).value = 'Reimport item (edited)';
 		r.getCell(col('Comments')).value = 'Changed in the sheet';
-		r.getCell(col('Start Date')).value = new Date('2027-02-03T00:00:00Z');
-		r.getCell(col('End Date')).value = new Date('2027-02-04T00:00:00Z');
+		r.getCell(col('Start')).value = new Date('2027-02-03T00:00:00Z');
+		r.getCell(col('End')).value = new Date('2027-02-04T00:00:00Z');
 		edited = true;
 	});
 	expect(edited).toBe(true);

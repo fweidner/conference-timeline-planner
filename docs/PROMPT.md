@@ -1,5 +1,7 @@
 # Build brief: Conference Timeline Planner
 
+> This is the original brief. All ten milestones are built. Some details have changed since, such as roles, phases and workload levels; where the brief and the app differ, the app is right.
+
 A small, good-looking web app for planning a conference's organising timeline (first user: ISMAR 2027) as a Gantt chart. It replaces last year's spreadsheet (`2027 Timeline - to be updated.xlsx`), and should feel familiar to people who used it.
 
 Work through the milestones at the end **in order, and stop after each one** for review.
@@ -180,7 +182,7 @@ The engine needs unit tests that cover:
 ## 8. Privacy (GDPR)
 
 - Minimal data: pseudonymous accounts, no email, no IP addresses stored beyond the in-memory rate limiter, and no tracking.
-- Assign tasks to **roles, not named people**. The notes editor shows a hint: "Avoid personal data about people outside the committee." (The seed keeps one external contact's name in a task title, by the owner's decision.)
+- Assign tasks to **roles, not named people**. The notes editor shows a hint: "Avoid personal data about people outside the committee." The seed names nobody.
 - A short privacy notice page covers what is stored, why (organising the conference), where (Uberspace, Germany), for how long, and who to contact (filled in by the admin).
 - Retention: deleting a user removes their account and turns their log entries into "deleted user". A plan-level "archive and purge" removes the change log and snapshots older than a date the admin chooses, intended for after the conference.
 - Feed tokens, session ids and password hashes never appear in logs.

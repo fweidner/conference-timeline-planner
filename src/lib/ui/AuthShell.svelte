@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { asset, resolve } from '$app/paths';
 	import type { Snippet } from 'svelte';
 	let { title, lead, children, foot }: { title: string; lead?: string; children: Snippet; foot?: Snippet } = $props();
 </script>
 
 <div class="authwrap">
 	<div class="auth card">
-		<div class="brand"><span class="mark" aria-hidden="true"></span> Timeline planner</div>
+		<div class="brand"><img src={asset('favicon.svg')} alt="" width="20" height="20" /> Timeline planner</div>
 		<h1>{title}</h1>
 		{#if lead}<p class="lead">{lead}</p>{/if}
 		{@render children()}
@@ -39,12 +39,6 @@
 		font-weight: 600;
 		font-size: 13px;
 		color: var(--ink-2);
-	}
-	.mark {
-		width: 16px;
-		height: 16px;
-		border-radius: 4px;
-		background: linear-gradient(135deg, hsl(265 45% 80%) 0 50%, hsl(150 30% 74%) 50%);
 	}
 	h1 {
 		margin: 18px 0 4px;

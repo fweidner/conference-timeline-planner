@@ -21,6 +21,7 @@
     "check": "npm run typecheck && npm run lint && npm run test",
     "test:watch": "node scripts/vitest.mjs",
     "deploy": "node scripts/deploy.mjs",
+    "icons": "node scripts/icons.mjs",
     "backup": "node --experimental-strip-types --no-warnings scripts/backup.ts"
   },
   "dependencies": {

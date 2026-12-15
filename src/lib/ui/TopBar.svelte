@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { asset, resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { enhance } from '$app/forms';
 	import { untrack } from 'svelte';
@@ -31,8 +31,8 @@
 
 <header class="topbar no-print">
 	<a class="skip sr-only" href="#main">Skip to content</a>
-	<a class="brand" href={resolve('/')}>
-		<span class="mark" aria-hidden="true"></span>
+	<a class="brand" href={resolve('/')} aria-label="Timeline planner">
+		<img src={asset('favicon.svg')} alt="" width="20" height="20" />
 		<span>Timeline <small>planner</small></span>
 	</a>
 	<nav class="nav" aria-label="Main">
@@ -99,13 +99,6 @@
 		font-weight: 620;
 		letter-spacing: -0.01em;
 		text-decoration: none;
-	}
-	.brand .mark {
-		width: 18px;
-		height: 18px;
-		border-radius: 5px;
-		background: linear-gradient(135deg, hsl(265 45% 80%) 0 50%, hsl(150 30% 74%) 50%);
-		box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
 	}
 	.brand small {
 		font-weight: 450;
@@ -192,7 +185,7 @@
 		.nav a {
 			white-space: nowrap;
 		}
-		.brand > span:not(.mark),
+		.brand > span,
 		.whobtn > span:not(.avatar) {
 			display: none;
 		}

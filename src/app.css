@@ -34,13 +34,7 @@
 	--p7: hsl(18 70% 84%); --p7s: hsl(18 55% 45%);
 	--p8: hsl(225 18% 85%); --p8s: hsl(225 20% 45%);
 	--p9: hsl(300 22% 85%); --p9s: hsl(300 20% 42%);
-	/* roles: Okabe–Ito, colour-blind safe; always shown with the text code */
-	--rTPC: #0072b2;
-	--rAPC: #e69f00;
-	--rPC: #009e73;
-	--rTVCG: #cc79a7;
-	--rSC: #56b4e9;
-	--rAUT: #882255; /* not Okabe–Ito (its yellow is too faint on white); checked against the others with a simulator */
+	/* role colours are set by admins and stored in the database (see RoleChip); always shown with the text code */
 	/* sequential ramp for the heatmap (single hue, light → dark) */
 	--heat-0: #f4f1ea;
 	--heat-1: #f3dcc0;

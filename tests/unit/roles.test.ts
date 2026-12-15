@@ -5,7 +5,8 @@ import { seedPlan, type HolidayFile, type SeedFile } from '../../src/lib/server/
 import { db } from '../../src/lib/server/db.ts';
 import { loadPlanData } from '../../src/lib/server/plan.ts';
 import { createUser } from '../../src/lib/server/users.ts';
-import { commit } from '../../src/lib/server/changes.ts';
+import { commit, lastUndoable, listLog } from '../../src/lib/server/changes.ts';
+import { setRoleColor } from '../../src/lib/server/planadmin.ts';
 
 const seed = JSON.parse(readFileSync('seed/ismar2027.json', 'utf8')) as SeedFile;
 const holidays = JSON.parse(readFileSync('seed/holidays.json', 'utf8')) as HolidayFile;
@@ -92,6 +93,37 @@ describe('the authors are AUT', () => {
 		expect(parseRoles('AUT', known)).toEqual({ roles: ['AUT'], unknown: [] });
 		expect(parseRoles('Authors + PC', known).roles.sort()).toEqual(['AUT', 'PC']);
 		expect(parseRoles('Authors', ['PC'])).toEqual({ roles: [], unknown: [] });
+	});
+});
+
+describe('role colours', () => {
+	const color = (code: string) => loadPlanData()!.roles.find((r) => r.code === code)!.color;
+	it('an admin changes one role; the log says who and what, and Ctrl+Z skips it', async () => {
+		const u = await createUser({ username: 'admin', password: 'longenough1', isAdmin: true });
+		const others = loadPlanData()!.roles.filter((r) => r.code !== 'TPC');
+		setRoleColor(u, 'TPC', '#f0e442');
+		expect(color('TPC')).toBe('#F0E442');
+		expect(loadPlanData()!.roles.filter((r) => r.code !== 'TPC')).toEqual(others);
+		setRoleColor(u, 'TPC', '#123abc');
+		expect(listLog({ limit: 2 }).map((a) => [a.user, a.summary])).toEqual([
+			['admin', 'Changed the colour of role TPC from yellow to #123ABC'],
+			['admin', 'Changed the colour of role TPC from blue to yellow']
+		]);
+		expect(lastUndoable(u)).toBeNull();
+	});
+	it('the same colour again changes and logs nothing', async () => {
+		const u = await createUser({ username: 'admin', password: 'longenough1', isAdmin: true });
+		const n = listLog({ limit: 100 }).length;
+		setRoleColor(u, 'TPC', color('TPC').toLowerCase());
+		expect(listLog({ limit: 100 })).toHaveLength(n);
+	});
+	it('refuses anything that is not a #RRGGBB colour, and unknown roles', async () => {
+		const u = await createUser({ username: 'admin', password: 'longenough1', isAdmin: true });
+		for (const bad of ['', 'red', '#12345', '#1234567', '#12345g', '#123456;background:url(//x)', '#123456\n']) {
+			expect(() => setRoleColor(u, 'TPC', bad), bad).toThrow('Invalid colour.');
+		}
+		expect(() => setRoleColor(u, 'NOPE', '#123456')).toThrow('no longer exists');
+		expect(color('TPC')).toBe('#0072B2');
 	});
 });
 

@@ -63,11 +63,12 @@
 	const newPhaseClash = $derived(newPhase ? (plan.phaseNamed(newPhase)?.name ?? null) : null);
 	async function addPhase() {
 		const name = newPhase?.trim();
-		if (!name || newPhaseClash) return;
+		if (!name || newPhaseClash || !t) return;
+		const item = t; // the drawer may show another item by the time the phase exists
 		try {
 			const r = await api<{ id: number }>('POST', '/api/phases', { name });
 			await plan.reload();
-			await save({ phaseId: r.id }, `Moved “${t?.title}” to new phase “${name}”`);
+			await plan.patch(item.id, { phaseId: r.id }, `Moved “${item.title}” to new phase “${name}”`);
 			newPhase = null;
 		} catch (e) {
 			toasts.show(e instanceof ApiError ? e.message : 'Could not add the phase.', 'err');
@@ -150,26 +151,36 @@
 	}
 	async function changeKind(kind: Task['kind'], select: HTMLSelectElement) {
 		if (!t) return;
+		const item = id; // the drawer may show another item once the dates are saved
 		if (kind === 'milestone' && t.start && t.start !== t.end) {
 			// a milestone has one date: shrink to the start through the engine first, then change the kind
-			await plan.reschedule({ type: 'end', taskId: id, end: t.start });
-			const now = plan.task(id);
+			await plan.reschedule({ type: 'end', taskId: item, end: t.start });
+			const now = plan.task(item);
 			if (!now || now.start !== now.end) {
 				select.value = now?.kind ?? 'task';
 				if (!plan.resolving) toasts.show('Make it a single day first: a milestone has one date.', 'err');
 				return;
 			}
 		}
-		const cur = plan.task(id);
+		const cur = plan.task(item);
 		if (!cur) return;
 		if (kind === 'milestone') {
 			// undo brings the roles, workload and message back
-			await save(milestonePatch(cur), milestoneSummary(cur));
+			await plan.patch(item, milestonePatch(cur), milestoneSummary(cur));
 			return;
 		}
 		save({ kind, visibility: null, durationLocked: cur.durationLocked });
 	}
 	const updated = $derived(t ? new Date(t.updatedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '');
+	// another item in the open drawer: questions and half-done steps belong to the item before
+	// (last in the script: it runs at once, so what it resets must exist)
+	$effect.pre(() => {
+		void id;
+		confirmDelete = false;
+		newPhase = null;
+		confirmUnschedule = null;
+		confirmMilestone = null;
+	});
 </script>
 
 <!-- Escape closes the drawer, unless it closes something inside it first: a picker, a menu or a popover -->
@@ -187,6 +198,8 @@
 		{#if others.length}
 			<div class="presence" role="status"><span class="dot"></span>{others.map((o) => o.name).join(', ')} {others.length === 1 ? 'is' : 'are'} also viewing this task</div>
 		{/if}
+		<!-- new fields for each item, so nothing typed for one item can show up in the next -->
+		{#key id}
 		<div class="body">
 			{@render extra?.(t)}
 			<!-- a textarea, so a long title wraps at words and the box grows with it; Enter saves instead of adding a line -->
@@ -362,6 +375,7 @@
 				{/if}
 			</div>
 		</div>
+		{/key}
 		<div class="foot">
 			<span>Saved · changed {updated}</span>
 		</div>

@@ -60,8 +60,18 @@ class PlanStore {
 		return n === 1 ? base : `${base} ${n}`;
 	}
 
-	/** Takes in the result of this user's own change. */
+	/** Change-log ids of the changes made in this tab: their live events bring nothing new (see made). */
+	private ownActions = new Set<number>();
+
+	/** Whether this tab made that change. Waits for the saves under way: the live event can arrive before the answer to the save. */
+	async made(actionId: number): Promise<boolean> {
+		await this.writes;
+		return this.ownActions.has(actionId);
+	}
+
+	/** Takes in the result of a change made in this tab. */
 	private merge(res: CommitResult): void {
+		if (res.actionId) this.ownActions.add(res.actionId); // 0: nothing changed
 		if (!this.data) return;
 		this.remember(res.tasks.map((t) => t.id));
 		const m = new Map(res.tasks.map((t) => [t.id, t]));
@@ -80,6 +90,11 @@ class PlanStore {
 	async reload(): Promise<void> {
 		const r = await api<{ data: PlanData; undo: { summary: string } | null }>('GET', '/api/plan');
 		this.init(r.data, r.undo);
+	}
+
+	/** Reloads after a change made elsewhere, in turn with this tab's saves: an answer from before a save must not replace its result. */
+	refresh(): Promise<void> {
+		return this.inOrder(() => this.reload());
 	}
 
 	/**
@@ -197,6 +212,7 @@ class PlanStore {
 		return this.inOrder(async () => {
 			try {
 				const r = await api<CommitResult & { conflicts: Violation[] }>('POST', '/api/deps', { action, from, to, lag });
+				this.ownActions.add(r.actionId);
 				await this.reload();
 				if (r.actionId) this.undoLabel = 'deps';
 				const v = r.conflicts[0];
@@ -307,6 +323,7 @@ class PlanStore {
 		return this.inOrder(async () => {
 			try {
 				const r = await api<CommitResult & { summary: string }>('POST', '/api/undo');
+				this.ownActions.add(r.actionId);
 				await this.reload();
 				this.remember(r.tasks.map((t) => t.id));
 				toasts.show(`Undone: ${r.summary}`, 'ok');

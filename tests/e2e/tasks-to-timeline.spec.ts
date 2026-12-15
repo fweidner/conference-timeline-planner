@@ -43,3 +43,37 @@ test('an edit saved by the click on Timeline itself shows there, also when savin
 	await done;
 	await expect(row(page, 'Left by click')).toBeVisible();
 });
+
+test('a change in one tab shows in the same user’s other tab, both ways, without a conflict', async ({ page, context }) => {
+	await openTasks(page);
+	const other = await context.newPage();
+	const listening = other.waitForResponse((r) => r.url().includes('/api/events'));
+	await other.goto('/timeline');
+	await listening;
+	await titleBox(page, 't020').fill('From the other tab');
+	await titleBox(page, 't020').press('Enter');
+	await expect(row(other, 'From the other tab')).toBeVisible();
+
+	// renamed again over there: it has the latest version, so no merge dialog
+	await row(other, 'From the other tab').dblclick();
+	await other.keyboard.press('Control+A');
+	await other.keyboard.type('And back');
+	await other.keyboard.press('Enter');
+	await expect(titleBox(page, 't020')).toHaveValue('And back');
+	await expect(other.getByRole('dialog')).toHaveCount(0);
+});
+
+test('the tab that made a change does not load the plan again for it', async ({ page }) => {
+	await openTasks(page);
+	await page.waitForTimeout(500);
+	let reloads = 0;
+	page.on('request', (r) => {
+		if (new URL(r.url()).pathname === '/api/plan') reloads++;
+	});
+	const done = saved(page);
+	await titleBox(page, 't020').fill('Own change');
+	await titleBox(page, 't020').press('Enter');
+	await done;
+	await page.waitForTimeout(1000);
+	expect(reloads).toBe(0);
+});

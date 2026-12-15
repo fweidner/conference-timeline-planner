@@ -1,4 +1,4 @@
-/** Live updates from the server (SSE): other people's changes appear within seconds, briefly highlighted. */
+/** Live updates from the server (SSE): changes by other people, or by this user in another tab, appear within seconds, briefly highlighted. */
 import { resolve } from '$app/paths';
 import { plan } from './plan.svelte.ts';
 
@@ -17,16 +17,13 @@ class Live {
 		this.es = es;
 		es.onopen = () => (this.connected = true);
 		es.onerror = () => (this.connected = false);
-		es.addEventListener('change', (e) => {
-			const ev = JSON.parse((e as MessageEvent).data) as { by: number | null; tasks: string[]; removed: string[] };
-			if (ev.by === this.me) return;
+		es.addEventListener('change', async (e) => {
+			const ev = JSON.parse((e as MessageEvent).data) as { by: number | null; actionId: number; tasks: string[]; removed: string[] };
+			if (ev.by === this.me && (await plan.made(ev.actionId))) return;
 			ev.tasks.forEach((id) => this.pending.add(id));
 			this.scheduleReload();
 		});
-		es.addEventListener('plan', (e) => {
-			const ev = JSON.parse((e as MessageEvent).data) as { by: number | null };
-			if (ev.by !== this.me) this.scheduleReload();
-		});
+		es.addEventListener('plan', () => this.scheduleReload());
 		es.addEventListener('presence', (e) => {
 			this.viewers = (JSON.parse((e as MessageEvent).data) as { viewers: Live['viewers'] }).viewers;
 		});
@@ -38,7 +35,11 @@ class Live {
 			if (!plan.data) return;
 			const ids = [...this.pending];
 			this.pending.clear();
-			await plan.reload();
+			try {
+				await plan.refresh();
+			} catch {
+				return; // offline or signed out: the next change or page loads the plan again
+			}
 			const flash = { ...plan.flash };
 			const stamp = Date.now();
 			ids.forEach((id) => (flash[id] = stamp));

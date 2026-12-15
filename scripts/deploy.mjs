@@ -18,7 +18,7 @@ if (!existsSync(cfgFile)) {
 	process.exit(1);
 }
 const cfg = {
-	appDir: 'gantt-app',
+	appDir: 'apps/gantt',
 	dataDir: 'gantt-data',
 	service: 'gantt',
 	port: 4100,
@@ -39,8 +39,11 @@ if (![7, 8].includes(Number(cfg.uberspace))) {
 	console.error(`${cfgFile}: "uberspace" must be 7 or 8.`);
 	process.exit(1);
 }
-if (!/^[a-z0-9-]+$/i.test(cfg.service) || !/^[\w.-]+$/.test(cfg.appDir) || !/^[\w.-]+$/.test(cfg.dataDir)) {
-	console.error(`${cfgFile}: service, appDir and dataDir must be simple names (relative to the home directory).`);
+/** A path below the home directory, such as apps/gantt: no leading slash, no "~", no "." or ".." parts. */
+/** @param {unknown} p */
+const isHomePath = (p) => typeof p === 'string' && p.split('/').every((part) => /^[\w.-]+$/.test(part) && !/^\.+$/.test(part));
+if (!/^[a-z0-9-]+$/i.test(cfg.service) || !isHomePath(cfg.appDir) || !isHomePath(cfg.dataDir)) {
+	console.error(`${cfgFile}: service must be a simple name; appDir and dataDir must be paths relative to the home directory, such as apps/gantt.`);
 	process.exit(1);
 }
 const U8 = Number(cfg.uberspace) === 8;
@@ -78,6 +81,7 @@ const hasRsync = () => spawnSync('rsync', ['--version'], { stdio: 'ignore' }).st
 async function upload() {
 	step(`Upload to ${cfg.host}:${cfg.appDir}`);
 	if (hasRsync()) {
+		remote(`mkdir -p ${APP}`); // rsync does not create parent folders
 		// --relative keeps paths; --delete only inside the shipped folders
 		local('rsync', ['-az', '--relative', '--delete', ...SHIP.map((p) => `./${p}`), `${cfg.host}:${cfg.appDir}/`]);
 		return;

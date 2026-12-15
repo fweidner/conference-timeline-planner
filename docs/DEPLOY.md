@@ -17,7 +17,7 @@ On both versions the app must listen on `0.0.0.0` or `::`; `127.0.0.1` does not 
 ## Layout on the server
 
 ```
-~/gantt-app/          the app: build/, scripts/, src/lib/ (for the CLI scripts), migrations/, seed/, node_modules/
+~/apps/gantt/         the app: build/, scripts/, src/lib/ (for the CLI scripts), migrations/, seed/, node_modules/
 ~/gantt-data/         outside the web root, chmod 700
   app.env             settings (chmod 600): DATABASE_PATH, PORT, ORIGIN, …
   gantt.sqlite        the database
@@ -46,7 +46,7 @@ On both versions the app must listen on `0.0.0.0` or `::`; `127.0.0.1` does not 
    6. restart and check that `/login` answers.
 4. Create the first admin. The password is typed at a prompt and never passed on the command line:
    ```
-   ssh -t USERNAME@HOSTNAME.uberspace.de 'cd gantt-app && node --env-file=$HOME/gantt-data/app.env --experimental-strip-types --no-warnings scripts/create-admin.ts'
+   ssh -t USERNAME@HOSTNAME.uberspace.de 'cd apps/gantt && node --env-file=$HOME/gantt-data/app.env --experimental-strip-types --no-warnings scripts/create-admin.ts'
    ```
 5. Sign in, then go to **Admin → Access & privacy**:
    - Enter the privacy contact (a role or shared address).
@@ -66,7 +66,7 @@ This builds, uploads, runs `npm ci` and the migrations, and restarts the service
 Every night at 03:15, cron runs `scripts/backup.ts`. It uses SQLite's online backup API, which gives the same result as `sqlite3 gantt.sqlite ".backup file"`; the manuals do not confirm that the `sqlite3` CLI is installed. Each copy is checked with `PRAGMA integrity_check`. Copies older than 14 days are deleted (set `BACKUP_KEEP_DAYS` in `app.env` to change this).
 
 - Check: `crontab -l` and `tail ~/logs/gantt-backup.log`
-- Run by hand: `cd ~/gantt-app && node --env-file=$HOME/gantt-data/app.env --experimental-strip-types --no-warnings scripts/backup.ts`
+- Run by hand: `cd ~/apps/gantt && node --env-file=$HOME/gantt-data/app.env --experimental-strip-types --no-warnings scripts/backup.ts`
 - Restore:
   1. stop the service;
   2. `cp ~/gantt-data/backups/gantt-YYYY-MM-DD.sqlite ~/gantt-data/gantt.sqlite`, then delete any `gantt.sqlite-wal` and `gantt.sqlite-shm` files;

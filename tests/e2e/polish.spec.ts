@@ -136,3 +136,21 @@ test('removing an invite or a holiday asks first; default holidays can be restor
 	await page.getByRole('button', { name: 'Restore default holidays' }).click();
 	await expect(rows).toHaveCount(n);
 });
+
+test('the pen on a timeline row opens the details of that row', async ({ page }) => {
+	await login(page, 'e2e-pc');
+	await page.goto('/timeline');
+	await page.getByRole('button', { name: 'Full', exact: true }).click();
+	const rows = page.locator('.g-row');
+	const title = async (i: number) => (await rows.nth(i).locator('button.t').textContent())!;
+	const pen = (i: number) => rows.nth(i).locator('.editbtn');
+	const field = drawer(page).getByRole('textbox', { name: 'Title' });
+	await expect(drawer(page)).toHaveCount(0);
+	await pen(0).click();
+	await expect(field).toHaveValue(await title(0));
+	await expect(rows.nth(0)).toHaveAttribute('aria-selected', 'true');
+	// by keyboard: the focused pen wins over the selected row
+	await pen(1).focus();
+	await page.keyboard.press('Enter');
+	await expect(field).toHaveValue(await title(1));
+});

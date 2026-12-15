@@ -8,7 +8,6 @@ export const load: PageServerLoad = ({ locals, url }) => {
 	return {
 	...planPayload(locals.user!.id),
 	compare: s ? { id: s.id, name: s.name, createdAt: s.createdAt, tasks: s.data.tasks.map((t) => ({ id: t.id, title: t.title, start: t.start, end: t.end })) } : null,
-	prefs: locals.user!.prefs,
-	roles: locals.user!.roles
+	prefs: locals.user!.prefs
 	};
 };

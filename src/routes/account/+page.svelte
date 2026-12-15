@@ -14,7 +14,7 @@
 
 <div class="content">
 	{#if data.welcome}
-		<div class="notice ok" style="margin-bottom:20px"><Icon name="check" /> Welcome, your account is ready. Tell us which roles you hold to set your default filters.</div>
+		<div class="notice ok" style="margin-bottom:20px"><Icon name="check" /> Welcome, your account is ready. Tell us which roles you hold, and Upcoming tasks opens with the items of those roles.</div>
 	{/if}
 	<h1>Account</h1>
 	<p class="sub">Signed in as <b>{me.username}</b>{me.isAdmin ? ' · admin' : ''}. We store only what's on this page, plus the changes you make to the plan.</p>
@@ -29,7 +29,7 @@
 			</div>
 			{#if data.roles.length}
 				<fieldset class="roles">
-					<legend class="flabel">My roles (sets your default filter)</legend>
+					<legend class="flabel">My roles (default filter for Upcoming tasks and new calendar feeds)</legend>
 					{#each data.roles as r (r.code)}
 						<label class="check"><input type="checkbox" name="roles" value={r.code} checked={me.roles.includes(r.code)} /> <RoleChip code={r.code} /> {r.name}{#if r.description}<span class="muted"> · {r.description}</span>{/if}</label>
 					{/each}

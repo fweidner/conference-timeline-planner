@@ -15,7 +15,7 @@ const seed = JSON.parse(readFileSync(join('seed', 'ismar2027.json'), 'utf8')) as
 const holidays = JSON.parse(readFileSync(join('seed', 'holidays.json'), 'utf8')) as HolidayFile;
 seedPlan(seed, holidays);
 await createUser({ username: 'e2e-admin', password: 'e2e-password-1', isAdmin: true });
-// an admin with a role: the timeline opens filtered to it, as it does for most committee members
+// an admin with a role, like most committee members
 updateProfile(await createUser({ username: 'e2e-pc', password: 'e2e-password-1', isAdmin: true }), { roles: ['PC'] });
 db.close();
 console.log(`e2e database ready: ${path}`);

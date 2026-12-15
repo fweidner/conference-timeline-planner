@@ -23,9 +23,10 @@ test('Admin → Export: Excel, CSV, JSON and templates download, and hold the wh
 	const x = await download(page, '/admin/export/plan.xlsx');
 	expect(x.name).toMatch(/^ISMAR-2027-timeline-\d{4}-\d{2}-\d{2}\.xlsx$/);
 	const sheets = await readXlsx(x.body.buffer.slice(x.body.byteOffset, x.body.byteOffset + x.body.byteLength) as ArrayBuffer);
-	expect(sheets).toHaveLength(2);
-	expect(sheets[0].rows.length - 1, 'one row per item').toBe(tasks.length);
-	const xlsxText = JSON.stringify(sheets[0].rows);
+	expect(sheets.map((s) => s.name)).toEqual(['How to edit', 'ISMAR 2027 - Timeline', 'Gantt', 'Phases']);
+	const timeline = sheets[1].rows;
+	expect(timeline.filter((r) => r[1]).length - 1, 'one row per item').toBe(tasks.length);
+	const xlsxText = JSON.stringify(timeline);
 	for (const t of tasks) expect(xlsxText, t.id).toContain(t.title.replace(/"/g, '\\"'));
 
 	const c = await download(page, '/admin/export/plan.csv');

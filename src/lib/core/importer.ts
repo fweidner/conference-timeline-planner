@@ -54,6 +54,14 @@ export function guessMapping(headers: string[]): Mapping {
 		const name = String(h ?? '').trim();
 		for (const t of TARGETS) if (m[t] === null && KNOWN[t].test(name)) m[t] = i;
 	});
+	// "Phase | Task" (this tool's export): Task is the title. In "Task | Tasks" (last year's) it is the phase.
+	const names = headers.map((h) => String(h ?? '').trim().toLowerCase());
+	const phase = names.indexOf('phase');
+	const task = names.indexOf('task');
+	if (phase !== -1 && task !== -1 && m.title === null) {
+		m.phase = phase;
+		m.title = task;
+	}
 	return m;
 }
 

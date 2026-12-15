@@ -5,8 +5,8 @@
 
 	let { data } = $props();
 	const files = [
-		{ href: '/admin/export/plan.xlsx', label: 'Excel (.xlsx)', meta: 'Two sheets: the whole plan in last year’s column layout, and the deadlines on their own. The importer reads it back.' },
-		{ href: '/admin/export/plan.csv', label: 'CSV', meta: 'The plan sheet as plain text, ISO dates.' },
+		{ href: '/admin/export/plan.xlsx', label: 'Excel (.xlsx)', meta: 'The committee’s workbook: how to edit it, the timeline, a Gantt that redraws from it, and the phases. The importer reads it back.' },
+		{ href: '/admin/export/plan.csv', label: 'CSV', meta: 'The timeline sheet as plain text, ISO dates.' },
 		{ href: '/admin/export/plan.json', label: 'JSON backup', meta: 'Everything in the plan. Accounts, sessions and the change log are not included.' },
 		{ href: '/admin/export/templates.md', label: 'Message templates (.md)', meta: 'All templates in one file, placeholders filled in from the current dates.' }
 	] as const;

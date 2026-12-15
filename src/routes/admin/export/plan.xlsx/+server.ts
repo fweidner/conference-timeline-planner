@@ -1,6 +1,6 @@
 import type { RequestHandler } from './$types';
 import { loadPlanData } from '#lib/server/plan.ts';
-import { writeXlsx } from '#lib/server/sheets.ts';
+import { writeXlsx } from '#lib/server/workbook.ts';
 import { error } from '@sveltejs/kit';
 
 const stamp = () => new Date().toISOString().slice(0, 10);

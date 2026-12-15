@@ -8,7 +8,9 @@ import { commit, lastUndoable, listLog, undoLast } from '../../src/lib/server/ch
 import { loadPlanData } from '../../src/lib/server/plan.ts';
 import { createSnapshot, listSnapshots, purgeBefore } from '../../src/lib/server/snapshots.ts';
 import { purgeHistory } from '../../src/lib/server/planadmin.ts';
-import { readXlsx, writeCSV, writeXlsx } from '../../src/lib/server/sheets.ts';
+import { EXPORT_HEADERS, MAIN_COLUMNS, readXlsx, writeCSV } from '../../src/lib/server/sheets.ts';
+import { writeXlsx } from '../../src/lib/server/workbook.ts';
+import ExcelJS from 'exceljs';
 import { convertRows, guessMapping } from '../../src/lib/core/importer.ts';
 import { parseCSV } from '../../src/lib/core/csv.ts';
 import type { Task } from '../../src/lib/core/types.ts';
@@ -103,11 +105,12 @@ describe('export of the full seeded plan', () => {
 		const d = loadPlanData()!;
 		const buf = await writeXlsx(d);
 		const sheets = await readXlsx(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer);
-		expect(sheets.map((s) => s.name)).toHaveLength(2); // the plan and the deadlines
-		const sheet = sheets[0];
+		expect(sheets.map((s) => s.name)).toEqual(['How to edit', 'ISMAR 2027 - Timeline', 'Gantt', 'Phases']);
+		const sheet = sheets[1];
 		const { items, problems } = convertRows(sheet.rows, guessMapping(sheet.rows[0].map(String)), { headerRow: 0, roles: d.roles.map((r) => r.code), defaultPhase: 'x' });
-		expect(problems.filter((p) => !/No dates/.test(p.message))).toEqual([]);
+		expect(problems.filter((p) => !/No dates/.test(p.message)), 'the empty pre-wired rows are not problems').toEqual([]);
 		expect(items).toHaveLength(d.tasks.length);
+		expect(items.map((i) => i.id).sort()).toEqual(d.tasks.map((t) => t.id).sort());
 		const phase = (id: number) => d.phases.find((p) => p.id === id)!.name;
 		for (const t of d.tasks) {
 			const back = items.find((i) => i.title === t.title && i.phase === phase(t.phaseId));
@@ -115,7 +118,7 @@ describe('export of the full seeded plan', () => {
 			expect({ start: back!.start, end: back!.end, kind: back!.kind, roles: [...back!.roles].sort(), pinned: back!.pinned }, t.id).toEqual({
 				start: t.start,
 				end: t.kind === 'milestone' ? (back!.end ?? t.end) : t.end,
-				kind: t.kind === 'buffer' ? back!.kind : t.kind,
+				kind: t.kind,
 				roles: [...t.roles].sort(),
 				pinned: t.pinned
 			});
@@ -124,12 +127,62 @@ describe('export of the full seeded plan', () => {
 		expect(items.filter((i) => i.start).length).toBe(scheduled().length);
 	});
 
-	it('the Deadlines sheet lists every scheduled milestone', async () => {
+	const open = async (buf: Buffer) => {
+		const wb = new ExcelJS.Workbook();
+		await wb.xlsx.load(buf as unknown as ArrayBuffer);
+		return wb;
+	};
+
+	it('Excel without the planner’s own columns (the committee’s file) imports too: Task is the title, not the phase', async () => {
 		const d = loadPlanData()!;
-		const buf = await writeXlsx(d);
-		const [, deadlines] = await readXlsx(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer);
-		const text = JSON.stringify(deadlines.rows);
-		for (const m of d.tasks.filter((t) => t.kind === 'milestone' && t.start)) expect(text, m.id).toContain(m.title);
+		const wb = await open(await writeXlsx(d));
+		const ws = wb.getWorksheet('ISMAR 2027 - Timeline')!;
+		ws.autoFilter = undefined;
+		ws.spliceColumns(MAIN_COLUMNS + 1, EXPORT_HEADERS.length - MAIN_COLUMNS);
+		const buf = Buffer.from(await wb.xlsx.writeBuffer());
+		const sheet = (await readXlsx(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer))[1];
+		const mapping = guessMapping(sheet.rows[0].map((c) => String(c ?? '')));
+		expect(mapping).toMatchObject({ phase: 0, title: 1, start: 2, end: 3, done: 4, notes: 5, pcsNote: 6, workload: 7, roles: 8, id: null });
+		const { items, problems } = convertRows(sheet.rows, mapping, { headerRow: 0, roles: d.roles.map((r) => r.code), defaultPhase: 'x' });
+		expect(problems.filter((p) => !/No dates/.test(p.message))).toEqual([]);
+		expect(items.filter((i) => i.kind === 'milestone')).toHaveLength(d.tasks.filter((t) => t.kind === 'milestone').length);
+	});
+
+	it('the Gantt sheet follows the timeline sheet, marks every deadline in its week, and reaches the last date', async () => {
+		const d = loadPlanData()!;
+		const ws = (await open(await writeXlsx(d))).getWorksheet('Gantt')!;
+		expect(ws.getCell('B5').formula).toBe(`IF('ISMAR 2027 - Timeline'!B2="","",'ISMAR 2027 - Timeline'!B2)`);
+		const week = (c: number) => (ws.getCell(4, c).result as Date).toISOString().slice(0, 10);
+		const first = d.tasks.flatMap((t) => t.start ?? []).sort()[0];
+		expect(new Date(week(10)).getUTCDay(), 'weeks start on Monday').toBe(1);
+		expect(week(10) <= first && first < week(11)).toBe(true);
+		expect(week(ws.columnCount) >= d.tasks.flatMap((t) => t.end ?? []).sort().at(-1)!.slice(0, 8)).toBe(true);
+		let marks = 0;
+		for (let r = 5; r <= ws.rowCount; r++)
+			for (let c = 10; c <= ws.columnCount; c++)
+				if (ws.getCell(r, c).result === '◆') {
+					marks++;
+					const at = (ws.getCell(r, 4).result as Date).toISOString().slice(0, 10);
+					expect(at >= week(c) && (c === ws.columnCount || at < week(c + 1)), `row ${r}`).toBe(true);
+				}
+		expect(marks).toBe(d.tasks.filter((t) => t.kind === 'milestone' && t.start).length);
+	});
+
+	it('a plan with awkward names, many items or no dates still gives a workbook', async () => {
+		const d = loadPlanData()!;
+		d.plan.name = "O'Brien: a conference with a long name";
+		d.phases[0].name = 'The "first" phase';
+		d.tasks = Array.from({ length: 120 }, (_, i) => ({ ...d.tasks[0], id: `x${i}`, title: `Item ${i}`, kind: i ? 'task' : 'buffer', start: null, end: null }));
+		const wb = await open(await writeXlsx(d, '2027-01-06'));
+		const [, ws, g] = wb.worksheets;
+		expect(ws.name.length).toBeLessThanOrEqual(31);
+		expect(ws.rowCount, 'empty rows are left below the plan').toBeGreaterThan(141);
+		expect(g.getCell('A5').formula).toContain("'O''Brien  a conferenc - Timeline'!A2");
+		expect((g.getCell('J4').result as Date).toISOString().slice(0, 10)).toBe('2027-01-04');
+		const sheet = (await readXlsx((await wb.xlsx.writeBuffer()) as ArrayBuffer))[1];
+		const { items } = convertRows(sheet.rows, guessMapping(sheet.rows[0].map(String)), { headerRow: 0, roles: [], defaultPhase: 'x' });
+		expect(items).toHaveLength(120);
+		expect(items[0]).toMatchObject({ kind: 'buffer', phase: 'The "first" phase' });
 	});
 
 	it('CSV: one row per item, and it parses back', () => {

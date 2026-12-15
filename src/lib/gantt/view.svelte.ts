@@ -90,8 +90,19 @@ class ViewState {
 		this.collapsed = this.collapsed.includes(id) ? this.collapsed.filter((x) => x !== id) : [...this.collapsed, id];
 	}
 
-	focusTask(id: string): void {
+	/** Selects an item. An open drawer follows; a closed one stays closed (also when its item was deleted). */
+	select(id: string): void {
 		this.selected = id;
+		this.follow(id);
+	}
+
+	/** Shows the item in the drawer if the drawer is open. */
+	follow(id: string): void {
+		if (this.drawerId && plan.task(this.drawerId)) this.drawerId = id;
+	}
+
+	focusTask(id: string): void {
+		this.select(id);
 		this.scrollTo = id;
 	}
 }

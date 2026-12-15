@@ -16,7 +16,7 @@
 				class:sel={view.selected === t.id}
 				title="{t.title}{ondragstart ? ' · drag onto the chart to schedule it' : ''}"
 				onpointerdown={(e) => ondragstart?.(e, t.id)}
-				onclick={() => (view.selected = t.id)}
+				onclick={() => view.select(t.id)}
 				ondblclick={() => (view.drawerId = t.id)}
 			>
 				<Icon name="grip" size={12} />

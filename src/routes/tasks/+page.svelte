@@ -129,6 +129,10 @@
 		kindBox(t.id)?.focus();
 	}
 	const len = (t: Task) => (t.start && t.end ? spanDays(t.start, t.end) : null);
+	/** An open drawer follows a click on a row, except on buttons and checkboxes: those act on the row without opening it. */
+	function rowClick(e: MouseEvent, id: string) {
+		if (!(e.target as HTMLElement).closest('button, label, input[type="checkbox"]')) view.follow(id);
+	}
 </script>
 
 <svelte:head><title>Tasks · {plan.data?.plan.name ?? 'Timeline planner'}</title></svelte:head>
@@ -185,7 +189,7 @@
 						</div></th>
 					</tr>
 					{#each g.items as t (t.id)}
-						<tr class:done={t.done} class:ms={t.kind === 'milestone'} data-task={t.id}>
+						<tr class:done={t.done} class:ms={t.kind === 'milestone'} data-task={t.id} onclick={(e) => rowClick(e, t.id)}>
 							<td class="c-done"><input type="checkbox" checked={t.done} aria-label="Done: {t.title}" onchange={(e) => plan.patch(t.id, { done: e.currentTarget.checked })} /></td>
 							<td><div class="c-title">
 								<input class="cell title" value={t.title} aria-label="Title" onchange={(e) => e.currentTarget.value.trim() && plan.patch(t.id, { title: e.currentTarget.value.trim() })} />

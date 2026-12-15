@@ -1,4 +1,10 @@
+<script lang="ts" module>
+	/** Unsaved messages of items whose editor went away (another item, or the drawer closed), by item id. Memory only. */
+	const drafts: Record<string, { subject: string; body: string }> = {};
+</script>
+
 <script lang="ts">
+	import { onDestroy, untrack } from 'svelte';
 	import { plan } from '#lib/client/plan.svelte.ts';
 	import { toasts } from '#lib/client/toast.svelte.ts';
 	import { renderTemplateHTML, renderTemplateText, resolvePlaceholders } from '#lib/core/placeholders.ts';
@@ -14,9 +20,22 @@
 	const subjectR = $derived(tpl ? resolvePlaceholders(tpl.subject, find, tpl.copiedValues) : null);
 	const bodyR = $derived(tpl ? resolvePlaceholders(tpl.body, find, tpl.copiedValues) : null);
 
-	let editing = $state(false);
-	let subject = $state('');
-	let body = $state('');
+	// one editor per item (the drawer makes a new one for each), so these are fixed
+	const { id: itemId, title: itemTitle } = untrack(() => task);
+	const draft = drafts[itemId];
+	delete drafts[itemId];
+	let editing = $state(!!draft);
+	let subject = $state(draft?.subject ?? '');
+	let body = $state(draft?.body ?? '');
+	/** What the editor started from or last sent; anything else is unsaved. */
+	let base = draft ? null : { subject: '', body: '' };
+	let gone = false;
+	onDestroy(() => {
+		gone = true;
+		if (!editing || (base && subject === base.subject && body === base.body)) return;
+		drafts[itemId] = { subject, body };
+		toasts.show(`Your unsaved message for “${itemTitle}” is kept until you reload: open the item to finish it.`, 'info');
+	});
 	let area = $state<HTMLTextAreaElement>();
 	let subjectEl = $state<HTMLInputElement>();
 	let active = $state<HTMLTextAreaElement | HTMLInputElement | null>(null);
@@ -62,11 +81,19 @@
 	function start() {
 		subject = tpl?.subject ?? '';
 		body = tpl?.body ?? '';
+		base = { subject, body };
 		editing = true;
 	}
 	async function save() {
 		const next: MessageTemplate | null = subject.trim() || body.trim() ? { subject, body, copiedValues: tpl?.copiedValues ?? null, copiedAt: tpl?.copiedAt ?? null } : null;
-		if (await plan.patch(task.id, { messageTemplate: next }, `Edited the message of “${task.title}”`)) editing = false;
+		const before = base;
+		const sent = { subject, body };
+		base = sent;
+		if (await plan.patch(itemId, { messageTemplate: next }, `Edited the message of “${task.title}”`)) editing = false;
+		else {
+			base = before;
+			if (gone) drafts[itemId] = sent; // not saved, and the editor has gone: keep it for next time
+		}
 	}
 
 	async function copy() {

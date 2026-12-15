@@ -40,6 +40,7 @@
 		eye: '<path d="M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8 12.1 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/>',
 		arrowr: '<path d="M2.5 8h10M9 4.5L12.5 8 9 11.5"/>',
 		arrowl: '<path d="M13.5 8h-10M7 4.5L3.5 8 7 11.5"/>',
+		code: '<path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5"/>',
 		edit: '<path d="M10.5 2.5l3 3-8 8h-3v-3z"/>'
 	};
 	export const iconNames = Object.keys(P);

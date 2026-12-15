@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { asset, resolve } from '$app/paths';
 	import type { Snippet } from 'svelte';
+	import { SOURCE_URL } from '#lib/paths.ts';
 	let { title, lead, children, foot }: { title: string; lead?: string; children: Snippet; foot?: Snippet } = $props();
 </script>
 
@@ -12,7 +13,7 @@
 		{@render children()}
 		{#if foot}<div class="foot">{@render foot()}</div>{/if}
 	</div>
-	<p class="legal"><a href={resolve('/privacy')}>Privacy</a> · One cookie, for your session. Nothing else.</p>
+	<p class="legal"><a href={resolve('/privacy')}>Privacy</a> · <a href={SOURCE_URL} target="_blank" rel="external noopener noreferrer">Source on GitHub</a> · One cookie, for your session. Nothing else.</p>
 </div>
 
 <style>

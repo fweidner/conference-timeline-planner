@@ -32,6 +32,10 @@ export const actions: Actions = {
 			})
 		);
 	},
+	roleColor: async ({ request, locals }) => {
+		const fd = await request.formData();
+		return run(() => admin.setRoleColor(locals.user!.id, str(fd, 'code'), str(fd, 'color')));
+	},
 	saveConference: async ({ request, locals }) => {
 		const fd = await request.formData();
 		return run(() =>
@@ -69,8 +73,8 @@ export const actions: Actions = {
 		const fd = await request.formData();
 		const date = str(fd, 'before');
 		const plan = loadPlanData()?.plan;
-		if (!isISODate(date)) return fail(400, { message: 'Choose a date.' });
-		if (str(fd, 'confirm') !== plan?.name) return fail(400, { message: `Type the plan name (${plan?.name}) to confirm.` });
+		if (!isISODate(date)) return fail(400, { purgeError: 'Choose a date.' });
+		if (str(fd, 'confirm') !== plan?.name) return fail(400, { purgeError: `Type the plan name (${plan?.name}) to confirm.` });
 		const r = admin.purgeHistory(locals.user!.id, date);
 		return { ok: true, purged: `Removed ${r.actions} change-log entries and ${r.snapshots} snapshots from before ${date}. The purge itself is in the change log.` };
 	},

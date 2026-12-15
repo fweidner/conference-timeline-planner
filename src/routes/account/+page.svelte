@@ -3,6 +3,7 @@
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import Icon from '#lib/ui/Icon.svelte';
+	import RoleChip from '#lib/ui/RoleChip.svelte';
 
 	let { data, form } = $props();
 	const me = $derived(data.me);
@@ -30,7 +31,7 @@
 				<fieldset class="roles">
 					<legend class="flabel">My roles (sets your default filter)</legend>
 					{#each data.roles as r (r.code)}
-						<label class="check"><input type="checkbox" name="roles" value={r.code} checked={me.roles.includes(r.code)} /> <span class="role" style="--r:var(--r{r.code})"><i></i>{r.code}</span> {r.name}{#if r.description}<span class="muted"> · {r.description}</span>{/if}</label>
+						<label class="check"><input type="checkbox" name="roles" value={r.code} checked={me.roles.includes(r.code)} /> <RoleChip code={r.code} /> {r.name}{#if r.description}<span class="muted"> · {r.description}</span>{/if}</label>
 					{/each}
 				</fieldset>
 			{/if}

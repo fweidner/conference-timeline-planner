@@ -12,6 +12,12 @@
 
 	let { data, children } = $props();
 
+	// the layout's data changes only when it is loaded again (a derived value ignores other updates of `data`)
+	const roleColors = $derived(data.roleColors);
+	$effect.pre(() => {
+		plan.roleColors = roleColors;
+	});
+
 	$effect(() => {
 		plan.alwaysShift = !!data.user?.prefs.alwaysShift;
 		plan.lastOption = data.user?.prefs.resolveOption ?? null;

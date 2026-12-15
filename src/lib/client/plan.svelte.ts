@@ -4,7 +4,7 @@
  * which re-runs the engine against the current state.
  */
 import { analyse, type Analysis, type Edit, type Resolution, type Violation } from '#lib/core/engine.ts';
-import type { PlanData, Task, TaskPatch } from '#lib/core/types.ts';
+import { roleColorMap, type PlanData, type Task, type TaskPatch } from '#lib/core/types.ts';
 import { api, ApiError } from './api.ts';
 import { toasts } from './toast.svelte.ts';
 
@@ -16,6 +16,8 @@ export type PendingMerge = { id: string; mine: TaskPatch; base: Task; theirs: Ta
 class PlanStore {
 	data = $state<PlanData | null>(null);
 	undoLabel = $state<string | null>(null);
+	/** Role colours for the chips, from the latest load of the plan or the layout (null until the first one in the browser). */
+	roleColors = $state<Record<string, string> | null>(null);
 	resolving = $state<PendingResolve | null>(null);
 	merging = $state<PendingMerge | null>(null);
 	occurrenceEdit = $state<{ taskId: string; occStart: string; days: number } | null>(null);
@@ -29,6 +31,7 @@ class PlanStore {
 
 	init(data: PlanData | null, undo: { summary: string } | null = null): void {
 		this.data = data;
+		if (data) this.roleColors = roleColorMap(data.roles);
 		this.undoLabel = undo?.summary ?? null;
 	}
 

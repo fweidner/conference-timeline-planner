@@ -5,11 +5,16 @@
 	import Icon from '#lib/ui/Icon.svelte';
 	import { fmtRange } from '#lib/core/format.ts';
 	import EmptyPlan from '#lib/ui/EmptyPlan.svelte';
+	import RoleChip from '#lib/ui/RoleChip.svelte';
+	import { ROLE_PALETTE } from '#lib/core/types.ts';
 
 	let { data, form } = $props();
 	const d = $derived(data.planData);
 	const milestones = $derived(d ? d.tasks.filter((t) => t.kind === 'milestone' && t.start) : []);
 	const keep = () => async ({ update }: { update: (o?: { reset?: boolean }) => Promise<void> }) => update({ reset: false });
+	const inPalette = (color: string) => ROLE_PALETTE.some((p) => p.color === color.toUpperCase());
+	/** Other roles with the same colour: allowed, but worth pointing out. */
+	const sameColor = (code: string, color: string) => d?.roles.filter((r) => r.code !== code && r.color.toUpperCase() === color.toUpperCase()).map((r) => r.code) ?? [];
 	const typeLabel = { submission: 'Submission deadline', notification: 'Notification', conference: 'Conference dates' };
 </script>
 
@@ -20,7 +25,7 @@
 	{#if !d}
 		<EmptyPlan />
 	{:else}
-		<p class="sub">The plan's name, its anchor, the conference dates, and the calendar layers everyone sees. Phases are managed on the timeline: use + Phase, or the ⋯ on a phase's row.</p>
+		<p class="sub">The plan's name, its anchor, the conference dates, the role colours, and the calendar layers everyone sees. Phases are managed on the timeline: use + Phase, or the ⋯ on a phase's row.</p>
 		{#if form?.message}<div class="notice err" role="alert">{form.message}</div>{/if}
 
 		<h2>Plan</h2>
@@ -37,6 +42,36 @@
 			<div class="actions"><button class="btn primary">Save</button></div>
 		</form>
 		<p class="hint">Everything is planned relative to the anchor. To move it, edit its date on the timeline: you'll be offered to shift the whole plan.</p>
+
+		<h2>Role colours</h2>
+		<p class="hint">Saved at once, for everyone. The swatches stay apart for colour-blind people; with + you can pick any other colour, which may not.</p>
+		<ul class="rolecolors">
+			{#each d.roles as r (r.code)}
+				{@const same = sameColor(r.code, r.color)}
+				{@const custom = !inPalette(r.color)}
+				<li>
+					<span class="rc"><RoleChip code={r.code} /></span>
+					<span class="rn">{r.name}</span>
+					<div class="sws" role="group" aria-label="Colour of {r.code}">
+						<form method="POST" action="?/roleColor" use:enhance={keep}>
+							<input type="hidden" name="code" value={r.code} />
+							{#each ROLE_PALETTE as p (p.color)}
+								{@const on = p.color === r.color.toUpperCase()}
+								<button class="rsw" class:on name="color" value={p.color} aria-pressed={on} aria-label="{r.code}: {p.name}" title={p.name} style="background:{p.color}"></button>
+							{/each}
+						</form>
+						<form method="POST" action="?/roleColor" use:enhance={keep}>
+							<input type="hidden" name="code" value={r.code} />
+							<label class="rsw own" class:on={custom} style={custom ? `background:${r.color}` : ''} title="Another colour{custom ? ` (now ${r.color})` : ''}">
+								{#if !custom}<Icon name="plus" size={11} />{/if}
+								<input type="color" name="color" value={r.color.toLowerCase()} aria-label="{r.code}: another colour" onchange={(e) => e.currentTarget.form?.requestSubmit()} />
+							</label>
+						</form>
+					</div>
+					{#if same.length}<span class="same">Same colour as {same.join(', ')}</span>{/if}
+				</li>
+			{/each}
+		</ul>
 
 		<h2>Other conferences</h2>
 		<p class="hint">Entered by hand: nothing is fetched automatically. Public deadlines within 3 days of another conference's submission deadline show up in Checks.</p>
@@ -69,6 +104,7 @@
 
 		<h2>After the conference: purge old history</h2>
 		<p class="hint">Removes the change log and snapshots from before a date you choose (privacy: keep personal data only as long as needed). Nothing is kept: download a <a href={resolve('/admin/export')}>JSON backup</a> of the plan first if you need one. Tasks are kept. The purge itself is logged.</p>
+		{#if form?.purgeError}<div class="notice err" role="alert">{form.purgeError}</div>{/if}
 		{#if form?.purged}<div class="notice ok" role="status">{form.purged}</div>{/if}
 		<form class="card addrow purge" method="POST" action="?/purge" use:enhance>
 			<div class="field"><label for="pb">Remove everything before</label><input class="input" id="pb" name="before" type="date" required /></div>
@@ -129,6 +165,71 @@
 		.addrow {
 			grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
 		}
+	}
+	.rolecolors {
+		list-style: none;
+		margin: 10px 0 0;
+		padding: 0;
+		font-size: 13px;
+	}
+	.rolecolors li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px 14px;
+		padding: 7px 0;
+		border-bottom: 1px solid var(--line);
+	}
+	.rc {
+		width: 52px;
+	}
+	.rn {
+		width: 230px;
+	}
+	.sws,
+	.sws form {
+		display: flex;
+		gap: 6px;
+	}
+	.rsw {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: 24px;
+		height: 24px;
+		padding: 0;
+		border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+		border-radius: 6px;
+		color: var(--ink-2);
+		cursor: pointer;
+	}
+	.rsw.own:not(.on) {
+		border-style: dashed;
+		border-color: var(--ink-3);
+	}
+	.rsw.on {
+		outline: 2px solid var(--ink);
+		outline-offset: 1px;
+	}
+	.rsw:focus-visible,
+	.rsw.own:focus-within {
+		outline: 2px solid var(--focus);
+		outline-offset: 2px;
+	}
+	/* the browser's own colour field covers the swatch, unseen: a click anywhere on it opens the picker */
+	.own input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		padding: 0;
+		border: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+	.same {
+		font-size: 11.5px;
+		color: var(--warn);
 	}
 	.small {
 		font-size: 11.5px;

@@ -7,7 +7,7 @@ import { isISODate } from '../core/dates.ts';
 import { ChangeError, commit, nextPhaseId, phaseRow, type Op, type PhasePatch } from './changes.ts';
 import { publish } from './events.ts';
 import { purgeBefore } from './snapshots.ts';
-import { PHASE_COLORS, type ConferenceType } from '../core/types.ts';
+import { PHASE_COLORS, ROLE_PALETTE, type ConferenceType } from '../core/types.ts';
 
 function logAdmin(userId: number, summary: string): void {
 	const p = currentPlan();
@@ -99,6 +99,22 @@ export function deletePhase(userId: number, id: number): void {
 	const n = (db().prepare('SELECT COUNT(*) n FROM tasks WHERE phase_id = ?').get(id) as { n: number }).n;
 	need(n === 0, `Move or delete its ${n} item(s) first.`);
 	commit(userId, 'phase', `Deleted phase “${ph.name}”`, [{ op: 'deletePhase', id }]);
+}
+
+/** Changes a role's colour: any #RRGGBB value (the admin page offers ROLE_PALETTE first). */
+export function setRoleColor(userId: number, code: string, color: string): void {
+	const p = currentPlan();
+	if (!p) throw new ChangeError('No plan loaded.', 'not-found');
+	// the value ends up in a style attribute on every page, so nothing but a plain hex colour gets in
+	need(/^#[0-9a-f]{6}$/i.test(color), 'Invalid colour.');
+	const r = db().prepare('SELECT color FROM roles WHERE plan_id = ? AND code = ?').get(p.id, code) as { color: string } | undefined;
+	if (!r) throw new ChangeError('That role no longer exists.', 'not-found');
+	const old = r.color.toUpperCase();
+	const next = color.toUpperCase();
+	if (old === next) return;
+	db().prepare('UPDATE roles SET color = ? WHERE plan_id = ? AND code = ?').run(next, p.id, code);
+	const label = (c: string) => ROLE_PALETTE.find((x) => x.color === c)?.name ?? c;
+	logAdmin(userId, `Changed the colour of role ${code} from ${label(old)} to ${label(next)}`);
 }
 
 const TYPES: ConferenceType[] = ['submission', 'notification', 'conference'];

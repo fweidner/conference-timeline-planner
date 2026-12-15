@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { enhance, deserialize } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import { fmtDate } from '#lib/core/format.ts';
@@ -88,7 +89,7 @@
 	</table>
 
 	<h2>Roles</h2>
-	<p class="sub">A person's roles are the default filter on the timeline, on Upcoming tasks and for new calendar feeds.</p>
+	<p class="sub">A person's roles are the default filter on the timeline, on Upcoming tasks and for new calendar feeds. Their colours are set in <a href={resolve('/admin/plan')}>Plan settings</a>.</p>
 	<dl class="roledefs">
 		{#each data.roles as r (r.code)}
 			<dt><RoleChip code={r.code} /> {r.name}</dt>

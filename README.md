@@ -2,8 +2,9 @@
 
 A Gantt-based planning tool for a conference organising committee, first used for ISMAR 2027. Built with SvelteKit (adapter-node), TypeScript and SQLite. The chart is custom HTML and SVG, with no Gantt library.
 
+- **Updating the live app: [UPDATE.md](UPDATE.md)**
 - Brief: [docs/PROMPT.md](docs/PROMPT.md)
-- Deploying to Uberspace: [docs/DEPLOY.md](docs/DEPLOY.md)
+- First deploy to Uberspace, backups, operations: [docs/DEPLOY.md](docs/DEPLOY.md)
 - Why the seed differs from the 2026 sheet: [docs/validation-2026.md](docs/validation-2026.md)
 - Visual directions (milestone 3): [docs/mockups/directions.html](docs/mockups/directions.html). Screen mockups: [docs/mockups/screens.html](docs/mockups/screens.html). Rebuild both with `node docs/mockups/build.mjs`.
 
@@ -26,7 +27,7 @@ Set `DATABASE_PATH` to use a different database file (see `.env.example`). Migra
 | `npm test` | Unit tests (Vitest): engine, validation, placeholders, version conflicts, recurrence, heatmap, import, iCal, snapshots, … |
 | `npm run test:e2e` | Builds, then runs Playwright against a fresh seeded database: the smoke test and an axe WCAG 2.1 AA audit (light and dark) |
 | `npm run seed -- --check` | Validates the seed files without writing anything |
-| `npm run deploy` | See docs/DEPLOY.md |
+| `npm run deploy` | See docs/DEPLOY.md. Not for the current live server: see UPDATE.md |
 
 ## Where things are
 

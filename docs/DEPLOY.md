@@ -1,5 +1,7 @@
 # Deploying to Uberspace
 
+> **Updating the live app? Use [UPDATE.md](../UPDATE.md).** The live server (Uberspace 7) runs from a git clone in `~/apps/gantt`, with its data in `~/apps/gantt-data`.
+
 The app is a Node 22 server (SvelteKit, adapter-node) with one SQLite file. On Uberspace it runs as a user service behind the Uberspace web backend, which terminates HTTPS. There is no Docker.
 
 Commands below were checked against the Uberspace manuals on 13 Dec 2026: U7 at <https://u7manual.uberspace.de/> and U8 at <https://u8manual.uberspace.de/>. **U7 and U8 differ**, and the deploy script handles both. `manual.uberspace.de` now redirects to the U7 manual, which asks users to move to U8.
@@ -41,7 +43,7 @@ On both versions the app must listen on `0.0.0.0` or `::`; `127.0.0.1` does not 
    This will:
    1. build the app and upload it (rsync if you have it, otherwise tar over ssh);
    2. pin Node 22 and write `~/gantt-data/app.env` (only if it does not exist yet);
-   3. install production dependencies with `npm ci --omit=dev --ignore-scripts`. better-sqlite3 brings prebuilt binaries for linux-x64, so no compiler is needed;
+   3. install production dependencies with `npm ci --omit=dev --ignore-scripts`. better-sqlite3 brings a prebuilt binary for linux-x64, but it needs glibc 2.29 and **does not load on Uberspace 7**: there it must be compiled, see [UPDATE.md](../UPDATE.md);
    4. run the migrations, then load the seed plan (`--seed`);
    5. create and start the service, point the web backend at the port, and add the backup cron line;
    6. restart and check that the sign-in page answers.
@@ -55,6 +57,8 @@ On both versions the app must listen on `0.0.0.0` or `::`; `127.0.0.1` does not 
 6. Optional: run `npm run deploy -- --dry-run` first, to see every command without running it.
 
 ## Later deploys
+
+Not for the current live server: see [UPDATE.md](../UPDATE.md).
 
 ```
 npm run deploy

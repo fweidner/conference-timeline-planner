@@ -55,7 +55,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 		error(401, 'Please sign in.');
 	}
-	if (path.startsWith('/admin') && !event.locals.user?.isAdmin) error(403, 'Admins only.');
+	// by matched route, not by URL text: /%61dmin reaches the same pages
+	if (event.route.id?.startsWith('/admin') && !event.locals.user?.isAdmin) error(403, 'Admins only.');
 
 	const theme = event.locals.user?.prefs.theme ?? 'system';
 	const response = await resolve(event, {

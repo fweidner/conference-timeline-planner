@@ -77,6 +77,10 @@ test('an invite link works once; a revoked link is refused', async ({ page, brow
 	await guest.getByRole('button', { name: 'Create account' }).click();
 	await guest.waitForURL((u) => !u.pathname.startsWith('/invite'));
 	await expect(guest.getByRole('link', { name: 'Timeline' }).first()).toBeVisible();
+	// not an admin: the admin pages stay shut, also when the path is written with an escape
+	for (const p of ['/admin', '/%61dmin', '/%61dmin/invites', '/%61dmin/export/plan.json']) {
+		expect((await guest.request.get(p)).status(), p).toBe(403);
+	}
 	// the same link again, in another browser
 	const second = await fresh(browser);
 	await second.goto(link);

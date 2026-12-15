@@ -23,5 +23,5 @@ export default ts.config(
 			'svelte/no-navigation-without-resolve': 'error'
 		}
 	},
-	{ ignores: ['build/', '.svelte-kit/', 'node_modules/', 'docs/mockups/', 'test-results/', 'playwright-report/'] }
+	{ ignores: ['.claude/', 'build/', '.svelte-kit/', 'node_modules/', 'docs/mockups/', 'test-results/', 'playwright-report/'] }
 );

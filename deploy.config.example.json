@@ -2,6 +2,7 @@
 	"host": "isabell@stardust.uberspace.de",
 	"uberspace": 7,
 	"origin": "https://isabell.uber.space",
+	"basePath": "/gantt",
 	"port": 4100,
 	"appDir": "apps/gantt",
 	"dataDir": "gantt-data",

@@ -19,7 +19,8 @@ export default ts.config(
 			'@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
 			'svelte/no-at-html-tags': 'off',
 			'svelte/require-each-key': 'error',
-			'svelte/no-navigation-without-resolve': 'off'
+			// links need resolve() so they work below a base path (BASE_PATH)
+			'svelte/no-navigation-without-resolve': 'error'
 		}
 	},
 	{ ignores: ['build/', '.svelte-kit/', 'node_modules/', 'docs/mockups/', 'test-results/', 'playwright-report/'] }

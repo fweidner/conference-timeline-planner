@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { tick } from 'svelte';
 	import { page } from '$app/state';
 	import { plan } from '#lib/client/plan.svelte.ts';
@@ -141,7 +142,7 @@
 		<span class="spacer"></span>
 		<label class="search"><Icon name="search" /><input class="input sm" placeholder="Filter by title, id (t04…) or role" bind:value={filter} oninput={() => { plan.mine = []; view.addedPhases = []; }} aria-label="Filter tasks" /></label>
 		{#if managePhases}<button class="btn" onclick={newPhase} title="Add a phase (before Hand-offs). Rename, recolour, reorder or delete a phase from the ⋯ on its header."><Icon name="plus" /> Phase</button>{/if}
-		<a class="btn ghost" href="/import"><Icon name="up" /> Import</a>
+		<a class="btn ghost" href={resolve('/import')}><Icon name="up" /> Import</a>
 		<button class="btn" onclick={() => plan.undo()} disabled={!plan.undoLabel} title="Undo your last change (Ctrl+Z)"><Icon name="undo" /> Undo</button>
 	</div>
 	<div class="wrap">

@@ -1,4 +1,5 @@
 /** What the timeline shows: zoom, mode, filters, layers, selection. Saved per user where the brief asks. */
+import { resolve } from '$app/paths';
 import { NO_FILTERS, type Filters } from '../core/filters.ts';
 import { isISODate, weekStart } from '../core/dates.ts';
 import { plan } from '../client/plan.svelte.ts';
@@ -77,7 +78,7 @@ class ViewState {
 	save(): void {
 		clearTimeout(this.timer);
 		this.timer = setTimeout(() => {
-			fetch('/api/prefs', {
+			fetch(resolve('/api/prefs'), {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
 				body: JSON.stringify({ zoom: this.zoom, view: this.mode, layers: this.layers, labelWidth: this.labelWidth })

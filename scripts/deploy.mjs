@@ -18,11 +18,12 @@ if (!existsSync(cfgFile)) {
 	process.exit(1);
 }
 const cfg = {
-	appDir: 'gantt-app',
+	appDir: 'apps/gantt',
 	dataDir: 'gantt-data',
 	service: 'gantt',
 	port: 4100,
 	uberspace: 8,
+	basePath: '',
 	...JSON.parse(readFileSync(cfgFile, 'utf8'))
 };
 if (!/^[\w.-]+@[\w.-]+$/.test(cfg.host ?? '')) {
@@ -39,10 +40,25 @@ if (![7, 8].includes(Number(cfg.uberspace))) {
 	console.error(`${cfgFile}: "uberspace" must be 7 or 8.`);
 	process.exit(1);
 }
-if (!/^[a-z0-9-]+$/i.test(cfg.service) || !/^[\w.-]+$/.test(cfg.appDir) || !/^[\w.-]+$/.test(cfg.dataDir)) {
-	console.error(`${cfgFile}: service, appDir and dataDir must be simple names (relative to the home directory).`);
+/** A path below the home directory, such as apps/gantt: no leading slash, no "~", no "." or ".." parts. */
+/** @param {unknown} p */
+const isHomePath = (p) => typeof p === 'string' && p.split('/').every((part) => /^[\w.-]+$/.test(part) && !/^\.+$/.test(part));
+if (!/^[a-z0-9-]+$/i.test(cfg.service) || !isHomePath(cfg.appDir) || !isHomePath(cfg.dataDir)) {
+	console.error(`${cfgFile}: service must be a simple name; appDir and dataDir must be paths relative to the home directory, such as apps/gantt.`);
 	process.exit(1);
 }
+/** '' at the domain root, or '/gantt'. The build needs it too (vite.config.ts). */
+const BASE = String(cfg.basePath).replace(/^\/+|\/+$/g, '').replace(/^(?=.)/, '/');
+if (!/^(\/[\w-]+)*$/.test(BASE)) {
+	console.error(`${cfgFile}: "basePath" must look like /gantt, or be empty for the domain root.`);
+	process.exit(1);
+}
+if (!/^https:\/\/[^/]+$/.test(cfg.origin)) {
+	console.error(`${cfgFile}: "origin" must be only https:// and the domain, without a path or a final slash. Put the path in "basePath".`);
+	process.exit(1);
+}
+process.env.BASE_PATH = BASE.slice(1); // no leading slash: Git Bash would turn it into a Windows path
+const URL_PATH = BASE || '/';
 const U8 = Number(cfg.uberspace) === 8;
 const APP = `$HOME/${cfg.appDir}`;
 const DATA = `$HOME/${cfg.dataDir}`;
@@ -78,6 +94,7 @@ const hasRsync = () => spawnSync('rsync', ['--version'], { stdio: 'ignore' }).st
 async function upload() {
 	step(`Upload to ${cfg.host}:${cfg.appDir}`);
 	if (hasRsync()) {
+		remote(`mkdir -p ${APP}`); // rsync does not create parent folders
 		// --relative keeps paths; --delete only inside the shipped folders
 		local('rsync', ['-az', '--relative', '--delete', ...SHIP.map((p) => `./${p}`), `${cfg.host}:${cfg.appDir}/`]);
 		return;
@@ -98,7 +115,7 @@ async function upload() {
 function setup() {
 	step(`First-time setup (Uberspace ${cfg.uberspace})`);
 	const nodeVersion = U8 ? 'uberspace tool nodejs version set 22' : 'uberspace tools version use node 22';
-	const backend = U8 ? `uberspace web backend add / port ${cfg.port} --force` : `uberspace web backend set / --http --port ${cfg.port}`;
+	const backend = U8 ? `uberspace web backend add ${URL_PATH} port ${cfg.port} --force` : `uberspace web backend set ${URL_PATH} --http --port ${cfg.port}`;
 	const service = U8
 		? `uberspace service add ${cfg.service} "node --env-file=${ENVFILE} build/index.js" --workdir ${APP} --directive Restart=always --directive RestartSec=5 || systemctl --user restart ${cfg.service}.service`
 		: `cat > $HOME/etc/services.d/${cfg.service}.ini <<INI
@@ -158,9 +175,9 @@ function restart() {
 			: `supervisorctl restart ${cfg.service}\nsleep 2\nsupervisorctl status ${cfg.service}`
 	);
 	step('Check');
-	console.log(`  GET ${cfg.origin}/login`);
+	console.log(`  GET ${cfg.origin}${BASE}/login`);
 	if (!DRY) {
-		const res = await_fetch(`${cfg.origin}/login`);
+		const res = await_fetch(`${cfg.origin}${BASE}/login`);
 		console.log(`  → ${res}`);
 	}
 }
@@ -171,6 +188,7 @@ function await_fetch(url) {
 }
 
 step('Build');
+console.log(`  BASE_PATH=${process.env.BASE_PATH}`);
 local('npm', ['run', 'build']);
 await upload();
 if (args.has('--setup')) setup();

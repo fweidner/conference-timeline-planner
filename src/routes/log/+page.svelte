@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { invalidateAll } from '$app/navigation';
 	import { api, ApiError } from '#lib/client/api.ts';
 	import { toasts } from '#lib/client/toast.svelte.ts';
@@ -68,13 +69,13 @@
 		<div>
 			{#if data.item}
 				<h1>History of {data.item.title ? `“${data.item.title}”` : 'an item'} <span class="mono muted id">{data.item.id}</span></h1>
-				<p class="sub">Changes to this item and its dependencies, newest first. <a href="/log">Show all changes</a></p>
+				<p class="sub">Changes to this item and its dependencies, newest first. <a href={resolve('/log')}>Show all changes</a></p>
 			{:else}
 				<h1>Changes</h1>
 				<p class="sub">Who changed what, grouped per action. Undo reverts your own last action.</p>
 			{/if}
 		</div>
-		<a class="btn ghost" href="/snapshots"><Icon name="camera" /> Snapshots</a>
+		<a class="btn ghost" href={resolve('/snapshots')}><Icon name="camera" /> Snapshots</a>
 		<button class="btn" onclick={undo} disabled={!data.undo}><Icon name="undo" /> Undo {data.undo ? `“${data.undo.summary}”` : ''}</button>
 	</div>
 	{#each data.actions as a (a.id)}
@@ -108,12 +109,13 @@
 		</div>
 	{:else}
 		{#if data.item}
-			<div class="state"><div class="glyph"><Icon name="history" /></div><h2>No changes to this item</h2><p>Its changes will be listed here. <a href="/log">Show all changes</a></p></div>
+			<div class="state"><div class="glyph"><Icon name="history" /></div><h2>No changes to this item</h2><p>Its changes will be listed here. <a href={resolve('/log')}>Show all changes</a></p></div>
 		{:else}
 			<div class="state"><div class="glyph"><Icon name="history" /></div><h2>No changes yet</h2><p>Edits to the plan will be listed here.</p></div>
 		{/if}
 	{/each}
 	{#if data.actions.length === 100}
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- same page, query only -->
 		<a class="btn" href="?{data.item ? `task=${encodeURIComponent(data.item.id)}&` : ''}before={data.actions.at(-1)!.id}">Older changes</a>
 	{/if}
 </div>

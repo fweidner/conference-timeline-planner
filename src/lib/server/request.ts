@@ -21,8 +21,8 @@ export const str = (fd: FormData, k: string): string => {
 	return typeof v === 'string' ? v : '';
 };
 
-/** Only same-site relative paths are allowed as redirect targets. */
-export function safeNext(next: string | null): string {
-	if (!next || !next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) return '/';
+/** Only paths inside this app are allowed as redirect targets. `base` is where the app is mounted ('' or '/gantt'). */
+export function safeNext(next: string | null, base = ''): string {
+	if (!next || !next.startsWith(`${base}/`) || next.startsWith('//') || next.startsWith('/\\')) return `${base}/`;
 	return next;
 }

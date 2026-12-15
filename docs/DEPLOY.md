@@ -7,7 +7,7 @@ Commands below were checked against the Uberspace manuals on 13 Dec 2026: U7 at 
 | | Uberspace 7 | Uberspace 8 |
 |---|---|---|
 | Node 22 | `uberspace tools version use node 22` (default 22) | `uberspace tool nodejs version set 22` (default is **24**) |
-| Web backend | `uberspace web backend set / --http --port 4100` | `uberspace web backend add / port 4100 --force` |
+| Web backend | `uberspace web backend set /gantt --http --port 4100` | `uberspace web backend add /gantt port 4100 --force` |
 | Service | supervisord: `~/etc/services.d/gantt.ini`, `supervisorctl reread/update/restart/status` | systemd user unit: `uberspace service add …`, `systemctl --user restart gantt.service` |
 | Service logs | `supervisorctl tail gantt` / `~/logs/` | `journalctl --user --unit gantt` |
 | Cron | `crontab -e`; cron does not read `.bash_profile`, so use absolute paths | same |
@@ -17,7 +17,7 @@ On both versions the app must listen on `0.0.0.0` or `::`; `127.0.0.1` does not 
 ## Layout on the server
 
 ```
-~/gantt-app/          the app: build/, scripts/, src/lib/ (for the CLI scripts), migrations/, seed/, node_modules/
+~/apps/gantt/         the app: build/, scripts/, src/lib/ (for the CLI scripts), migrations/, seed/, node_modules/
 ~/gantt-data/         outside the web root, chmod 700
   app.env             settings (chmod 600): DATABASE_PATH, PORT, ORIGIN, …
   gantt.sqlite        the database
@@ -30,7 +30,8 @@ On both versions the app must listen on `0.0.0.0` or `::`; `127.0.0.1` does not 
 1. On your computer, copy `deploy.config.example.json` to `deploy.config.json` (it is git-ignored) and fill it in:
    - `host`: `USERNAME@HOSTNAME.uberspace.de`, from the dashboard's datasheet
    - `uberspace`: `7` or `8`
-   - `origin`: the public URL, for example `https://USERNAME.uber.space`. It must match exactly: SvelteKit uses it for CSRF checks, and it is the base of invite and feed links.
+   - `origin`: the public domain without a path, for example `https://USERNAME.uber.space`. It must match exactly: SvelteKit uses it for CSRF checks, and it is the base of invite and feed links.
+   - `basePath`: the path below the domain, for example `/gantt` for `https://USERNAME.uber.space/gantt`; leave it empty to use the domain root. It is fixed at build time: after changing it, rebuild and set the web backend again. If you build by hand, use `BASE_PATH=gantt npm run build`. Invite and feed links that people already have stop working when it changes.
    - `port`: a free port between 1024 and 65535 (default 4100)
 2. Make sure `ssh USERNAME@HOSTNAME.uberspace.de` works with your key (dashboard, or `uberspace ssh key add` on U8).
 3. Run, from PowerShell or Git Bash:
@@ -43,10 +44,10 @@ On both versions the app must listen on `0.0.0.0` or `::`; `127.0.0.1` does not 
    3. install production dependencies with `npm ci --omit=dev --ignore-scripts`. better-sqlite3 brings prebuilt binaries for linux-x64, so no compiler is needed;
    4. run the migrations, then load the seed plan (`--seed`);
    5. create and start the service, point the web backend at the port, and add the backup cron line;
-   6. restart and check that `/login` answers.
+   6. restart and check that the sign-in page answers.
 4. Create the first admin. The password is typed at a prompt and never passed on the command line:
    ```
-   ssh -t USERNAME@HOSTNAME.uberspace.de 'cd gantt-app && node --env-file=$HOME/gantt-data/app.env --experimental-strip-types --no-warnings scripts/create-admin.ts'
+   ssh -t USERNAME@HOSTNAME.uberspace.de 'cd apps/gantt && node --env-file=$HOME/gantt-data/app.env --experimental-strip-types --no-warnings scripts/create-admin.ts'
    ```
 5. Sign in, then go to **Admin → Access & privacy**:
    - Enter the privacy contact (a role or shared address).
@@ -66,7 +67,7 @@ This builds, uploads, runs `npm ci` and the migrations, and restarts the service
 Every night at 03:15, cron runs `scripts/backup.ts`. It uses SQLite's online backup API, which gives the same result as `sqlite3 gantt.sqlite ".backup file"`; the manuals do not confirm that the `sqlite3` CLI is installed. Each copy is checked with `PRAGMA integrity_check`. Copies older than 14 days are deleted (set `BACKUP_KEEP_DAYS` in `app.env` to change this).
 
 - Check: `crontab -l` and `tail ~/logs/gantt-backup.log`
-- Run by hand: `cd ~/gantt-app && node --env-file=$HOME/gantt-data/app.env --experimental-strip-types --no-warnings scripts/backup.ts`
+- Run by hand: `cd ~/apps/gantt && node --env-file=$HOME/gantt-data/app.env --experimental-strip-types --no-warnings scripts/backup.ts`
 - Restore:
   1. stop the service;
   2. `cp ~/gantt-data/backups/gantt-YYYY-MM-DD.sqlite ~/gantt-data/gantt.sqlite`, then delete any `gantt.sqlite-wal` and `gantt.sqlite-shm` files;

@@ -6,6 +6,7 @@ import { createUser, deleteUser, purgeStalePending, setAdmin, UserError } from '
 import { createInvite, findOpenInvite, redeemInvite, revokeInvite } from '../../src/lib/server/invites.ts';
 import { RateLimiter } from '../../src/lib/server/ratelimit.ts';
 import { redactPath } from '../../src/lib/server/log.ts';
+import { safeNext } from '../../src/lib/server/request.ts';
 import { exportUserData } from '../../src/lib/server/userdata.ts';
 
 let db: DB;
@@ -115,6 +116,19 @@ describe('logging', () => {
 	it('redacts tokens in paths', () => {
 		expect(redactPath('/invite/abcDEF123')).toBe('/invite/[redacted]');
 		expect(redactPath('/feeds/xyz.ics')).toBe('/feeds/[redacted]');
+		expect(redactPath('/gantt/invite/abcDEF123')).toBe('/gantt/invite/[redacted]');
+		expect(redactPath('/gantt/feeds/xyz.ics')).toBe('/gantt/feeds/[redacted]');
 		expect(redactPath('/timeline')).toBe('/timeline');
+	});
+});
+
+describe('redirect after sign-in', () => {
+	it('allows paths inside the app only', () => {
+		expect(safeNext('/timeline?x=1')).toBe('/timeline?x=1');
+		for (const bad of [null, '', 'https://evil.example', '//evil.example', '/\\evil.example']) expect(safeNext(bad)).toBe('/');
+	});
+	it('stays below the base path', () => {
+		expect(safeNext('/gantt/timeline', '/gantt')).toBe('/gantt/timeline');
+		for (const bad of [null, '/other-app', '/ganttx', '//evil.example']) expect(safeNext(bad, '/gantt')).toBe('/gantt/');
 	});
 });

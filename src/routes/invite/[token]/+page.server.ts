@@ -1,7 +1,9 @@
 import { fail, redirect } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
 import type { Actions, PageServerLoad } from './$types';
 import { findOpenInvite, redeemInvite } from '#lib/server/invites.ts';
-import { createSession, SESSION_COOKIE, sessionCookieOptions } from '#lib/server/auth.ts';
+import { createSession } from '#lib/server/auth.ts';
+import { setSessionCookie } from '#lib/server/session-cookie.ts';
 import { UserError } from '#lib/server/users.ts';
 import { signupByAddress } from '#lib/server/ratelimit.ts';
 import { clientAddress, str } from '#lib/server/request.ts';
@@ -30,7 +32,7 @@ export const actions: Actions = {
 		}
 		if (!id) return fail(410, { username, displayName, message: 'This invite link is no longer valid.' });
 		const { token, expires } = createSession(id);
-		event.cookies.set(SESSION_COOKIE, token, sessionCookieOptions(expires));
-		redirect(303, '/account?welcome=1');
+		setSessionCookie(event.cookies, token, expires);
+		redirect(303, resolve('/account?welcome=1'));
 	}
 };

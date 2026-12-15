@@ -1,3 +1,5 @@
+import { BASE } from '#lib/paths.ts';
+
 /** Small JSON client for the app's own API. */
 export class ApiError extends Error {
 	constructor(
@@ -9,8 +11,9 @@ export class ApiError extends Error {
 	}
 }
 
+/** `url` is the path inside the app, such as /api/plan. */
 export async function api<T>(method: string, url: string, body?: unknown): Promise<T> {
-	const res = await fetch(url, {
+	const res = await fetch(BASE + url, {
 		method,
 		headers: body === undefined ? {} : { 'content-type': 'application/json' },
 		body: body === undefined ? undefined : JSON.stringify(body)

@@ -1,12 +1,14 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { authenticate, createSession, SESSION_COOKIE, sessionCookieOptions } from '#lib/server/auth.ts';
+import { authenticate, createSession } from '#lib/server/auth.ts';
+import { setSessionCookie } from '#lib/server/session-cookie.ts';
+import { BASE } from '#lib/paths.ts';
 import { loginByAddress, loginByUser } from '#lib/server/ratelimit.ts';
 import { clientAddress, safeNext, str } from '#lib/server/request.ts';
 import { getSettings } from '#lib/server/settings.ts';
 
 export const load: PageServerLoad = ({ locals, url }) => {
-	if (locals.user) redirect(303, safeNext(url.searchParams.get('next')));
+	if (locals.user) redirect(303, safeNext(url.searchParams.get('next'), BASE));
 	return { allowRequests: getSettings().allowRequests };
 };
 
@@ -32,7 +34,7 @@ export const actions: Actions = {
 		}
 		loginByUser.reset(userKey);
 		const { token, expires } = createSession(row.id);
-		event.cookies.set(SESSION_COOKIE, token, sessionCookieOptions(expires));
-		redirect(303, safeNext(event.url.searchParams.get('next')));
+		setSessionCookie(event.cookies, token, expires);
+		redirect(303, safeNext(event.url.searchParams.get('next'), BASE));
 	}
 };

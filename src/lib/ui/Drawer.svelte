@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { plan } from '#lib/client/plan.svelte.ts';
 	import { view } from '#lib/gantt/view.svelte.ts';
 	import { spanDays, addDays } from '#lib/core/dates.ts';
@@ -180,7 +181,7 @@
 			<span class="sw" style="background:var(--p{plan.phase(t.phaseId)?.color ?? 0}s)"></span>
 			<span class="muted small">{plan.phase(t.phaseId)?.name} · <span class="mono">{t.id}</span></span>
 			<span class="spacer"></span>
-			<a class="btn sm ghost" href="/log?task={t.id}" title="History of this item"><Icon name="history" /></a>
+			<a class="btn sm ghost" href={resolve(`/log?task=${t.id}`)} title="History of this item"><Icon name="history" /></a>
 			<button class="btn sm ghost" aria-label="Close" onclick={close}><Icon name="x" /></button>
 		</div>
 		{#if others.length}

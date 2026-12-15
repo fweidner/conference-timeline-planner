@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { plan } from '#lib/client/plan.svelte.ts';
 	import { view } from './view.svelte.ts';
 	import { cellKey, heatmap, level, type Heatmap, type Unit } from '#lib/core/heatmap.ts';
@@ -20,7 +22,7 @@
 		view.filters = { ...view.filters, roles: [role], week: weekStart(start) };
 		view.mode = 'full';
 		view.focusDate = start;
-		if (!location.pathname.startsWith('/timeline')) goto('/timeline');
+		if (page.route.id !== '/timeline') goto(resolve('/timeline'));
 	}
 	const CW = $derived(unit === 'day' ? 12 : 26);
 	const GAP = $derived(unit === 'day' ? 1 : 2);

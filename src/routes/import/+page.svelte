@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { plan } from '#lib/client/plan.svelte.ts';
 	import { api, ApiError } from '#lib/client/api.ts';
@@ -53,7 +54,7 @@
 		busy = true;
 		const fd = new FormData();
 		fd.append('file', f);
-		const res = await fetch('/api/import/parse', { method: 'POST', body: fd });
+		const res = await fetch(resolve('/api/import/parse'), { method: 'POST', body: fd });
 		busy = false;
 		const j = await res.json().catch(() => ({}));
 		if (!res.ok) {
@@ -78,7 +79,7 @@
 			});
 			const parts = [r.imported ? `Imported ${plural(r.imported, 'item')}` : '', r.updated ? `updated ${plural(r.updated, 'item')}` : ''].filter(Boolean).join(', ');
 			toasts.show(`${parts[0].toUpperCase()}${parts.slice(1)}${r.skipped ? ` (${r.skipped} already in the plan, skipped)` : ''}${r.broken ? ` · ${plural(r.broken, 'dependency', 'dependencies')} left broken (see Checks)` : ''}. One undo reverts it all.`, 'ok', { label: 'Undo', run: () => plan.undo() });
-			await goto('/tasks');
+			await goto(resolve('/tasks'));
 		} catch (e) {
 			err = e instanceof ApiError ? e.message : 'Import failed.';
 		} finally {

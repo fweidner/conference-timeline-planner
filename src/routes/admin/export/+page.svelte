@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import Icon from '#lib/ui/Icon.svelte';
 	import EmptyPlan from '#lib/ui/EmptyPlan.svelte';
 
@@ -8,7 +9,7 @@
 		{ href: '/admin/export/plan.csv', label: 'CSV', meta: 'The plan sheet as plain text, ISO dates.' },
 		{ href: '/admin/export/plan.json', label: 'JSON backup', meta: 'Everything in the plan. Accounts, sessions and the change log are not included.' },
 		{ href: '/admin/export/templates.md', label: 'Message templates (.md)', meta: 'All templates in one file, placeholders filled in from the current dates.' }
-	];
+	] as const;
 </script>
 
 <svelte:head><title>Export · Admin</title></svelte:head>
@@ -22,7 +23,7 @@
 		<ul class="files">
 			{#each files as f (f.href)}
 				<li class="card">
-					<a class="btn" href={f.href} download><Icon name="dl" /> {f.label}</a>
+					<a class="btn" href={resolve(f.href)} download><Icon name="dl" /> {f.label}</a>
 					<span class="muted">{f.meta}</span>
 				</li>
 			{/each}

@@ -1,6 +1,8 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
-import { SESSION_COOKIE, sessionCookieOptions, validateSession } from '#lib/server/auth.ts';
+import { SESSION_COOKIE, validateSession } from '#lib/server/auth.ts';
+import { clearSessionCookie, setSessionCookie } from '#lib/server/session-cookie.ts';
+import { BASE, withoutBase } from '#lib/paths.ts';
 import { db } from '#lib/server/db.ts';
 import { purgeStalePending } from '#lib/server/users.ts';
 import { loginByAddress, loginByUser, signupByAddress } from '#lib/server/ratelimit.ts';
@@ -38,22 +40,23 @@ export const handle: Handle = async ({ event, resolve }) => {
 		if (s) {
 			event.locals.user = s.user;
 			event.locals.sessionId = token;
-			if (s.expires) event.cookies.set(SESSION_COOKIE, token, sessionCookieOptions(s.expires));
+			if (s.expires) setSessionCookie(event.cookies, token, s.expires);
 		} else {
-			event.cookies.delete(SESSION_COOKIE, { path: '/' });
+			clearSessionCookie(event.cookies);
 		}
 	}
 
-	const path = event.url.pathname;
+	const path = withoutBase(event.url.pathname);
 	const isPublic = PUBLIC.some((re) => re.test(path));
 	if (!isPublic && !event.locals.user) {
 		if (event.request.method === 'GET' && !path.startsWith('/api/')) {
-			const next = path === '/' ? '' : `?next=${encodeURIComponent(path + event.url.search)}`;
-			redirect(303, `/login${next}`);
+			const next = path === '/' ? '' : `?next=${encodeURIComponent(event.url.pathname + event.url.search)}`;
+			redirect(303, `${BASE}/login${next}`);
 		}
 		error(401, 'Please sign in.');
 	}
-	if (path.startsWith('/admin') && !event.locals.user?.isAdmin) error(403, 'Admins only.');
+	// by matched route, not by URL text: /%61dmin reaches the same pages
+	if (event.route.id?.startsWith('/admin') && !event.locals.user?.isAdmin) error(403, 'Admins only.');
 
 	const theme = event.locals.user?.prefs.theme ?? 'system';
 	const response = await resolve(event, {

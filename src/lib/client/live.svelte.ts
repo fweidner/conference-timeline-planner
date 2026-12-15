@@ -1,4 +1,5 @@
 /** Live updates from the server (SSE): other people's changes appear within seconds, briefly highlighted. */
+import { resolve } from '$app/paths';
 import { plan } from './plan.svelte.ts';
 
 class Live {
@@ -12,7 +13,7 @@ class Live {
 	connect(me: number): void {
 		if (this.es || typeof EventSource === 'undefined') return;
 		this.me = me;
-		const es = new EventSource('/api/events');
+		const es = new EventSource(resolve('/api/events'));
 		this.es = es;
 		es.onopen = () => (this.connected = true);
 		es.onerror = () => (this.connected = false);
@@ -60,5 +61,5 @@ export const live = new Live();
 
 /** Tells the server which task this user has open (memory only). */
 export function announcePresence(taskId: string | null): void {
-	fetch('/api/presence', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ taskId }), keepalive: true }).catch(() => {});
+	fetch(resolve('/api/presence'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ taskId }), keepalive: true }).catch(() => {});
 }

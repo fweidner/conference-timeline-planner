@@ -1,0 +1,8 @@
+import { resolve } from '$app/paths';
+
+/** Where the app is mounted: '' at the domain root, or for example '/gantt' (BASE_PATH at build time, see vite.config.ts). */
+export const BASE = resolve('/').replace(/\/$/, '');
+
+/** The path inside the app: '/gantt/timeline' → '/timeline'. */
+export const withoutBase = (pathname: string): string =>
+	BASE && (pathname === BASE || pathname.startsWith(`${BASE}/`)) ? pathname.slice(BASE.length) || '/' : pathname;

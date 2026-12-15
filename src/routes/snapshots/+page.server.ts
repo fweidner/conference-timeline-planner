@@ -1,4 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
 import type { Actions, PageServerLoad } from './$types';
 import { createSnapshot, deleteSnapshot, listSnapshots, restoreSnapshot } from '#lib/server/snapshots.ts';
 import { currentPlan } from '#lib/server/plan.ts';
@@ -24,6 +25,6 @@ export const actions: Actions = {
 		return { ok: 'Snapshot deleted.' };
 	},
 	compare: async ({ request }) => {
-		redirect(303, `/timeline?compare=${Number((await request.formData()).get('id'))}`);
+		redirect(303, resolve(`/timeline?compare=${Number((await request.formData()).get('id'))}`));
 	}
 };

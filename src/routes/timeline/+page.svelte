@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { plan } from '#lib/client/plan.svelte.ts';
 	import { view } from '#lib/gantt/view.svelte.ts';
 	import { makeScale, planRange, ZOOM_PX, ZOOMS, type Zoom } from '#lib/gantt/scale.ts';
@@ -42,6 +43,7 @@
 			u.searchParams.delete('week');
 			u.searchParams.delete('role');
 		}
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- the current address, query changed
 		if (u.href !== location.href) replaceState(u, page.state);
 	});
 
@@ -209,13 +211,13 @@
 				<button class="opt-l pbtn" onclick={() => printAs('A4')}>A4 landscape <span class="meta">fits the width</span></button>
 				<button class="opt-l pbtn" onclick={() => printAs('A3')}>A3 landscape <span class="meta">larger</span></button>
 				<p class="hint">PDF uses the current zoom and filters: choose “Save as PDF” in the print dialog.</p>
-				<a class="opt-l pbtn" href="/import"><Icon name="up" /> Import a spreadsheet…</a>
+				<a class="opt-l pbtn" href={resolve('/import')}><Icon name="up" /> Import a spreadsheet…</a>
 			</Popover>
 		</div>
 		{#if data.compare && compareStats}
 			<div class="compare no-print" role="status">
 				<Icon name="eye" /> Comparing with snapshot <b>“{data.compare.name}”</b> ({data.compare.createdAt.slice(0, 10)}): {compareStats.moved} moved, {compareStats.added} added, {compareStats.removed} removed. Dashed outlines show old positions.
-				<a class="btn sm" href="/timeline">Stop comparing</a>
+				<a class="btn sm" href={resolve('/timeline')}>Stop comparing</a>
 			</div>
 		{/if}
 		{#if width < 768}

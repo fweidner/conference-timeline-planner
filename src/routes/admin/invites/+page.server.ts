@@ -1,3 +1,4 @@
+import { resolve } from '$app/paths';
 import type { Actions, PageServerLoad } from './$types';
 import { createInvite, inviteStatus, listInvites, revokeInvite } from '#lib/server/invites.ts';
 import { str } from '#lib/server/request.ts';
@@ -11,7 +12,7 @@ export const actions: Actions = {
 		const fd = await request.formData();
 		const { token } = createInvite(locals.user!.id, str(fd, 'note').slice(0, 120));
 		// The link is shown once. Only a hash of the token is stored.
-		return { link: `${url.origin}/invite/${token}` };
+		return { link: url.origin + resolve('/invite/[token]', { token }) };
 	},
 	revoke: async ({ request }) => {
 		revokeInvite(Number((await request.formData()).get('id')));

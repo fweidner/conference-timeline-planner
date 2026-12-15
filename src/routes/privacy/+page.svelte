@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	let { data } = $props();
 </script>
 
@@ -32,7 +33,7 @@
 	</ul>
 
 	<h2>Your rights</h2>
-	<p>From your <a href="/account">account page</a> you can download your data as JSON, change your password and delete your account. For anything else (correction, objection, questions), contact:</p>
+	<p>From your <a href={resolve('/account')}>account page</a> you can download your data as JSON, change your password and delete your account. For anything else (correction, objection, questions), contact:</p>
 	<p class="contact">{data.contact || 'The plan admins (contact details not yet set).'}</p>
 	<p class="muted">You can also complain to a data protection supervisory authority.</p>
 </article>

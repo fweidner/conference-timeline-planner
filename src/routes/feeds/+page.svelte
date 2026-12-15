@@ -55,6 +55,7 @@
 				<span class="small">Subscribe to it; don't download and import it. An imported file is a one-time copy that never updates.</span>
 			</div>
 			<div class="lbtns">
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- already a full URL -->
 				<a class="btn sm primary" href={form.link.replace(/^https?:/, 'webcal:')}><Icon name="feed" /> Subscribe</a>
 				<button class="btn sm" onclick={() => copy(form.link)}><Icon name="copy" /> {copied ? 'Copied' : 'Copy'}</button>
 			</div>

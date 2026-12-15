@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { enhance } from '$app/forms';
 	import AuthShell from '#lib/ui/AuthShell.svelte';
 
@@ -32,7 +33,7 @@
 	</form>
 	{#snippet foot()}
 		{#if data.allowRequests}
-			No account? <a href="/request-access">Request access</a>
+			No account? <a href={resolve('/request-access')}>Request access</a>
 		{:else}
 			Accounts are by invitation from a committee admin.
 		{/if}

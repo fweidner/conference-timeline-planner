@@ -40,15 +40,6 @@ export type UserRow = {
 export const SESSION_COOKIE = 'sid';
 export const SESSION_DAYS = 30;
 
-/** The only cookie the app sets. */
-export const sessionCookieOptions = (expires: Date) => ({
-	path: '/',
-	httpOnly: true,
-	secure: true,
-	sameSite: 'lax' as const,
-	expires
-});
-
 // argon2id is the library default (algorithm 2); OWASP-level parameters.
 const ARGON = { memoryCost: 19456, timeCost: 2, parallelism: 1 };
 

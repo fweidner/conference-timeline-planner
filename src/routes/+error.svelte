@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Icon from '#lib/ui/Icon.svelte';
 
@@ -22,7 +23,7 @@
 	<h2>{copy.t}</h2>
 	<p>{copy.p}</p>
 	<div class="row">
-		<a class="btn primary" href={status === 401 ? '/login' : '/'}>{status === 401 ? 'Sign in' : 'Go to the start page'}</a>
+		<a class="btn primary" href={resolve(status === 401 ? '/login' : '/')}>{status === 401 ? 'Sign in' : 'Go to the start page'}</a>
 		{#if status >= 500}<button class="btn" onclick={() => location.reload()}>Try again</button>{/if}
 	</div>
 </div>

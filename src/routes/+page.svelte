@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
 	import { plan } from '#lib/client/plan.svelte.ts';
 	import { view } from '#lib/gantt/view.svelte.ts';
@@ -22,7 +23,7 @@
 
 	function setWindow(d: 7 | 14 | 30) {
 		days = d;
-		fetch('/api/prefs', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ window: d }) });
+		fetch(resolve('/api/prefs'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ window: d }) });
 	}
 	const toggle = (r: string) => (roles = roles.includes(r) ? roles.filter((x) => x !== r) : [...roles, r]);
 	const sections = $derived(
@@ -60,7 +61,7 @@
 				{/each}
 				{#if roles.length}<button class="btn sm ghost" onclick={() => (roles = [])}>All roles</button>{/if}
 				{#if data.roles.length && JSON.stringify(roles) !== JSON.stringify(data.roles)}<button class="btn sm ghost" onclick={() => (roles = [...data.roles])}>My roles</button>{/if}
-				{#if !data.roles.length}<a class="small muted" href="/account">Set your roles</a>{/if}
+				{#if !data.roles.length}<a class="small muted" href={resolve('/account')}>Set your roles</a>{/if}
 			</div>
 
 			{#each sections as s (s.key)}
@@ -84,7 +85,7 @@
 					{/each}
 				</section>
 			{/each}
-			<p class="foot muted small"><Icon name="gantt" size={12} /> {plural(plan.data.tasks.length, 'item')} in the plan · <a href="/timeline">open the timeline</a></p>
+			<p class="foot muted small"><Icon name="gantt" size={12} /> {plural(plan.data.tasks.length, 'item')} in the plan · <a href={resolve('/timeline')}>open the timeline</a></p>
 		</div>
 		{#if view.drawerId}<div class="drawerwrap"><Drawer id={view.drawerId} /></div>{/if}
 	</div>

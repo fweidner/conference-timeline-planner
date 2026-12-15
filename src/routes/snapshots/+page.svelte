@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { enhance } from '$app/forms';
 	import Icon from '#lib/ui/Icon.svelte';
 	import ConfirmSubmit from '#lib/ui/ConfirmSubmit.svelte';
@@ -37,7 +38,7 @@
 							<td class="r num">{s.tasks}</td>
 							<td class="r">
 								<div class="actions">
-									<a class="btn sm" href="/timeline?compare={s.id}"><Icon name="eye" /> Compare</a>
+									<a class="btn sm" href={resolve(`/timeline?compare=${s.id}`)}><Icon name="eye" /> Compare</a>
 									{#if confirm === s.id}
 										<form method="POST" action="?/restore" use:enhance={() => async ({ update }) => { confirm = null; await update(); }}>
 											<input type="hidden" name="id" value={s.id} /><button class="btn sm primary">Restore now</button>

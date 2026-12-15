@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { enhance } from '$app/forms';
 	import { untrack } from 'svelte';
@@ -13,9 +14,9 @@
 		{ href: '/tasks', label: 'Tasks' },
 		{ href: '/heatmap', label: 'Workload' },
 		{ href: '/log', label: 'Changes' }
-	];
+	] as const;
 	const current = (href: string) =>
-		href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);
+		href === '/' ? page.route.id === '/' : !!page.route.id?.startsWith(href);
 
 	let menuOpen = $state(false);
 	const THEMES = ['system', 'light', 'dark'] as const;
@@ -23,23 +24,23 @@
 	function cycleTheme() {
 		theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
 		document.documentElement.dataset.theme = theme;
-		fetch('/api/prefs', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ theme }) });
+		fetch(resolve('/api/prefs'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ theme }) });
 	}
 	const initials = $derived((user.displayName || user.username).slice(0, 2).toUpperCase());
 </script>
 
 <header class="topbar no-print">
 	<a class="skip sr-only" href="#main">Skip to content</a>
-	<a class="brand" href="/">
+	<a class="brand" href={resolve('/')}>
 		<span class="mark" aria-hidden="true"></span>
 		<span>Timeline <small>planner</small></span>
 	</a>
 	<nav class="nav" aria-label="Main">
 		{#each nav as n (n.href)}
-			<a href={n.href} aria-current={current(n.href) ? 'page' : undefined}>{n.label}</a>
+			<a href={resolve(n.href)} aria-current={current(n.href) ? 'page' : undefined}>{n.label}</a>
 		{/each}
 		{#if user.isAdmin}
-			<a href="/admin" aria-current={current('/admin') ? 'page' : undefined}>Admin</a>
+			<a href={resolve('/admin')} aria-current={current('/admin') ? 'page' : undefined}>Admin</a>
 		{/if}
 	</nav>
 	<div class="spacer"></div>
@@ -56,12 +57,12 @@
 		</button>
 		{#if menuOpen}
 			<div class="pop menu" role="menu" tabindex="-1" onkeydown={(e) => e.key === 'Escape' && (menuOpen = false)}>
-				<a class="opt-l" role="menuitem" href="/account" onclick={() => (menuOpen = false)}><Icon name="user" /> Account</a>
-				<a class="opt-l" role="menuitem" href="/feeds" onclick={() => (menuOpen = false)}><Icon name="feed" /> Calendar feeds</a>
-				<a class="opt-l" role="menuitem" href="/snapshots" onclick={() => (menuOpen = false)}><Icon name="camera" /> Snapshots</a>
+				<a class="opt-l" role="menuitem" href={resolve('/account')} onclick={() => (menuOpen = false)}><Icon name="user" /> Account</a>
+				<a class="opt-l" role="menuitem" href={resolve('/feeds')} onclick={() => (menuOpen = false)}><Icon name="feed" /> Calendar feeds</a>
+				<a class="opt-l" role="menuitem" href={resolve('/snapshots')} onclick={() => (menuOpen = false)}><Icon name="camera" /> Snapshots</a>
 				<button class="opt-l" role="menuitem" onclick={cycleTheme}><Icon name={theme === 'dark' ? 'moon' : 'sun'} /> Theme: {theme === 'system' ? 'follow system' : theme}</button>
-				<a class="opt-l" role="menuitem" href="/privacy" onclick={() => (menuOpen = false)}><Icon name="shield" /> Privacy</a>
-				<form method="POST" action="/logout" use:enhance>
+				<a class="opt-l" role="menuitem" href={resolve('/privacy')} onclick={() => (menuOpen = false)}><Icon name="shield" /> Privacy</a>
+				<form method="POST" action={resolve('/logout')} use:enhance>
 					<button class="opt-l" role="menuitem" type="submit"><Icon name="arrowl" /> Sign out</button>
 				</form>
 			</div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -79,7 +80,7 @@
 	<section class="card sec">
 		<h2>Your data</h2>
 		<p class="muted small">A JSON file with your account, preferences, the changes you made, and your calendar feeds. No password hash is included.</p>
-		<a class="btn" style="align-self:flex-start" href="/account/export" download><Icon name="dl" /> Download my data</a>
+		<a class="btn" style="align-self:flex-start" href={resolve('/account/export')} download><Icon name="dl" /> Download my data</a>
 	</section>
 
 	<section class="card sec danger">

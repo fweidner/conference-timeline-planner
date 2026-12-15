@@ -30,7 +30,7 @@
 
 <svelte:window {onkeydown} />
 
-{#if data.user && !page.url.pathname.startsWith('/invite')}
+{#if data.user && !page.route.id?.startsWith('/invite')}
 	<TopBar user={data.user} />
 {/if}
 {#if navigating.to}<div class="loadbar no-print" aria-hidden="true"></div>{/if}

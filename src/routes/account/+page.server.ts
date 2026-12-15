@@ -1,6 +1,8 @@
 import { fail, redirect } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
 import type { Actions, PageServerLoad } from './$types';
-import { authenticate, deleteUserSessions, SESSION_COOKIE, type UserPrefs } from '#lib/server/auth.ts';
+import { authenticate, deleteUserSessions, type UserPrefs } from '#lib/server/auth.ts';
+import { clearSessionCookie } from '#lib/server/session-cookie.ts';
 import { deleteUser, getUser, setPassword, updatePrefs, updateProfile, UserError } from '#lib/server/users.ts';
 import { str } from '#lib/server/request.ts';
 import { db } from '#lib/server/db.ts';
@@ -64,7 +66,7 @@ export const actions: Actions = {
 			if (e instanceof UserError) return fail(400, { delError: e.message });
 			throw e;
 		}
-		cookies.delete(SESSION_COOKIE, { path: '/' });
-		redirect(303, '/login');
+		clearSessionCookie(cookies);
+		redirect(303, resolve('/login'));
 	}
 };

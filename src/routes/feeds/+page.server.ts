@@ -1,4 +1,5 @@
 import { fail } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
 import type { Actions, PageServerLoad } from './$types';
 import { cleanFilter, createFeed, deleteFeed, listFeeds, listPublicFeeds, regenerateFeed, revokeFeed } from '#lib/server/feeds.ts';
 import { currentPlan, listRoles } from '#lib/server/plan.ts';
@@ -17,7 +18,7 @@ export const load: PageServerLoad = ({ locals }) => ({
 	isAdmin: locals.user!.isAdmin
 });
 
-const link = (origin: string, token: string) => `${origin}/feeds/${token}.ics`;
+const link = (origin: string, token: string) => origin + resolve('/feeds/[token]', { token: `${token}.ics` });
 
 export const actions: Actions = {
 	create: async ({ request, locals, url }) => {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { enhance } from '$app/forms';
 	import ConfirmSubmit from '#lib/ui/ConfirmSubmit.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -47,6 +48,7 @@
 						<td>{c.name}{#if c.note}<div class="muted small">{c.note}</div>{/if}</td>
 						<td>{typeLabel[c.type]}</td>
 						<td class="num">{fmtRange(c.start, c.end, { year: true })}</td>
+						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external link -->
 						<td>{#if c.url}<a href={c.url} rel="noopener noreferrer" target="_blank">link</a>{/if}</td>
 						<td class="r"><form method="POST" action="?/deleteConference" use:enhance><input type="hidden" name="id" value={c.id} /><ConfirmSubmit label="" aria="Remove {c.name}" question="Remove it?"><Icon name="trash" /></ConfirmSubmit></form></td>
 					</tr>
@@ -66,7 +68,7 @@
 		</form>
 
 		<h2>After the conference: purge old history</h2>
-		<p class="hint">Removes the change log and snapshots from before a date you choose (privacy: keep personal data only as long as needed). Nothing is kept: download a <a href="/admin/export">JSON backup</a> of the plan first if you need one. Tasks are kept. The purge itself is logged.</p>
+		<p class="hint">Removes the change log and snapshots from before a date you choose (privacy: keep personal data only as long as needed). Nothing is kept: download a <a href={resolve('/admin/export')}>JSON backup</a> of the plan first if you need one. Tasks are kept. The purge itself is logged.</p>
 		{#if form?.purged}<div class="notice ok" role="status">{form.purged}</div>{/if}
 		<form class="card addrow purge" method="POST" action="?/purge" use:enhance>
 			<div class="field"><label for="pb">Remove everything before</label><input class="input" id="pb" name="before" type="date" required /></div>

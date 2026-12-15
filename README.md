@@ -1,6 +1,6 @@
 # <img src="static/favicon.svg" width="28" height="28" alt=""> Conference Timeline Planner
 
-A shared Gantt planner for the committee that organises a conference. It replaces the spreadsheet that gets passed from year to year. First used for ISMAR 2027.
+A shared Gantt planner for the committee that organises a conference. It replaces the spreadsheet that gets passed from year to year.
 
 ![The timeline of an example conference: phases and tasks on the left, bars and deadline diamonds on the right, with today and the paper deadline marked](docs/screenshot.png)
 

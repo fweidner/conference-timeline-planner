@@ -10,7 +10,8 @@ export const ROLE_COLORS: Record<string, string> = {
 	PC: '#009E73',
 	TVCG: '#CC79A7',
 	STC: '#56B4E9',
-	SPC: '#D55E00'
+	SPC: '#D55E00',
+	AUT: '#882255'
 };
 const EXTRA_ROLE_COLORS = ['#F0E442', '#000000'];
 

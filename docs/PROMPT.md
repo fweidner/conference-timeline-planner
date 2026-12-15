@@ -22,7 +22,7 @@ Work through the milestones at the end **in order, and stop after each one** for
 One deployment holds **one plan** (a single conference); there's no need to support several plans. Model it so a `plan` table exists, but the UI does not expose plan switching.
 
 - **Plan:** name, **anchor** (a reference to one milestone, by default "Paper submission deadline", 15 Mar 2027), conference dates (nullable; ISMAR 2027: 11-15 Oct 2027, drawn as a highlighted band).
-- **Roles:** `TPC` Technical Program Chairs, `APC` Associate Program Chairs, `PC` Program Committee (1AC/2AC), `TVCG` TVCG liaison, `STC` Steering Committee, `SPC` Supercommittee. Each role has a colour. Roles are labels on tasks, **not** user permissions. A user may optionally say which roles they belong to, which only sets their default filter.
+- **Roles:** `TPC` Technical Program Chairs, `APC` Associate Program Chairs, `PC` Program Committee (1AC/2AC), `TVCG` TVCG liaison, `STC` Steering Committee, `SPC` Supercommittee, `AUT` Authors. Each role has a colour. Roles are labels on tasks, **not** user permissions. A user may optionally say which roles they belong to, which only sets their default filter.
 - **Phase:** name, colour, order. Seed phases come from the sheet: Call for Proposals, Configure PCS, Form IPC, Communication, Prepare PCS, Open PCS, Review Process, Conference, Hand-offs (always last). Phases can be added, renamed, recoloured and reordered.
 - **Task:** `kind` = `task` | `milestone` | `buffer`
   - title, phase, roles (0..n), start, end (inclusive dates; a single-day task has `start == end`), notes (markdown), `pcs_note`, `workload` (normal / high / very high), `track` (conference / journal / both), done (checkbox), order within phase

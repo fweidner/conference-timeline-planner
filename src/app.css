@@ -40,6 +40,7 @@
 	--rPC: #009e73;
 	--rTVCG: #cc79a7;
 	--rSC: #56b4e9;
+	--rAUT: #882255; /* not Okabe–Ito (its yellow is too faint on white); checked against the others with a simulator */
 	/* sequential ramp for the heatmap (single hue, light → dark) */
 	--heat-0: #f4f1ea;
 	--heat-1: #f3dcc0;

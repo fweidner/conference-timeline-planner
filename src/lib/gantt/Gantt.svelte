@@ -308,7 +308,7 @@
 				select(ids[j]);
 				document.getElementById(`row-${ids[j]}`)?.scrollIntoView({ block: 'nearest' });
 			}
-		} else if (e.key === 'Enter' && view.selected) {
+		} else if (e.key === 'Enter' && view.selected && !(e.target as HTMLElement).closest('.editbtn')) {
 			e.preventDefault();
 			onopen?.(view.selected);
 		} else if (e.key === 'Escape') {
@@ -475,6 +475,9 @@
 									<input class="rename" value={t.title} autofocus aria-label="Rename" onfocus={(e) => e.currentTarget.select()} onkeydown={(e) => { if (e.key === 'Enter') rename(t, e.currentTarget.value); if (e.key === 'Escape') renaming = null; }} onblur={(e) => rename(t, e.currentTarget.value)} />
 								{:else}
 									<button class="t" class:tms={t.kind === 'milestone'} class:done={t.done} onclick={() => select(t.id)} ondblclick={() => interactive && (renaming = t.id)} title="{t.title}{interactive ? ' · double-click to rename' : ''}">{t.title}</button>
+								{/if}
+								{#if interactive && onopen}
+									<button class="editbtn no-print" aria-label="Edit {t.title}" title="Edit details" onclick={() => { select(t.id); onopen(t.id); }}><Icon name="edit" size={12} /></button>
 								{/if}
 								{#if t.reviewFlags.length}<span class="badge-review" title={t.reviewFlags.join('\n')}>review</span>{/if}
 								{#if stale(t)}<span class="badge-review" title="Dates changed since the message was last copied">✉ dates changed</span>{/if}
@@ -911,7 +914,8 @@
 	.phase-actions {
 		display: contents;
 	}
-	.addbtn {
+	.addbtn,
+	.editbtn {
 		border: 1px solid transparent;
 		background: none;
 		color: var(--ink-3);
@@ -924,7 +928,9 @@
 		flex: none;
 	}
 	.addbtn:hover,
-	.addbtn:focus-visible {
+	.addbtn:focus-visible,
+	.editbtn:hover,
+	.editbtn:focus-visible {
 		border-color: var(--line-2);
 		color: var(--ink);
 		background: var(--bg);

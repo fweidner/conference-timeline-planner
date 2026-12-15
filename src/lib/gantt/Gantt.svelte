@@ -470,14 +470,14 @@
 								{#if interactive}
 									<input type="checkbox" checked={t.done} aria-label="Done: {t.title}" onchange={(e) => plan.patch(t.id, { done: e.currentTarget.checked })} />
 								{/if}
+								{#if interactive && onopen}
+									<button class="editbtn no-print" aria-label="Edit {t.title}" title="Edit details" onclick={() => { select(t.id); onopen(t.id); }}><Icon name="edit" size={12} /></button>
+								{/if}
 								{#if renaming === t.id}
 									<!-- svelte-ignore a11y_autofocus -->
 									<input class="rename" value={t.title} autofocus aria-label="Rename" onfocus={(e) => e.currentTarget.select()} onkeydown={(e) => { if (e.key === 'Enter') rename(t, e.currentTarget.value); if (e.key === 'Escape') renaming = null; }} onblur={(e) => rename(t, e.currentTarget.value)} />
 								{:else}
 									<button class="t" class:tms={t.kind === 'milestone'} class:done={t.done} onclick={() => select(t.id)} ondblclick={() => interactive && (renaming = t.id)} title="{t.title}{interactive ? ' · double-click to rename' : ''}">{t.title}</button>
-								{/if}
-								{#if interactive && onopen}
-									<button class="editbtn no-print" aria-label="Edit {t.title}" title="Edit details" onclick={() => { select(t.id); onopen(t.id); }}><Icon name="edit" size={12} /></button>
 								{/if}
 								{#if t.reviewFlags.length}<span class="badge-review" title={t.reviewFlags.join('\n')}>review</span>{/if}
 								{#if stale(t)}<span class="badge-review" title="Dates changed since the message was last copied">✉ dates changed</span>{/if}
@@ -926,6 +926,10 @@
 		place-items: center;
 		cursor: pointer;
 		flex: none;
+	}
+	/* sits between the checkbox and the title: the button has its own space around the icon */
+	.editbtn {
+		margin: 0 -4px;
 	}
 	.addbtn:hover,
 	.addbtn:focus-visible,

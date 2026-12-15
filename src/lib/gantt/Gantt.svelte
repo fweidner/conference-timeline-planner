@@ -128,7 +128,7 @@
 	// ----- selection & keyboard -----
 	let scroller: HTMLDivElement;
 	function select(id: string) {
-		view.selected = id;
+		view.select(id);
 	}
 	async function scrollToTask(id: string, smooth = true) {
 		await tick();

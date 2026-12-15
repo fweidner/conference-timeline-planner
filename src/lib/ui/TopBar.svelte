@@ -4,6 +4,7 @@
 	import { enhance } from '$app/forms';
 	import { untrack } from 'svelte';
 	import Icon from './Icon.svelte';
+	import { SOURCE_URL } from '#lib/paths.ts';
 	import type { SessionUser } from '#lib/server/auth.ts';
 
 	let { user }: { user: SessionUser } = $props();
@@ -63,6 +64,7 @@
 				<a class="opt-l" role="menuitem" href={resolve('/snapshots')} onclick={() => (menuOpen = false)}><Icon name="camera" /> Snapshots</a>
 				<button class="opt-l" role="menuitem" onclick={cycleTheme}><Icon name={theme === 'dark' ? 'moon' : 'sun'} /> Theme: {theme === 'system' ? 'follow system' : theme}</button>
 				<a class="opt-l" role="menuitem" href={resolve('/privacy')} onclick={() => (menuOpen = false)}><Icon name="shield" /> Privacy</a>
+				<a class="opt-l" role="menuitem" href={SOURCE_URL} target="_blank" rel="external noopener noreferrer" onclick={() => (menuOpen = false)}><Icon name="code" /> Source on GitHub</a>
 				<form method="POST" action={resolve('/logout')} use:enhance>
 					<button class="opt-l" role="menuitem" type="submit"><Icon name="arrowl" /> Sign out</button>
 				</form>

@@ -71,6 +71,31 @@ describe('the supercommittee is SPC', () => {
 	});
 });
 
+describe('the authors are AUT', () => {
+	it('the seed has the role, on the two periods in which authors work', () => {
+		const d = loadPlanData()!;
+		expect(d.roles.find((x) => x.code === 'AUT')).toMatchObject({ name: 'Authors', color: '#882255' });
+		expect(d.tasks.filter((t) => t.roles.includes('AUT')).map((t) => t.id).sort()).toEqual(['t020', 't082']);
+	});
+	it('migration 010 adds it to an existing plan once, after the other roles, as in the seed', () => {
+		const d = db();
+		const seeded = loadPlanData()!.roles.find((r) => r.code === 'AUT');
+		d.prepare(`DELETE FROM roles WHERE code = 'AUT'`).run();
+		d.exec(sql('010_role_authors.sql'));
+		d.exec(sql('010_role_authors.sql'));
+		const roles = loadPlanData()!.roles;
+		expect(roles.filter((r) => r.code === 'AUT')).toEqual([seeded]);
+		expect(roles.at(-1)!.code).toBe('AUT');
+	});
+	it('the importer reads "AUT" and "Authors", and leaves them out of a plan without the role', async () => {
+		const { parseRoles } = await import('../../src/lib/core/importer.ts');
+		const known = loadPlanData()!.roles.map((r) => r.code);
+		expect(parseRoles('AUT', known)).toEqual({ roles: ['AUT'], unknown: [] });
+		expect(parseRoles('Authors + PC', known).roles.sort()).toEqual(['AUT', 'PC']);
+		expect(parseRoles('Authors', ['PC'])).toEqual({ roles: [], unknown: [] });
+	});
+});
+
 describe('role colours', () => {
 	const color = (code: string) => loadPlanData()!.roles.find((r) => r.code === code)!.color;
 	it('an admin changes one role; the log says who and what, and Ctrl+Z skips it', async () => {

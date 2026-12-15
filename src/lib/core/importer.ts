@@ -125,8 +125,9 @@ const ROLE_ALIASES: Record<string, string | null> = {
 	spc: 'SPC',
 	supercommittee: 'SPC',
 	'super committee': 'SPC',
-	aut: null,
-	authors: null,
+	aut: 'AUT',
+	author: 'AUT',
+	authors: 'AUT',
 	rev: null,
 	reviewers: null
 };

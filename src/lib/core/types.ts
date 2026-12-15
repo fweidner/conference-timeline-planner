@@ -108,7 +108,7 @@ export type Dependency = { id: number; from: string; to: string; lag: number };
 
 export type Phase = { id: number; name: string; color: number; sort: number; isHandoff: boolean };
 export type Role = { code: string; name: string; description: string | null; color: string; sort: number };
-/** Colours offered for roles: Okabe–Ito, colour-blind safe. Admins can also pick any other colour. */
+/** Colours offered for roles: Okabe–Ito, colour-blind safe, plus wine (checked against the others with a simulator). Admins can also pick any other colour. */
 export const ROLE_PALETTE = [
 	{ name: 'blue', color: '#0072B2' },
 	{ name: 'sky blue', color: '#56B4E9' },
@@ -116,7 +116,8 @@ export const ROLE_PALETTE = [
 	{ name: 'yellow', color: '#F0E442' },
 	{ name: 'orange', color: '#E69F00' },
 	{ name: 'vermilion', color: '#D55E00' },
-	{ name: 'pink', color: '#CC79A7' }
+	{ name: 'pink', color: '#CC79A7' },
+	{ name: 'wine', color: '#882255' }
 ] as const;
 /** Role code → colour, as the role chips use it. */
 export const roleColorMap = (roles: Pick<Role, 'code' | 'color'>[]): Record<string, string> => Object.fromEntries(roles.map((r) => [r.code, r.color]));

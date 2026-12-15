@@ -42,6 +42,11 @@
    "code": "SPC",
    "name": "Supercommittee",
    "description": "Checks the quality of reviews before the rebuttal, of post-rebuttal reviews, and of meta-reviews before the final decision. Chosen and invited by the PC."
+  },
+  {
+   "code": "AUT",
+   "name": "Authors",
+   "description": "Submit abstracts and papers, and prepare the camera-ready versions. Not part of the committee."
   }
  ],
  "phases": [
@@ -419,7 +424,9 @@
    "source_row": 20,
    "phase": "Submission",
    "title": "Submission of Abstracts/Papers",
-   "roles": [],
+   "roles": [
+    "AUT"
+   ],
    "start": "2027-02-01",
    "end": "2027-03-07",
    "done": false,
@@ -1802,7 +1809,9 @@
    "source_row": 82,
    "phase": "Camera-Ready",
    "title": "AUT: Authors prepare camera ready version",
-   "roles": [],
+   "roles": [
+    "AUT"
+   ],
    "start": "2027-07-06",
    "end": "2027-07-19",
    "done": false,

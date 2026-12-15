@@ -15,8 +15,10 @@ tasks were dropped by decision.
 
 ## Live plan (after the next deploy)
 
-- [ ] Migrations 008 and 009 run on deploy: check that the steering committee shows as `STC` (tasks, users'
-  roles, calendar feeds) and that the `SPC` role is there.
+- [ ] Migrations 008, 009 and 010 run on deploy: check that the steering committee shows as `STC` (tasks, users'
+  roles, calendar feeds) and that the `SPC` and `AUT` (Authors) roles are there.
+- [ ] Give t020 (submission window) and t082 (camera-ready versions) the role `AUT`, as in the seed; the migration
+  adds the role but changes no tasks.
 - [ ] Bring the live plan in line with the seed; the seed only loads into an empty database. Since 14 Dec the
   seed follows the review cycle (`docs/review cycle.md`; changes listed in `docs/validation-2026.md`, "Phases"):
   11 phases instead of 8; new items n005 (PC invites the SPC), n006 and n008 (SPC checks), n009 (release the CfP),

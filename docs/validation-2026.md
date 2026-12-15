@@ -96,7 +96,7 @@ Merging t007 also dropped the external contact's name from the seed.
 - **APC**, Associate Program Chairs: support the heavy-workload steps, such as review checks, desk and early rejects, and chasing.
 - **TVCG** and the steering committee are unchanged (the steering committee's code is `STC` since F_20; it was `SC`).
 
-Milestones (deadlines and hand-off dates) carry no roles, workload or message: they concern everyone and stay visible under every role filter (owner's decision, 13 Dec 2026). Roles were reassigned to match. TPC keeps the items that face the steering committee (STC), TVCG or other chairs: the conflict-of-interest policy, the TVCG items, the IPC list for the web chairs and the hand-offs. APC takes the screening, the desk-reject recommendations, the chasing and the quality checks, together with PC where a decision follows. The IPC's own review periods are PC and APC, as they are monitored and chased. The authors' periods and the conference itself have no role. Everything else is PC.
+Milestones (deadlines and hand-off dates) carry no roles, workload or message: they concern everyone and stay visible under every role filter (owner's decision, 13 Dec 2026). Roles were reassigned to match. TPC keeps the items that face the steering committee (STC), TVCG or other chairs: the conflict-of-interest policy, the TVCG items, the IPC list for the web chairs and the hand-offs. APC takes the screening, the desk-reject recommendations, the chasing and the quality checks, together with PC where a decision follows. The IPC's own review periods are PC and APC, as they are monitored and chased. The authors' periods (t020, t082) have the role `AUT`, Authors, since F_29 (15 Dec 2026; before: no role). The conference itself has no role. Everything else is PC.
 
 ## Phases (14 Dec 2026: the review cycle)
 
@@ -151,6 +151,6 @@ The "ISMAR 2027 conference" item was removed. The plan's conference dates (11-15
 - Easter 2027 (26-29 Mar) falls inside 2AC reviewing (23 Mar - 6 Apr), just as Easter 2026 did.
 - Rosh Hashanah (1-3 Oct 2027) and Diwali (29 Oct) are clear of the conference week; Yom Kippur ends on its first day.
 - The 2027 release of the CfP is **Wed 23 Dec 2026**, 10 days from today (13 Dec 2026).
-- Roles were mapped as: PCC → TPC; Publicity Chairs → TPC; author and external-reviewer activities → no role (shown as public periods). The tasks that were blank in the sheet were inferred from their titles. Please skim the role column.
+- Roles were mapped as: PCC → TPC; Publicity Chairs → TPC; author activities → no role at first, AUT since F_29; external-reviewer activities → no role (shown as public periods). The tasks that were blank in the sheet were inferred from their titles. Please skim the role column.
 
 Holiday sources (checked 13 Dec 2026): Gulf News/Khaleej Times (Ramadan, Eids, forecast), officeholidays.com (Lunar New Year), hebcal.com and chabad.org (Jewish holidays), drikpanchang.com (Diwali). Easter dates are computed (Gregorian and Julian computus).

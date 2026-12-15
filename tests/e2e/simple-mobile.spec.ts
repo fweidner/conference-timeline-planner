@@ -14,17 +14,15 @@ const sidewaysScroll = (page: Page) =>
 		return x;
 	});
 
-test('Simple view: every scheduled phase with its done count; a phase opens Full view filtered; it prints on A4', async ({ page }) => {
+test('Simple view: every phase with its done count; a phase opens Full view filtered; it prints on A4', async ({ page }) => {
 	await login(page);
 	await page.goto('/timeline');
 	await page.getByRole('button', { name: 'Simple', exact: true }).click();
 	const d = await planData(page);
-	const expected = d.phases
-		.filter((p) => d.tasks.some((t) => t.phaseId === p.id && t.start))
-		.map((p) => {
-			const all = d.tasks.filter((t) => t.phaseId === p.id);
-			return `${p.name} ${all.filter((t) => t.start && t.done).length} / ${all.length}`;
-		});
+	const expected = d.phases.map((p) => {
+		const all = d.tasks.filter((t) => t.phaseId === p.id);
+		return `${p.name} ${all.filter((t) => t.done).length} / ${all.length}`;
+	});
 	const shown = (await page.locator('.row.ph .nm').allTextContents()).map((t) => t.replace(/\s+/g, ' ').replace(/(\S)(\d+ \/ \d+)$/, '$1 $2').trim());
 	expect(shown).toEqual(expected);
 
@@ -42,6 +40,42 @@ test('Simple view: every scheduled phase with its done count; a phase opens Full
 	await expect(page.locator('.g-phase')).toHaveCount(1);
 	await expect(page.getByRole('button', { name: 'Filter by phase' })).toContainText(name);
 	await page.getByRole('button', { name: 'Clear', exact: true }).click();
+});
+
+test('Simple view shows what was just changed in Full view: a new phase, and an undated item ticked done', async ({ page }) => {
+	await login(page);
+	await page.goto('/timeline');
+	await page.getByRole('button', { name: 'Full', exact: true }).click();
+
+	// a phase without items
+	await page.getByRole('button', { name: 'Phase', exact: true }).click();
+	const name = page.getByRole('textbox', { name: 'Phase name' });
+	await name.fill('Fresh phase');
+	await name.press('Enter');
+	await expect(page.locator('.g-phase', { hasText: 'Fresh phase' })).toBeVisible();
+	await page.getByRole('button', { name: 'Simple', exact: true }).click();
+	const fresh = page.locator('.row.ph', { hasText: 'Fresh phase' });
+	await expect(fresh).toContainText('0 / 0');
+	await expect(fresh).toContainText('No dates yet');
+	await fresh.click();
+	await expect(page.locator('.g-phase')).toHaveCount(1);
+	await expect(page.locator('.g-phase')).toContainText('Fresh phase');
+	await page.getByRole('button', { name: 'Clear', exact: true }).click();
+
+	// an item in the Unscheduled tray
+	const doneCounts = async () => {
+		const texts = await page.locator('.row.ph .prog').allTextContents();
+		return texts.reduce((n, t) => n + Number(t.split('/')[0]), 0);
+	};
+	await page.getByRole('button', { name: 'Simple', exact: true }).click();
+	const before = await doneCounts();
+	await page.getByRole('button', { name: 'Full', exact: true }).click();
+	await page.locator('.tray .item').first().dblclick();
+	const saved = page.waitForResponse((r) => r.request().method() === 'PATCH' && r.ok());
+	await page.getByRole('complementary', { name: 'Task details' }).getByRole('checkbox', { name: 'Done' }).check();
+	await saved;
+	await page.getByRole('button', { name: 'Simple', exact: true }).click();
+	await expect.poll(doneCounts).toBe(before + 1);
 });
 
 test('phone (390 px): the timeline is a read-only list by phase with dates; nothing scrolls sideways; the menus fit', async ({ page }) => {

@@ -20,24 +20,21 @@
 		const next = publicMs.filter((t) => t.start! >= today);
 		return (next.length ? next : publicMs.slice(-1)).slice(0, 5);
 	});
+	/** Every phase has a row, also one without dates yet; done and total both count undated items. */
 	const phases = $derived(
-		data.phases
-			.map((p) => {
-				const items = data.tasks.filter((t) => t.phaseId === p.id && t.start);
-				if (!items.length) return null;
-				const from = items.map((t) => t.start!).sort()[0];
-				const to = items.map((t) => t.end!).sort().at(-1)!;
-				const done = items.filter((t) => t.done).length;
-				const all = data.tasks.filter((t) => t.phaseId === p.id).length;
-				return { p, from, to, done, total: all, ms: items.filter((t) => t.kind === 'milestone') };
-			})
-			.filter((x): x is NonNullable<typeof x> => !!x)
+		data.phases.map((p) => {
+			const all = data.tasks.filter((t) => t.phaseId === p.id);
+			const dated = all.filter((t) => t.start && t.end);
+			const span = dated.length ? { from: dated.map((t) => t.start!).sort()[0], to: dated.map((t) => t.end!).sort().at(-1)! } : null;
+			return { p, span, done: all.filter((t) => t.done).length, total: all.length, ms: dated.filter((t) => t.kind === 'milestone') };
+		})
 	);
 	// month ticks, thinned when narrow
 	const months = $derived(sc.months.filter((_, i) => sc.px * 30 > 34 || i % 2 === 0));
 
 	function openPhase(id: number) {
 		view.filters = { ...view.filters, phases: [id] };
+		view.addedPhases = [id]; // an empty phase shows there too
 		view.mode = 'full';
 		view.save();
 	}
@@ -92,12 +89,16 @@
 				</div>
 			</div>
 			{#each phases as r (r.p.id)}
-				<div class="row ph" role="row" style="--pc:var(--p{r.p.color});--ps:var(--p{r.p.color}s)" onclick={() => openPhase(r.p.id)} onkeydown={(e) => e.key === 'Enter' && openPhase(r.p.id)} tabindex="0" aria-label="{r.p.name}: {fmtRange(r.from, r.to)}, {r.done} of {r.total} done. Open in Full view">
+				<div class="row ph" role="row" style="--pc:var(--p{r.p.color});--ps:var(--p{r.p.color}s)" onclick={() => openPhase(r.p.id)} onkeydown={(e) => e.key === 'Enter' && openPhase(r.p.id)} tabindex="0" aria-label="{r.p.name}: {r.span ? fmtRange(r.span.from, r.span.to) : 'no dates yet'}, {r.done} of {r.total} done. Open in Full view">
 					<div class="nm" role="rowheader"><span class="sw"></span>{r.p.name}<span class="prog num">{r.done} / {r.total}</span></div>
 					<div class="tr" role="cell" style:width="{sc.width}px">
-						<div class="span" style:left="{sc.x(r.from)}px" style:width="{Math.max(sc.w(r.from, r.to), 4)}px" title="{r.p.name}: {fmtRange(r.from, r.to, { year: true })}">
-							<i style:width="{(r.done / Math.max(1, r.total)) * 100}%"></i>
-						</div>
+						{#if r.span}
+							<div class="span" style:left="{sc.x(r.span.from)}px" style:width="{Math.max(sc.w(r.span.from, r.span.to), 4)}px" title="{r.p.name}: {fmtRange(r.span.from, r.span.to, { year: true })}">
+								<i style:width="{(r.done / Math.max(1, r.total)) * 100}%"></i>
+							</div>
+						{:else}
+							<span class="nodates">No dates yet</span>
+						{/if}
 						{#each r.ms as m (m.id)}
 							<button class="ms {m.visibility === 'public' ? 'pub' : 'int'}" style:left="{sc.x(m.start!) - 5}px" title="{m.title} · {fmtDate(m.start, { weekday: true })}" aria-label="{m.title}, {fmtDate(m.start)}" onclick={(e) => { e.stopPropagation(); openTask(m); }}></button>
 						{/each}
@@ -301,6 +302,16 @@
 		bottom: 0;
 		background: var(--ps);
 		opacity: 0.55;
+	}
+	.nodates {
+		position: absolute;
+		left: 8px;
+		top: 50%;
+		transform: translateY(-50%);
+		padding: 0 4px;
+		font-size: 11.5px;
+		color: var(--ink-3);
+		background: var(--bg);
 	}
 	.ms {
 		position: absolute;
